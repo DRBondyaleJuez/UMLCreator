@@ -5,3 +5,5 @@ pnpm-lock.yaml
 # Example diagrams are written by core.writeDiagram; Prettier must not reformat them.
 examples/**/*.diagram.yaml
 packages/core/schema/*.json
+# Generated character-width table (pnpm --filter @diagram/render metrics).
+packages/render/src/fontMetrics.ts

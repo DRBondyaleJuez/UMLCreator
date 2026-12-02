@@ -302,7 +302,7 @@ Generate a JSON Schema from the Zod schema into packages/core/schema/v1.json wit
 Tracks: Core, Export. Goal: turn a file into a good-looking SVG with no UI. Exit:
 `dstudio render examples/class-tienda-pedidos.diagram.yaml` writes a clean SVG and PNG.
 
-### [ ] 2.1 Visual language and themes
+### [x] 2.1 Visual language and themes
 
 Map each element kind to shape, colour family, border and line style, with light/dark themes and an auto legend.
 **Done when:** a theme file and a legend renderer exist, and colours pass WCAG contrast checks.

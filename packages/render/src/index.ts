@@ -1,6 +1,40 @@
-import { SCHEMA_VERSION } from '@diagram/core';
-
-/** Placeholder until this package's roadmap task lands. */
-export function describePackage(): string {
-  return `@diagram/render (schema v${SCHEMA_VERSION})`;
-}
+export {
+  contrastRatio,
+  MIN_GRAPHIC_CONTRAST,
+  MIN_TEXT_CONTRAST,
+  relativeLuminance,
+} from './contrast.js';
+export { LEGEND_TITLE, legendEntries, measureLegend, renderLegend } from './legend.js';
+export type { LegendEntry, LegendSvg } from './legend.js';
+export {
+  escapeXml,
+  markerAttributes,
+  markerDefs,
+  markerId,
+  num,
+  parallelogramSkew,
+  shapeSvg,
+  svgStyles,
+  textSvg,
+} from './svg.js';
+export type { Box, ShapePaint, TextOptions } from './svg.js';
+export { measureLines, measureText } from './text.js';
+export type { FontWeight, TextStyle } from './text.js';
+export {
+  darkTheme,
+  getTheme,
+  lightTheme,
+  THEME_NAMES,
+  THEMES,
+  themeCss,
+  themeCssVariables,
+} from './theme.js';
+export type { ColorFamily, Theme, ThemeColors, ThemeName } from './theme.js';
+export {
+  ELEMENT_VISUALS,
+  elementVisual,
+  MARKERS,
+  RELATION_VISUALS,
+  relationVisual,
+} from './visual.js';
+export type { ElementVisual, Marker, RelationVisual, Shape } from './visual.js';
