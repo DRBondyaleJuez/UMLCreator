@@ -1,0 +1,11 @@
+# Architecture Decision Records
+
+An ADR is a short note that records one important decision: the situation, what we chose, what we
+didn't choose and why, and what follows from it. They're numbered and never rewritten; a later ADR
+can supersede an earlier one.
+
+| #                                   | Decision                            | Status   |
+| ----------------------------------- | ----------------------------------- | -------- |
+| [0001](0001-typescript-monorepo.md) | TypeScript monorepo with pnpm       | Accepted |
+| [0002](0002-yaml-files-zod.md)      | YAML diagram files validated by Zod | Accepted |
+| [0003](0003-react-flow-canvas.md)   | React Flow as the editor canvas     | Accepted |
