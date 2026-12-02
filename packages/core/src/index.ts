@@ -1,6 +1,6 @@
-/** Version of the diagram file format this code reads and writes. */
-export const SCHEMA_VERSION = 1;
+export * from './schema.js';
+export * from './diagramTypes.js';
 
 export function describePackage(): string {
-  return `@diagram/core (schema v${SCHEMA_VERSION})`;
+  return '@diagram/core';
 }

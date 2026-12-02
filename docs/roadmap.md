@@ -237,7 +237,7 @@ Add a GitHub Actions workflow that runs on pushes and pull requests: install wit
 Track: Core. Goal: the contract every other part depends on. Exit: the PDF's flowchart and class
 examples load, validate, edit and save back byte-for-byte.
 
-### [ ] 1.1 Define the diagram schema
+### [x] 1.1 Define the diagram schema
 
 One Zod definition of a diagram document, with a variant per diagram type. Start with `flowchart` and `class`.
 **Done when:** TypeScript types are inferred from the schema and tests cover valid and invalid documents.
