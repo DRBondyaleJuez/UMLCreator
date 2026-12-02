@@ -10,12 +10,18 @@
       "import": "./dist/index.js"
     }
   },
+  "bin": {
+    "dstudio": "./dist/bin.js"
+  },
   "files": [
     "dist"
   ],
   "dependencies": {
     "@diagram/core": "workspace:*",
     "@diagram/layout": "workspace:*",
-    "@diagram/render": "workspace:*"
+    "@diagram/render": "workspace:*",
+    "@expo-google-fonts/inter": "0.2.3",
+    "@resvg/resvg-js": "2.6.2",
+    "commander": "12.1.0"
   }
 }

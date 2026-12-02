@@ -22,7 +22,7 @@ packages/core | layout | render | cli | mcp-server | embed, apps/studio | site, 
 ## Commands
 
 - pnpm install / pnpm dev (studio) / pnpm test / pnpm lint / pnpm typecheck / pnpm build / pnpm format
-- pnpm dstudio <cmd> (CLI from source; arrives in task 2.4)
+- pnpm dstudio validate|render ... (CLI from source; `--json` on every command) / pnpm bench (layout timing)
 - Tests and typecheck read @diagram/\* packages from source (aliases in vitest.config.ts and tsconfig.check.json); only `pnpm build` needs dist/.
 - Package code uses NodeNext ESM: relative imports end in `.js` (e.g. `./schema.js`).
 

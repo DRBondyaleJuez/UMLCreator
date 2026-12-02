@@ -20,7 +20,24 @@ pnpm typecheck    # check types across the repo
 pnpm build        # compile packages to dist/ and bundle the studio
 pnpm dev          # start the studio at http://localhost:5173
 pnpm format       # format everything with Prettier
+pnpm bench        # time the auto-layout on bigger graphs
 ```
+
+## The `dstudio` command
+
+From the repo root, `pnpm dstudio` runs the CLI straight from source:
+
+```sh
+pnpm dstudio validate examples/*.diagram.yaml          # list issues with fixes; exit 1 on errors
+pnpm dstudio render examples/class-tienda-pedidos.diagram.yaml             # writes examples/class-tienda-pedidos.svg
+pnpm dstudio render examples/flowchart-devolucion.diagram.yaml --out proceso.png --theme dark
+pnpm dstudio render --help                             # every option
+```
+
+Every command takes `--json` for machine-readable output. Exit codes: `0` success, `1` the diagram
+has errors, `2` a file couldn't be read or written or the command line was wrong. PNGs are drawn
+with [resvg](https://github.com/linebender/resvg) and the embedded Inter font, so they look the same
+on every machine.
 
 ## Repository layout
 

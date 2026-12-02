@@ -1,0 +1,152 @@
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { defaultOutPath, EXIT, runCli, type CliIo } from './cli.js';
+
+const repoRoot = fileURLToPath(new URL('../../../', import.meta.url));
+const FLOWCHART = 'examples/flowchart-devolucion.diagram.yaml';
+const CLASS = 'examples/class-tienda-pedidos.diagram.yaml';
+
+async function run(args: string[], cwd = repoRoot) {
+  let stdout = '';
+  let stderr = '';
+  const io: CliIo = {
+    cwd,
+    stdout: (text) => (stdout += text),
+    stderr: (text) => (stderr += text),
+  };
+  const code = await runCli(args, io);
+  return { code, stdout, stderr };
+}
+
+function tempDir(): string {
+  return mkdtempSync(join(tmpdir(), 'dstudio-'));
+}
+
+const BROKEN = `version: 1
+id: roto
+type: class
+title: Roto
+elements:
+  - id: producto
+    kind: class
+    name: Producto
+relations:
+  - id: r1
+    kind: association
+    from: producto
+    to: prodcto
+`;
+
+describe('dstudio validate', () => {
+  it('passes both PDF examples', async () => {
+    const { code, stdout } = await run(['validate', FLOWCHART, CLASS]);
+    expect(code).toBe(EXIT.ok);
+    expect(stdout).toContain(`${FLOWCHART}: ok`);
+    expect(stdout).toContain('2 files checked: 0 errors, 0 warnings');
+  });
+
+  it('prints file:line, path, message and fix, and exits 1 on errors', async () => {
+    const dir = tempDir();
+    writeFileSync(join(dir, 'roto.diagram.yaml'), BROKEN);
+    const { code, stdout } = await run(['validate', 'roto.diagram.yaml'], dir);
+    expect(code).toBe(EXIT.diagramErrors);
+    expect(stdout).toMatch(
+      /^roto\.diagram\.yaml:13: error \[unknown-reference\] relations\[0\]\.to: .*'prodcto'.*Did you mean 'producto'\?/m,
+    );
+    expect(stdout).toContain('1 file checked: 1 error, 0 warnings');
+  });
+
+  it('gives JSON with --json', async () => {
+    const dir = tempDir();
+    writeFileSync(join(dir, 'roto.diagram.yaml'), BROKEN);
+    const { stdout } = await run(['validate', '--json', 'roto.diagram.yaml'], dir);
+    const report = JSON.parse(stdout);
+    expect(report).toMatchObject({ ok: false, errors: 1, warnings: 0 });
+    expect(report.files[0].issues[0]).toMatchObject({
+      severity: 'error',
+      code: 'unknown-reference',
+      path: 'relations[0].to',
+      line: 13,
+    });
+  });
+
+  it('exits 2 for a file that does not exist', async () => {
+    const { code, stdout } = await run(['validate', 'no-existe.diagram.yaml']);
+    expect(code).toBe(EXIT.failure);
+    expect(stdout).toContain('no-existe.diagram.yaml: error cannot read file (ENOENT)');
+  });
+
+  it('exits 2 for a wrong command line', async () => {
+    const { code, stderr } = await run(['validate', '--nope', FLOWCHART]);
+    expect(code).toBe(EXIT.failure);
+    expect(stderr).toContain("unknown option '--nope'");
+  });
+});
+
+describe('dstudio render', () => {
+  it('writes an SVG', async () => {
+    const out = join(tempDir(), 'clases.svg');
+    const { code, stdout } = await run(['render', CLASS, '--out', out]);
+    expect(code).toBe(EXIT.ok);
+    expect(stdout).toMatch(/Wrote .*clases\.svg \(svg, \d+×\d+\)/);
+    const svg = readFileSync(out, 'utf8');
+    expect(svg.startsWith('<svg')).toBe(true);
+    expect(svg).toContain('>ItemPedido</text>');
+  });
+
+  it('writes a PNG when asked, with the theme and legend chosen', async () => {
+    const out = join(tempDir(), 'proceso.png');
+    const { code, stdout } = await run([
+      'render',
+      FLOWCHART,
+      '--out',
+      out,
+      '--theme',
+      'dark',
+      '--no-legend',
+      '--scale',
+      '1',
+      '--json',
+    ]);
+    expect(code).toBe(EXIT.ok);
+    const report = JSON.parse(stdout);
+    expect(report).toMatchObject({ ok: true, format: 'png' });
+    expect(report.width).toBeGreaterThan(500);
+    const png = readFileSync(out);
+    expect(png.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+    expect(png.length).toBe(report.bytes);
+  });
+
+  it('refuses to render a diagram with errors', async () => {
+    const dir = tempDir();
+    writeFileSync(join(dir, 'roto.diagram.yaml'), BROKEN);
+    const { code, stderr } = await run(['render', 'roto.diagram.yaml'], dir);
+    expect(code).toBe(EXIT.diagramErrors);
+    expect(stderr).toContain('Not rendered');
+    expect(existsSync(join(dir, 'roto.svg'))).toBe(false);
+  });
+
+  it('rejects an unknown theme', async () => {
+    const { code, stderr } = await run(['render', CLASS, '--theme', 'neon']);
+    expect(code).toBe(EXIT.failure);
+    expect(stderr).toContain('Allowed choices are light, dark');
+  });
+
+  it('names the output after the input by default', () => {
+    expect(defaultOutPath('examples/a.diagram.yaml', 'svg')).toBe('examples/a.svg');
+    expect(defaultOutPath('b.yaml', 'png')).toBe('b.png');
+  });
+});
+
+describe('dstudio', () => {
+  it('prints help and version', async () => {
+    const help = await run(['--help']);
+    expect(help.code).toBe(EXIT.ok);
+    expect(help.stdout).toContain('validate');
+    expect(help.stdout).toContain('render');
+    expect((await run(['--version'])).stdout.trim()).toBe('0.1.0');
+  });
+});

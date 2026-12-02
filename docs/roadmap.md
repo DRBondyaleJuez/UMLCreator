@@ -335,7 +335,7 @@ In packages/render, add renderSvg(doc, layout, { theme, legend }) returning a st
 
 **Commit:** `feat(render): render flowchart and class diagrams to SVG`
 
-### [ ] 2.4 CLI: validate and render
+### [x] 2.4 CLI: validate and render
 
 The first usable tool, for you, for CI and for agents.
 **Done when:** `dstudio validate` prints readable issues, and `dstudio render` writes SVG and PNG.
