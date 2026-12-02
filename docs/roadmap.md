@@ -4,8 +4,9 @@ Source: the doc "Diagram Studio: Prompt, Primer & Roadmap" (sections 4 to 7), ad
 document _Introducción a UML_ (see [reference/uml-examples.md](reference/uml-examples.md)).
 The brief is in [brief.md](brief.md).
 
-**Status:** phases 0 and 1 done (branches `phase-0-foundations`, `phase-1-core-model`). Next task:
-**2.1 Visual language and themes**.
+**Status:** phases 0–2 done (branches `phase-0-foundations`, `phase-1-core-model`,
+`phase-2-layout-render`); tag `v0.1.0` once phase 2 merges. Next task: **3.1 Studio shell with open
+and save**.
 
 ## What changed after reading the examples PDF
 
@@ -346,7 +347,7 @@ In packages/cli, build a `dstudio` command (commander) with: `validate <files...
 
 **Commit:** `feat(cli): add validate and render commands`
 
-### [ ] 2.5 Visual snapshot tests
+### [x] 2.5 Visual snapshot tests
 
 Lock in the look of every example to catch regressions.
 **Done when:** changing a colour on purpose makes a test fail with a clear diff.
@@ -354,6 +355,8 @@ Lock in the look of every example to catch regressions.
 ```text
 Add snapshot tests that render every file in examples/ to SVG and compare against committed snapshots, plus a Playwright test that rasterises them and compares images with a small tolerance. Document how to update snapshots on purpose in CONTRIBUTING.md.
 ```
+
+Done with resvg + pixelmatch instead of Playwright ([ADR 0005](adr/0005-visual-tests-with-resvg.md)); browser tests arrive with the studio in phase 3.
 
 **Commit:** `test(render): add visual snapshot tests for examples`
 

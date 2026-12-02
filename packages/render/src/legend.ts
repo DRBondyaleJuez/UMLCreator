@@ -129,7 +129,9 @@ export function renderLegend(
           ? `<line class="ds-separator" x1="${num(box.x)}" y1="${num(box.y + 7)}" x2="${num(box.x + box.width)}" ` +
             `y2="${num(box.y + 7)}" stroke="${family.stroke}" stroke-width="${theme.stroke.thin}"/>`
           : '';
-      parts.push(`<g class="ds-cat-${visual.color + 1}">${shape}${separator}</g>`);
+      parts.push(
+        `<g class="ds-cat-${visual.color + 1}">\n${shape}${separator ? `\n${separator}` : ''}\n</g>`,
+      );
     } else {
       const visual = relationVisual(type, entry.kind);
       parts.push(
@@ -151,7 +153,7 @@ export function renderLegend(
   });
 
   return {
-    svg: `<g class="ds-legend" transform="translate(${num(x)} ${num(y)})">${parts.join('')}</g>`,
+    svg: `<g class="ds-legend" transform="translate(${num(x)} ${num(y)})">\n${parts.join('\n')}\n</g>`,
     width,
     height,
   };

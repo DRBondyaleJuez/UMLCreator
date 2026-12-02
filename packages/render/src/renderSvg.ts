@@ -88,10 +88,10 @@ export function renderSvg(
     const points = clipToShapes(doc.type, doc, edge, nodesById);
     const d = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${num(p.x)},${num(p.y)}`).join(' ');
     lines.push(
-      `<g class="ds-relation" data-id="${escapeXml(relation.id)}" data-kind="${relation.kind}">` +
+      `<g class="ds-relation" data-id="${escapeXml(relation.id)}" data-kind="${relation.kind}">\n` +
         `<path class="ds-line" d="${d}" fill="none" stroke="${colors.line}" ` +
         `stroke-width="${num(theme.stroke.regular)}"${visual.dashed ? ' stroke-dasharray="6 4"' : ''} ` +
-        `${markerAttributes(theme, visual.startMarker, visual.endMarker)}/></g>`,
+        `${markerAttributes(theme, visual.startMarker, visual.endMarker)}/>\n</g>`,
     );
     labels.push(...edgeLabels(relation, edge, theme));
   }
@@ -120,13 +120,13 @@ export function renderSvg(
       `role="img" aria-labelledby="ds-title">`,
     `<title id="ds-title">${escapeXml(doc.title)}</title>${description}`,
     svgStyles(theme),
-    `<defs>${markerDefs(theme)}</defs>`,
+    `<defs>\n${markerDefs(theme)}\n</defs>`,
     `<rect class="ds-background" width="${width}" height="${height}" fill="${colors.background}"/>`,
     titleText,
     `<g class="ds-diagram" transform="translate(${num(dx)} ${num(dy)})">`,
-    `<g class="ds-relations">${lines.join('')}</g>`,
-    `<g class="ds-elements">${elements.join('')}</g>`,
-    `<g class="ds-labels">${labels.join('')}</g>`,
+    `<g class="ds-relations">\n${lines.join('\n')}\n</g>`,
+    `<g class="ds-elements">\n${elements.join('\n')}\n</g>`,
+    `<g class="ds-labels">\n${labels.join('\n')}\n</g>`,
     `</g>`,
     legend.svg,
     `</svg>`,
@@ -195,7 +195,7 @@ function elementSvg(
 
   return (
     `<g class="ds-element ds-cat-${visual.color + 1}" data-id="${escapeXml(element.id)}" ` +
-    `data-kind="${element.kind}">${parts.join('')}</g>`
+    `data-kind="${element.kind}">\n${parts.join('\n')}\n</g>`
   );
 }
 
@@ -274,10 +274,10 @@ function edgeLabels(
     const size = label.position === 'center' ? fonts.center : fonts.end;
     const isCenter = label.position === 'center';
     return [
-      `<g class="ds-edge-label" data-for="${escapeXml(relation.id)}" data-position="${label.position}">` +
+      `<g class="ds-edge-label" data-for="${escapeXml(relation.id)}" data-position="${label.position}">\n` +
         // A background patch keeps the label readable if another line passes behind it.
         `<rect class="ds-background" x="${num(label.x)}" y="${num(label.y)}" width="${num(label.width)}" ` +
-        `height="${num(label.height)}" rx="${theme.radius.sm}" fill="${theme.colors.background}" fill-opacity="0.9"/>` +
+        `height="${num(label.height)}" rx="${theme.radius.sm}" fill="${theme.colors.background}" fill-opacity="0.9"/>\n` +
         textSvg(text, {
           x: label.x + label.width / 2,
           y: label.y + label.height / 2 + size * 0.35,
@@ -286,7 +286,7 @@ function edgeLabels(
           fill: isCenter ? theme.colors.text : theme.colors.textMuted,
           className: isCenter ? 'ds-text' : 'ds-muted',
         }) +
-        `</g>`,
+        `\n</g>`,
     ];
   });
 }

@@ -145,8 +145,8 @@ describe('renderSvg details', () => {
     expect(svg).toContain('marker-start="url(#ds-light-filled-diamond-start)"');
     expect(svg).toContain('marker-end="url(#ds-light-hollow-triangle)"');
     expect(svg).toContain('stroke-dasharray="6 4"');
-    expect(svg).toMatch(/data-position="tail">.*>1<\/text>/);
-    expect(svg).toMatch(/data-position="head">.*>1\.\.\*<\/text>/);
+    expect(svg).toMatch(/data-position="tail">.*?>1<\/text>/s);
+    expect(svg).toMatch(/data-position="head">.*?>1\.\.\*<\/text>/s);
     expect(svg).toContain('>«interface»</text>');
   });
 

@@ -168,7 +168,7 @@ export function markerDefs(theme: Theme): string {
         `<g transform="translate(${w} 0) scale(-1 1)">${body}</g>`,
       ),
     ];
-  }).join('');
+  }).join('\n');
 }
 
 /**
@@ -191,15 +191,15 @@ export function svgStyles(theme: Theme): string {
     ...theme.categorical.map((family, i) => {
       const n = i + 1;
       return (
-        `.ds-cat-${n} .ds-shape{fill:var(--ds-cat-${n}-fill, ${family.fill});stroke:var(--ds-cat-${n}-stroke, ${family.stroke})}` +
-        `.ds-cat-${n} .ds-separator{stroke:var(--ds-cat-${n}-stroke, ${family.stroke})}` +
+        `.ds-cat-${n} .ds-shape{fill:var(--ds-cat-${n}-fill, ${family.fill});stroke:var(--ds-cat-${n}-stroke, ${family.stroke})}\n` +
+        `.ds-cat-${n} .ds-separator{stroke:var(--ds-cat-${n}-stroke, ${family.stroke})}\n` +
         `.ds-cat-${n} .ds-label{fill:var(--ds-cat-${n}-text, ${family.text})}`
       );
     }),
   ];
   // Inside @supports so renderers without CSS variables (resvg, librsvg, Inkscape) skip the block
   // and keep the literal colour attributes, instead of painting everything black.
-  return `<style>@supports (color: var(--ds-x)) {${rules.join('')}}</style>`;
+  return `<style>@supports (color: var(--ds-x)) {\n${rules.join('\n')}\n}</style>`;
 }
 
 export interface TextOptions {
