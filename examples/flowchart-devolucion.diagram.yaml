@@ -1,0 +1,102 @@
+# Returns process ("Proceso" slide of the course PDF "Introducción a UML").
+
+version: 1
+id: devolucion-proceso
+type: flowchart
+title: Proceso de devolución
+description: Cómo se decide si una devolución se aprueba o se rechaza.
+
+elements:
+  - id: solicitar
+    kind: start
+    name: Solicitar devolución
+  - id: dentro-plazo
+    kind: decision
+    name: ¿Dentro de 30 días?
+  - id: verificar
+    kind: process
+    name: Verificar estado producto
+  - id: buen-estado
+    kind: decision
+    name: ¿Producto en buen estado?
+  - id: solicitar-fotos
+    kind: process
+    name: Solicitar fotos
+  - id: fotos-validas
+    kind: decision
+    name: ¿Fotos válidas?
+  - id: aprobar
+    kind: process
+    name: Aprobar devolución
+  - id: reembolso
+    kind: process
+    name: Procesar reembolso
+  - id: notificar
+    kind: end
+    name: Notificar cliente
+  - id: rechazar
+    kind: process
+    name: Rechazar solicitud
+  - id: enviar-rechazo
+    kind: end
+    name: Enviar rechazo
+
+relations:
+  - id: f1
+    kind: flow
+    from: solicitar
+    to: dentro-plazo
+  - id: f2
+    kind: flow
+    from: dentro-plazo
+    to: verificar
+    label: Sí
+  - id: f3
+    kind: flow
+    from: dentro-plazo
+    to: rechazar
+    label: "No"
+  - id: f4
+    kind: flow
+    from: verificar
+    to: buen-estado
+  - id: f5
+    kind: flow
+    from: buen-estado
+    to: aprobar
+    label: Sí
+  - id: f6
+    kind: flow
+    from: buen-estado
+    to: solicitar-fotos
+    label: "No"
+  - id: f7
+    kind: flow
+    from: solicitar-fotos
+    to: fotos-validas
+  - id: f8
+    kind: flow
+    from: fotos-validas
+    to: aprobar
+    label: Sí
+  - id: f9
+    kind: flow
+    from: fotos-validas
+    to: rechazar
+    label: "No"
+  - id: f10
+    kind: flow
+    from: aprobar
+    to: reembolso
+  - id: f11
+    kind: flow
+    from: reembolso
+    to: notificar
+  - id: f12
+    kind: flow
+    from: rechazar
+    to: enviar-rechazo
+
+layout:
+  engine: elk-layered
+  direction: right

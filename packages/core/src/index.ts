@@ -1,6 +1,5 @@
 export * from './schema.js';
 export * from './diagramTypes.js';
-
-export function describePackage(): string {
-  return '@diagram/core';
-}
+export * from './issues.js';
+export { normalizeDiagram, readDiagram, writeDiagram } from './yaml.js';
+export type { ReadDiagramResult, WriteDiagramOptions } from './yaml.js';

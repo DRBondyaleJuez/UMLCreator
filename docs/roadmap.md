@@ -248,7 +248,7 @@ In packages/core, define a versioned Zod schema for diagram documents as describ
 
 **Commit:** `feat(core): define versioned diagram schema with Zod`
 
-### [ ] 1.2 Deterministic YAML read/write
+### [x] 1.2 Deterministic YAML read/write
 
 Load and save with fixed key order and formatting, so git diffs stay minimal.
 **Done when:** a round-trip test reproduces every example file exactly, including Spanish accented text.
