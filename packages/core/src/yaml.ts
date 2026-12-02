@@ -21,6 +21,7 @@ import {
 import { parsePath, type Issue, type PathSegment } from './issues.js';
 import { DiagramDocumentSchema, type DiagramDocument } from './schema.js';
 import { schemaIssues } from './schemaIssues.js';
+import { checkDocument } from './validate.js';
 
 // ---------------------------------------------------------------------------------------------
 // Canonical form
@@ -209,7 +210,8 @@ export type ReadDiagramResult =
  * Parse YAML text into a diagram document.
  *
  * `ok: false` means the text is not a usable diagram (YAML syntax or schema errors); `issues`
- * says why, with line numbers. `ok: true` may still carry warnings.
+ * says why, with line numbers. `ok: true` may still carry issues from validateDiagram's
+ * semantic rules (duplicate ids, unknown references, ...), also with line numbers.
  */
 export function readDiagram(text: string): ReadDiagramResult {
   const source = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
@@ -256,7 +258,10 @@ export function readDiagram(text: string): ReadDiagramResult {
     return { ok: false, issues, ...withComment };
   }
 
-  return { ok: true, doc: parsed.data, issues: [], ...withComment };
+  // The document is usable even with semantic errors (e.g. a dangling reference): the studio
+  // opens it and shows the problems, instead of refusing the file.
+  const issues = checkDocument(parsed.data).map((issue) => withLine(issue, yamlDoc, lineCounter));
+  return { ok: true, doc: parsed.data, issues, ...withComment };
 }
 
 function extractLeadingComment(yamlDoc: Document.Parsed): string | undefined {

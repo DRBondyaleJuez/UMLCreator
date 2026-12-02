@@ -1,0 +1,170 @@
+/**
+ * Validation beyond the schema's shape checks: ids, references, allowed connections, stale pins
+ * and flowchart structure. Every rule returns Issues with a path, a message and, where possible,
+ * a concrete fix.
+ */
+import { DIAGRAM_TYPES } from './diagramTypes.js';
+import { formatPath, type Issue } from './issues.js';
+import { DiagramDocumentSchema, type DiagramDocument, type FlowchartDocument } from './schema.js';
+import { schemaIssues } from './schemaIssues.js';
+import { closest } from './suggest.js';
+
+const mean = (match: string | undefined) => (match ? ` Did you mean '${match}'?` : '');
+
+/**
+ * Validate anything that claims to be a diagram document: first its shape (schema), then, if the
+ * shape is right, the rules about how its parts fit together. Errors first, then warnings.
+ */
+export function validateDiagram(input: unknown): Issue[] {
+  const parsed = DiagramDocumentSchema.safeParse(input);
+  if (!parsed.success) return schemaIssues(parsed.error, input);
+  return checkDocument(parsed.data);
+}
+
+/** The semantic rules, for a document that already matches the schema. */
+export function checkDocument(doc: DiagramDocument): Issue[] {
+  const issues: Issue[] = [
+    ...checkDuplicateIds(doc),
+    ...checkRelations(doc),
+    ...checkSteps(doc),
+    ...checkPins(doc),
+    ...(doc.type === 'flowchart' ? checkFlowchart(doc) : []),
+  ];
+  return [
+    ...issues.filter((i) => i.severity === 'error'),
+    ...issues.filter((i) => i.severity === 'warning'),
+  ];
+}
+
+function checkDuplicateIds(doc: DiagramDocument): Issue[] {
+  const issues: Issue[] = [];
+  const seen = new Map<string, string>();
+  const items = [
+    ...doc.elements.map((el, i) => ({ id: el.id, path: formatPath(['elements', i, 'id']) })),
+    ...doc.relations.map((rel, i) => ({ id: rel.id, path: formatPath(['relations', i, 'id']) })),
+  ];
+  for (const { id, path } of items) {
+    const first = seen.get(id);
+    if (first === undefined) {
+      seen.set(id, path);
+      continue;
+    }
+    issues.push({
+      severity: 'error',
+      code: 'duplicate-id',
+      path,
+      message: `id '${id}' is used twice (first at ${first}). Element and relation ids must be unique within a diagram.`,
+      fix: `Rename this one, e.g. '${id}-2'.`,
+    });
+  }
+  return issues;
+}
+
+function checkRelations(doc: DiagramDocument): Issue[] {
+  const issues: Issue[] = [];
+  const elements = new Map(doc.elements.map((el) => [el.id, el]));
+  const elementIds = [...elements.keys()];
+  const relationIds = new Set(doc.relations.map((rel) => rel.id));
+  const rule = DIAGRAM_TYPES[doc.type].checkConnection;
+
+  doc.relations.forEach((rel, i) => {
+    let endsOk = true;
+    for (const end of ['from', 'to'] as const) {
+      const target = rel[end];
+      if (elements.has(target)) continue;
+      endsOk = false;
+      const isRelation = relationIds.has(target);
+      const match = closest(target, elementIds);
+      issues.push({
+        severity: 'error',
+        code: 'unknown-reference',
+        path: formatPath(['relations', i, end]),
+        message: isRelation
+          ? `relation '${rel.id}' ${end === 'from' ? 'starts at' : 'targets'} '${target}', which is a relation; relations must connect elements.`
+          : `relation '${rel.id}' ${end === 'from' ? 'starts at' : 'targets'} '${target}', which doesn't exist.${mean(match)}`,
+        fix: match
+          ? `Change '${end}' to '${match}'.`
+          : `Add an element with id '${target}', or point '${end}' at an existing element.`,
+      });
+    }
+    if (!endsOk) return;
+    const from = elements.get(rel.from)!;
+    const to = elements.get(rel.to)!;
+    const problem = rule(rel.kind, from.kind, to.kind);
+    if (problem) {
+      issues.push({
+        severity: 'error',
+        code: 'invalid-connection',
+        path: formatPath(['relations', i, 'kind']),
+        message: `relation '${rel.id}' (${rel.kind}) from '${from.id}' to '${to.id}': ${problem.message}`,
+        ...(problem.fix ? { fix: problem.fix } : {}),
+      });
+    }
+  });
+  return issues;
+}
+
+function checkSteps(doc: DiagramDocument): Issue[] {
+  const issues: Issue[] = [];
+  const ids = [...doc.elements.map((el) => el.id), ...doc.relations.map((rel) => rel.id)];
+  const known = new Set(ids);
+  (doc.steps ?? []).forEach((step, i) => {
+    for (const list of ['show', 'hide', 'highlight'] as const) {
+      (step[list] ?? []).forEach((ref, j) => {
+        if (known.has(ref)) return;
+        const match = closest(ref, ids);
+        issues.push({
+          severity: 'error',
+          code: 'unknown-reference',
+          path: formatPath(['steps', i, list, j]),
+          message: `step ${i + 1} ${list}s '${ref}', which is not an element or relation in this diagram.${mean(match)}`,
+          fix: match ? `Replace it with '${match}'.` : `Remove '${ref}' from steps[${i}].${list}.`,
+        });
+      });
+    }
+  });
+  return issues;
+}
+
+function checkPins(doc: DiagramDocument): Issue[] {
+  const known = new Set(doc.elements.map((el) => el.id));
+  return Object.keys(doc.layout?.pinned ?? {})
+    .filter((id) => !known.has(id))
+    .map((id) => ({
+      severity: 'warning' as const,
+      code: 'stale-pin' as const,
+      path: formatPath(['layout', 'pinned', id]),
+      message: `layout.pinned has a position for '${id}', which is not an element in this diagram.`,
+      fix: `Remove the '${id}' entry from layout.pinned.`,
+    }));
+}
+
+function checkFlowchart(doc: FlowchartDocument): Issue[] {
+  const issues: Issue[] = [];
+  doc.elements.forEach((el, i) => {
+    if (el.kind !== 'decision') return;
+    const outgoing = doc.relations
+      .map((rel, index) => ({ rel, index }))
+      .filter(({ rel }) => rel.from === el.id);
+    if (outgoing.length < 2) {
+      issues.push({
+        severity: 'warning',
+        code: 'flow-structure',
+        path: formatPath(['elements', i]),
+        message: `decision '${el.id}' has ${outgoing.length} outgoing flow${outgoing.length === 1 ? '' : 's'}; a decision normally branches into two or more.`,
+        fix: 'Add a flow for each answer (e.g. "Sí" and "No"), or change the kind to process.',
+      });
+    }
+    for (const { rel, index } of outgoing) {
+      if (rel.label) continue;
+      issues.push({
+        severity: 'warning',
+        code: 'flow-structure',
+        path: formatPath(['relations', index, 'label']),
+        message: `flow '${rel.id}' leaves decision '${el.id}' without a label, so readers can't tell which answer it is.`,
+        fix: 'Add a label such as "Sí" or "No".',
+      });
+    }
+  });
+  return issues;
+}

@@ -259,7 +259,7 @@ Add readDiagram(text) and writeDiagram(doc) to packages/core using the `yaml` li
 
 **Commit:** `feat(core): add deterministic YAML read and write`
 
-### [ ] 1.3 Validation with actionable errors
+### [x] 1.3 Validation with actionable errors
 
 Catch duplicate IDs, dangling references and invalid relation kinds, with messages humans and agents can act on.
 **Done when:** each error has a path, a message and a suggested fix.

@@ -19,6 +19,19 @@ import {
   type DiagramType,
 } from './schema.js';
 
+/** Why a relation kind can't connect two element kinds, and what to do instead. */
+export interface ConnectionProblem {
+  message: string;
+  fix?: string;
+}
+
+/** Returns a problem when `relationKind` may not go from a `fromKind` to a `toKind` element. */
+export type ConnectionRule = (
+  relationKind: string,
+  fromKind: string,
+  toKind: string,
+) => ConnectionProblem | null;
+
 export interface DiagramTypeInfo {
   type: DiagramType;
   label: string;
@@ -28,7 +41,63 @@ export interface DiagramTypeInfo {
   documentSchema: z.ZodTypeAny;
   elementSchema: z.ZodTypeAny;
   relationSchema: z.ZodTypeAny;
+  checkConnection: ConnectionRule;
 }
+
+const flowchartConnection: ConnectionRule = (_relation, fromKind, toKind) => {
+  if (toKind === 'start') {
+    return {
+      message: 'a flow cannot go into a start element; start is where the process begins.',
+      fix: 'Point the flow at a process or decision, or change the target to a process.',
+    };
+  }
+  if (fromKind === 'end') {
+    return {
+      message: 'a flow cannot leave an end element; end is where the process finishes.',
+      fix: 'Change the source element to a process, or remove this flow.',
+    };
+  }
+  return null;
+};
+
+const classConnection: ConnectionRule = (relation, fromKind, toKind) => {
+  const isType = (kind: string) => kind === 'class' || kind === 'abstract';
+  if (relation === 'inheritance') {
+    if (fromKind === 'enum' || toKind === 'enum') {
+      return {
+        message: 'an enum cannot take part in inheritance.',
+        fix: "Use 'dependency' or 'association'.",
+      };
+    }
+    if (isType(fromKind) && toKind === 'interface') {
+      return {
+        message: `a ${fromKind} does not inherit from an interface; it implements it.`,
+        fix: "Change the kind to 'realization'.",
+      };
+    }
+    if (fromKind === 'interface' && isType(toKind)) {
+      return {
+        message: `an interface cannot inherit from a ${toKind}.`,
+        fix: 'Point it at another interface, or swap the direction.',
+      };
+    }
+  }
+  if (relation === 'realization') {
+    if (toKind !== 'interface') {
+      return {
+        message: `realization must point to an interface, but the target is a ${toKind}.`,
+        fix: "Use 'inheritance' to extend a class, or change the target to an interface.",
+      };
+    }
+    if (fromKind === 'interface') {
+      return {
+        message: 'an interface does not implement another interface; it extends it.',
+        fix: "Change the kind to 'inheritance'.",
+      };
+    }
+  }
+  return null;
+};
 
 export const DIAGRAM_TYPES: Record<DiagramType, DiagramTypeInfo> = {
   flowchart: {
@@ -40,6 +109,7 @@ export const DIAGRAM_TYPES: Record<DiagramType, DiagramTypeInfo> = {
     documentSchema: FlowchartDocumentSchema,
     elementSchema: FlowchartElementSchema,
     relationSchema: FlowchartRelationSchema,
+    checkConnection: flowchartConnection,
   },
   class: {
     type: 'class',
@@ -50,6 +120,7 @@ export const DIAGRAM_TYPES: Record<DiagramType, DiagramTypeInfo> = {
     documentSchema: ClassDocumentSchema,
     elementSchema: ClassElementSchema,
     relationSchema: ClassRelationSchema,
+    checkConnection: classConnection,
   },
 };
 
