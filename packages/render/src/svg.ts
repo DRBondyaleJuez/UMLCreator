@@ -89,15 +89,22 @@ export function shapeSvg(shape: Shape, box: Box, paint: ShapePaint): string {
   }
 }
 
-/** The id of a marker in an SVG drawn with `theme`. Theme in the id keeps light and dark apart. */
-export function markerId(theme: Theme, marker: Exclude<Marker, 'none'>): string {
-  return `ds-${theme.name}-${marker}`;
+/**
+ * The id of a marker in an SVG drawn with `theme`, for the start or end of a line. The theme in
+ * the id keeps light and dark SVGs apart when both are inlined in one page.
+ */
+export function markerId(
+  theme: Theme,
+  marker: Exclude<Marker, 'none'>,
+  end: 'start' | 'end' = 'end',
+): string {
+  return `ds-${theme.name}-${marker}${end === 'start' ? '-start' : ''}`;
 }
 
 /** `marker-start` / `marker-end` attributes for a line. */
 export function markerAttributes(theme: Theme, start: Marker, end: Marker): string {
   return [
-    start === 'none' ? '' : `marker-start="url(#${markerId(theme, start)})"`,
+    start === 'none' ? '' : `marker-start="url(#${markerId(theme, start, 'start')})"`,
     end === 'none' ? '' : `marker-end="url(#${markerId(theme, end)})"`,
   ]
     .filter(Boolean)
@@ -105,9 +112,10 @@ export function markerAttributes(theme: Theme, start: Marker, end: Marker): stri
 }
 
 /**
- * `<marker>` definitions for every line-end symbol. Each is drawn pointing right with its tip at
- * (refX, refY); `orient="auto-start-reverse"` turns it to follow the line, and flips it at the
- * start of a line so the tip touches the `from` element.
+ * `<marker>` definitions for every line-end symbol, in two versions. The end version points along
+ * the line with its tip at (refX, refY); the start version is mirrored, so at the start of a line
+ * its tip touches the `from` element. (SVG 2's `orient="auto-start-reverse"` would do this with
+ * one marker, but resvg and older viewers ignore it.)
  */
 export function markerDefs(theme: Theme): string {
   const { line, background } = theme.colors;
@@ -147,13 +155,19 @@ export function markerDefs(theme: Theme): string {
       body: `<path class="ds-marker-hollow" d="M1,6 L9,1 L17,6 L9,11 Z" fill="${background}" stroke="${line}" stroke-width="${stroke}"/>`,
     },
   };
-  return MARKERS.map((marker) => {
+  return MARKERS.flatMap((marker) => {
     const { w, h, refX, body } = shapes[marker];
-    return (
-      `<marker id="${markerId(theme, marker)}" viewBox="0 0 ${w} ${h}" markerWidth="${w}" ` +
-      `markerHeight="${h}" refX="${refX}" refY="${num(h / 2)}" markerUnits="userSpaceOnUse" ` +
-      `orient="auto-start-reverse">${body}</marker>`
-    );
+    const define = (id: string, x: number, content: string) =>
+      `<marker id="${id}" viewBox="0 0 ${w} ${h}" markerWidth="${w}" markerHeight="${h}" ` +
+      `refX="${x}" refY="${num(h / 2)}" markerUnits="userSpaceOnUse" orient="auto">${content}</marker>`;
+    return [
+      define(markerId(theme, marker), refX, body),
+      define(
+        markerId(theme, marker, 'start'),
+        w - refX,
+        `<g transform="translate(${w} 0) scale(-1 1)">${body}</g>`,
+      ),
+    ];
   }).join('');
 }
 
@@ -183,7 +197,9 @@ export function svgStyles(theme: Theme): string {
       );
     }),
   ];
-  return `<style>${rules.join('')}</style>`;
+  // Inside @supports so renderers without CSS variables (resvg, librsvg, Inkscape) skip the block
+  // and keep the literal colour attributes, instead of painting everything black.
+  return `<style>@supports (color: var(--ds-x)) {${rules.join('')}}</style>`;
 }
 
 export interface TextOptions {

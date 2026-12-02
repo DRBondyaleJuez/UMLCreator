@@ -324,7 +324,7 @@ In packages/layout, add layoutGraph(doc, sizes) using elkjs with the layered alg
 
 **Commit:** `feat(layout): add ELK layered auto-layout with pinned nodes`
 
-### [ ] 2.3 SVG renderer for graph diagrams
+### [x] 2.3 SVG renderer for graph diagrams
 
 A pure function from document plus layout to an SVG string, for Node and the browser.
 **Done when:** both PDF examples render correctly with the legend, and no class name or label is clipped.

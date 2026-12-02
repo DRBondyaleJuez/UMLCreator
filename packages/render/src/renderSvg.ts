@@ -1,0 +1,374 @@
+/**
+ * The SVG renderer: a pure function from a document plus its layout to a standalone SVG string.
+ * No DOM, no browser APIs, so it runs the same in Node (CLI, MCP server, CI) and in the browser.
+ *
+ * Drawing order: background, title, lines, boxes, line labels, legend. Labels go last so no line
+ * or box ever covers them. Every element and relation is a `<g data-id="...">`, so tools and
+ * animations can find them by the same id as in the file.
+ */
+import type { DiagramDocument, DiagramType, Point } from '@diagram/core';
+import {
+  layoutGraph,
+  type LayoutResult,
+  type PositionedNode,
+  type RoutedEdge,
+} from '@diagram/layout';
+import {
+  elementGeometry,
+  labelFontSizes,
+  measureDocument,
+  type ClassGeometry,
+} from './geometry.js';
+import { legendEntries, renderLegend } from './legend.js';
+import {
+  escapeXml,
+  markerAttributes,
+  markerDefs,
+  num,
+  parallelogramSkew,
+  shapeSvg,
+  svgStyles,
+  textSvg,
+} from './svg.js';
+import { measureText } from './text.js';
+import { getTheme, type Theme, type ThemeName } from './theme.js';
+import { elementVisual, relationVisual, type Shape } from './visual.js';
+
+export interface RenderOptions {
+  /** A theme or its name. Defaults to the file's `style.theme` (light when unset). */
+  theme?: Theme | ThemeName;
+  /** Draw the legend. Defaults to the file's `style.legend` (off when unset). */
+  legend?: boolean;
+  /** Draw the title above the diagram. Default true. */
+  title?: boolean;
+}
+
+function resolveTheme(doc: DiagramDocument, option: RenderOptions['theme']): Theme {
+  if (typeof option === 'object') return option;
+  return getTheme(option ?? doc.style?.theme);
+}
+
+/** Renders a document with a layout computed beforehand (see `renderDiagram` for both steps). */
+export function renderSvg(
+  doc: DiagramDocument,
+  layout: LayoutResult,
+  options: RenderOptions = {},
+): string {
+  const theme = resolveTheme(doc, options.theme);
+  const { colors, space, font } = theme;
+  const margin = space.xl;
+  const showTitle = options.title ?? true;
+  const titleSize = font.size.xl;
+  const titleBlock = showTitle ? Math.ceil(titleSize * font.lineHeight + space.md) : 0;
+
+  const entries = (options.legend ?? doc.style?.legend ?? false) ? legendEntries(doc) : [];
+  const content = layout.bounds;
+  const legendX = margin + content.width + (content.width > 0 ? space.xl : 0);
+  const legend = renderLegend(doc.type, entries, theme, legendX, margin + titleBlock);
+
+  const titleWidth = showTitle ? Math.ceil(measureTitle(doc.title, theme)) : 0;
+  const width = Math.ceil(
+    Math.max(
+      margin * 2 + titleWidth,
+      legend.width > 0 ? legendX + legend.width + margin : margin * 2 + content.width,
+    ),
+  );
+  const height = Math.ceil(margin * 2 + titleBlock + Math.max(content.height, legend.height));
+  // Move layout coordinates so the drawing starts below the title, inside the margin.
+  const dx = margin - content.x;
+  const dy = margin + titleBlock - content.y;
+
+  const nodesById = layout.nodes;
+  const lines: string[] = [];
+  const labels: string[] = [];
+  for (const relation of doc.relations) {
+    const edge = layout.edges[relation.id];
+    if (!edge || edge.points.length < 2) continue;
+    const visual = relationVisual(doc.type, relation.kind);
+    const points = clipToShapes(doc.type, doc, edge, nodesById);
+    const d = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${num(p.x)},${num(p.y)}`).join(' ');
+    lines.push(
+      `<g class="ds-relation" data-id="${escapeXml(relation.id)}" data-kind="${relation.kind}">` +
+        `<path class="ds-line" d="${d}" fill="none" stroke="${colors.line}" ` +
+        `stroke-width="${num(theme.stroke.regular)}"${visual.dashed ? ' stroke-dasharray="6 4"' : ''} ` +
+        `${markerAttributes(theme, visual.startMarker, visual.endMarker)}/></g>`,
+    );
+    labels.push(...edgeLabels(relation, edge, theme));
+  }
+
+  const elements = doc.elements.map((element) => {
+    const node = nodesById[element.id];
+    return node ? elementSvg(doc.type, element, node, theme) : '';
+  });
+
+  const description = doc.description ? `<desc>${escapeXml(doc.description)}</desc>` : '';
+  const titleText = showTitle
+    ? textSvg(doc.title, {
+        x: margin,
+        y: margin + titleSize,
+        size: titleSize,
+        weight: font.weight.bold,
+        fill: colors.text,
+        className: 'ds-text ds-title',
+      })
+    : '';
+
+  return [
+    `<svg xmlns="http://www.w3.org/2000/svg" class="ds-root" width="${width}" height="${height}" ` +
+      `viewBox="0 0 ${width} ${height}" font-family="${escapeXml(font.family)}" ` +
+      `data-diagram-id="${escapeXml(doc.id)}" data-diagram-type="${doc.type}" data-theme="${theme.name}" ` +
+      `role="img" aria-labelledby="ds-title">`,
+    `<title id="ds-title">${escapeXml(doc.title)}</title>${description}`,
+    svgStyles(theme),
+    `<defs>${markerDefs(theme)}</defs>`,
+    `<rect class="ds-background" width="${width}" height="${height}" fill="${colors.background}"/>`,
+    titleText,
+    `<g class="ds-diagram" transform="translate(${num(dx)} ${num(dy)})">`,
+    `<g class="ds-relations">${lines.join('')}</g>`,
+    `<g class="ds-elements">${elements.join('')}</g>`,
+    `<g class="ds-labels">${labels.join('')}</g>`,
+    `</g>`,
+    legend.svg,
+    `</svg>`,
+    '',
+  ]
+    .filter((part) => part !== '')
+    .join('\n');
+}
+
+/** Measures, lays out and renders in one call. */
+export async function renderDiagram(
+  doc: DiagramDocument,
+  options: RenderOptions = {},
+): Promise<string> {
+  const theme = resolveTheme(doc, options.theme);
+  const layout = await layoutGraph(doc, measureDocument(doc, theme));
+  return renderSvg(doc, layout, { ...options, theme });
+}
+
+function measureTitle(title: string, theme: Theme): number {
+  return measureText(title, { size: theme.font.size.xl, weight: 'bold' });
+}
+
+function elementSvg(
+  type: DiagramType,
+  element: DiagramDocument['elements'][number],
+  node: PositionedNode,
+  theme: Theme,
+): string {
+  const visual = elementVisual(type, element.kind);
+  const family = theme.categorical[visual.color]!;
+  const geometry = elementGeometry(type, element, theme);
+  const box = { x: node.x, y: node.y, width: node.width, height: node.height };
+  const parts: string[] = [];
+  if (element.description) parts.push(`<title>${escapeXml(element.description)}</title>`);
+  parts.push(
+    shapeSvg(visual.shape, box, {
+      fill: family.fill,
+      stroke: family.stroke,
+      strokeWidth: theme.stroke.regular,
+      dashed: visual.dashedBorder,
+      radius: theme.radius.sm,
+      className: 'ds-shape',
+    }),
+  );
+
+  if (geometry.kind === 'shape') {
+    const total = geometry.lines.length * geometry.lineHeight;
+    const cx = box.x + box.width / 2;
+    const top = box.y + box.height / 2 - total / 2;
+    geometry.lines.forEach((line, i) => {
+      parts.push(
+        textSvg(line, {
+          x: cx,
+          y: top + i * geometry.lineHeight + geometry.lineHeight / 2 + geometry.fontSize * 0.35,
+          size: geometry.fontSize,
+          fill: family.text,
+          anchor: 'middle',
+          className: 'ds-label',
+        }),
+      );
+    });
+  } else {
+    parts.push(...classBoxContents(geometry, box, family, theme));
+  }
+
+  return (
+    `<g class="ds-element ds-cat-${visual.color + 1}" data-id="${escapeXml(element.id)}" ` +
+    `data-kind="${element.kind}">${parts.join('')}</g>`
+  );
+}
+
+function classBoxContents(
+  g: ClassGeometry,
+  box: { x: number; y: number; width: number; height: number },
+  family: Theme['categorical'][number],
+  theme: Theme,
+): string[] {
+  const parts: string[] = [];
+  const cx = box.x + box.width / 2;
+  const lh = theme.font.lineHeight;
+  let y = box.y + theme.space.sm;
+  if (g.stereotype) {
+    const size = theme.font.size.sm;
+    parts.push(
+      textSvg(g.stereotype, {
+        x: cx,
+        y: y + (size * lh) / 2 + size * 0.35,
+        size,
+        fill: family.text,
+        anchor: 'middle',
+        className: 'ds-label',
+      }),
+    );
+    y += size * lh;
+  }
+  parts.push(
+    textSvg(g.name, {
+      x: cx,
+      y: y + (g.nameSize * lh) / 2 + g.nameSize * 0.35,
+      size: g.nameSize,
+      weight: theme.font.weight.bold,
+      italic: g.italicName,
+      fill: family.text,
+      anchor: 'middle',
+      className: 'ds-label',
+    }),
+  );
+  for (const section of g.sections) {
+    const top = box.y + section.top;
+    parts.push(
+      `<line class="ds-separator" x1="${num(box.x)}" y1="${num(top)}" x2="${num(box.x + box.width)}" ` +
+        `y2="${num(top)}" stroke="${family.stroke}" stroke-width="${num(theme.stroke.thin)}"/>`,
+    );
+    const padTop = (section.height - section.lines.length * g.memberLineHeight) / 2;
+    section.lines.forEach((line, i) => {
+      parts.push(
+        textSvg(line, {
+          x: box.x + g.padding,
+          y: top + padTop + i * g.memberLineHeight + g.memberLineHeight / 2 + g.memberSize * 0.35,
+          size: g.memberSize,
+          fill: family.text,
+          className: 'ds-label',
+        }),
+      );
+    });
+  }
+  return parts;
+}
+
+function edgeLabels(
+  relation: DiagramDocument['relations'][number],
+  edge: RoutedEdge,
+  theme: Theme,
+): string[] {
+  const fonts = labelFontSizes(theme);
+  const texts: Record<string, string | undefined> = {
+    center: relation.label,
+    tail: 'multiplicity' in relation ? relation.multiplicity?.from : undefined,
+    head: 'multiplicity' in relation ? relation.multiplicity?.to : undefined,
+  };
+  return edge.labels.flatMap((label) => {
+    const text = texts[label.position];
+    if (!text) return [];
+    const size = label.position === 'center' ? fonts.center : fonts.end;
+    const isCenter = label.position === 'center';
+    return [
+      `<g class="ds-edge-label" data-for="${escapeXml(relation.id)}" data-position="${label.position}">` +
+        // A background patch keeps the label readable if another line passes behind it.
+        `<rect class="ds-background" x="${num(label.x)}" y="${num(label.y)}" width="${num(label.width)}" ` +
+        `height="${num(label.height)}" rx="${theme.radius.sm}" fill="${theme.colors.background}" fill-opacity="0.9"/>` +
+        textSvg(text, {
+          x: label.x + label.width / 2,
+          y: label.y + label.height / 2 + size * 0.35,
+          size,
+          anchor: 'middle',
+          fill: isCenter ? theme.colors.text : theme.colors.textMuted,
+          className: isCenter ? 'ds-text' : 'ds-muted',
+        }) +
+        `</g>`,
+    ];
+  });
+}
+
+/** The outline of a shape as a polygon, for clipping lines; null when the box is the outline. */
+function outline(shape: Shape, node: PositionedNode): Point[] | null {
+  const { x, y, width: w, height: h } = node;
+  switch (shape) {
+    case 'diamond':
+      return [
+        { x: x + w / 2, y },
+        { x: x + w, y: y + h / 2 },
+        { x: x + w / 2, y: y + h },
+        { x, y: y + h / 2 },
+      ];
+    case 'parallelogram': {
+      const skew = parallelogramSkew(node);
+      return [
+        { x: x + skew, y },
+        { x: x + w, y },
+        { x: x + w - skew, y: y + h },
+        { x, y: y + h },
+      ];
+    }
+    case 'pill': {
+      // Straight top and bottom, with each round end approximated by 8 segments.
+      const r = h / 2;
+      const points: Point[] = [];
+      for (let i = 0; i <= 8; i++) {
+        const a = -Math.PI / 2 + (Math.PI * i) / 8;
+        points.push({ x: x + w - r + r * Math.cos(a), y: y + r + r * Math.sin(a) });
+      }
+      for (let i = 0; i <= 8; i++) {
+        const a = Math.PI / 2 + (Math.PI * i) / 8;
+        points.push({ x: x + r + r * Math.cos(a), y: y + r + r * Math.sin(a) });
+      }
+      return points;
+    }
+    default:
+      return null;
+  }
+}
+
+/**
+ * Layout lines end on the bounding box. For diamonds, parallelograms and pills, extend the last
+ * segment until it meets the visible outline, so arrows touch the shape instead of empty space.
+ */
+function clipToShapes(
+  type: DiagramType,
+  doc: DiagramDocument,
+  edge: RoutedEdge,
+  nodes: Record<string, PositionedNode>,
+): Point[] {
+  const points = edge.points.map((p) => ({ ...p }));
+  const kindOf = (id: string) => doc.elements.find((e) => e.id === id)?.kind;
+  const clip = (nodeId: string, endIndex: number, prevIndex: number) => {
+    const node = nodes[nodeId];
+    const kind = kindOf(nodeId);
+    if (!node || !kind) return;
+    const polygon = outline(elementVisual(type, kind).shape, node);
+    if (!polygon) return;
+    const hit = rayHit(points[prevIndex]!, points[endIndex]!, polygon);
+    if (hit) points[endIndex] = hit;
+  };
+  clip(edge.from, 0, 1);
+  clip(edge.to, points.length - 1, points.length - 2);
+  return points;
+}
+
+/** First point where the ray from `from` through `through` (and beyond) crosses the polygon. */
+function rayHit(from: Point, through: Point, polygon: Point[]): Point | null {
+  const dir = { x: through.x - from.x, y: through.y - from.y };
+  let best: number | null = null;
+  for (let i = 0; i < polygon.length; i++) {
+    const a = polygon[i]!;
+    const b = polygon[(i + 1) % polygon.length]!;
+    const edge = { x: b.x - a.x, y: b.y - a.y };
+    const denom = dir.x * edge.y - dir.y * edge.x;
+    if (Math.abs(denom) < 1e-9) continue;
+    const t = ((a.x - from.x) * edge.y - (a.y - from.y) * edge.x) / denom;
+    const u = ((a.x - from.x) * dir.y - (a.y - from.y) * dir.x) / denom;
+    if (t > 1e-6 && u >= -1e-9 && u <= 1 + 1e-9 && (best === null || t < best)) best = t;
+  }
+  return best === null ? null : { x: from.x + dir.x * best, y: from.y + dir.y * best };
+}

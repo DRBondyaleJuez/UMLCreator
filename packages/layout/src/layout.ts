@@ -297,15 +297,24 @@ function rerouteStraight(edge: RoutedEdge, from: Rect, to: Rect): void {
   edge.points = [roundPoint(start), roundPoint(end)];
   const length = Math.hypot(end.x - start.x, end.y - start.y) || 1;
   const dir = { x: (end.x - start.x) / length, y: (end.y - start.y) / length };
-  const normal = { x: -dir.y, y: dir.x };
   edge.labels = edge.labels.map((label) => {
+    // How far a label's centre must sit from the line so no corner of its box touches it.
+    const clearance = (Math.abs(dir.y) * label.width + Math.abs(dir.x) * label.height) / 2 + 4;
+    // How far along the line to go so the label also clears the box it starts or ends at.
+    const along = (Math.abs(dir.x) * label.width + Math.abs(dir.y) * label.height) / 2 + 6;
     const anchor =
       label.position === 'center'
         ? { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 }
         : label.position === 'tail'
-          ? offset(start, dir, label.width / 2 + 8)
-          : offset(end, dir, -(label.width / 2 + 8));
-    const side = offset(anchor, normal, label.height / 2 + 4);
+          ? offset(start, dir, along)
+          : offset(end, dir, -along);
+    // Put end labels on the side of the line away from their box's centre.
+    const near = label.position === 'head' ? center(to) : center(from);
+    let normal = { x: -dir.y, y: dir.x };
+    if (normal.x * (anchor.x - near.x) + normal.y * (anchor.y - near.y) < 0) {
+      normal = { x: -normal.x, y: -normal.y };
+    }
+    const side = offset(anchor, normal, clearance);
     return {
       ...label,
       x: round(side.x - label.width / 2),

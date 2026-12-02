@@ -84,7 +84,7 @@ describe('renderLegend', () => {
     expect(legend.svg).toContain('transform="translate(10 20)"');
     expect(legend.svg).toContain('>Legend</text>');
     expect(legend.svg).toContain('>Composition</text>');
-    expect(legend.svg).toContain('marker-start="url(#ds-light-filled-diamond)"');
+    expect(legend.svg).toContain('marker-start="url(#ds-light-filled-diamond-start)"');
     expect(legend.svg).toContain('marker-end="url(#ds-light-hollow-triangle)"');
     expect(legend.svg).toContain('stroke-dasharray="6 4"');
     expect(legend.svg).toContain('class="ds-cat-4"'); // interface colour family
@@ -114,10 +114,12 @@ describe('renderLegend', () => {
 });
 
 describe('shared SVG pieces', () => {
-  it('defines every marker once, ids scoped by theme', () => {
+  it('defines a start and an end version of every marker, ids scoped by theme', () => {
     const defs = markerDefs(lightTheme);
-    expect(defs.match(/<marker /g)).toHaveLength(5);
+    expect(defs.match(/<marker /g)).toHaveLength(10);
     expect(defs).toContain('id="ds-light-arrow"');
+    expect(defs).toContain('id="ds-light-filled-diamond-start"');
+    expect(defs).not.toContain('auto-start-reverse');
     expect(markerDefs(darkTheme)).toContain('id="ds-dark-arrow"');
   });
 

@@ -111,10 +111,10 @@ quoted in the file: `multiplicity: {from: "1", to: "0..*"}`.
 
 ## Style
 
-| Field    | Type    | Meaning                                            |
-| -------- | ------- | -------------------------------------------------- |
-| `theme`  | text    | Theme name (`default`; themes arrive in task 2.1). |
-| `legend` | boolean | Show a legend of the kinds used.                   |
+| Field    | Type    | Meaning                                                      |
+| -------- | ------- | ------------------------------------------------------------ |
+| `theme`  | text    | `light` or `dark`. `default` and unknown names mean `light`. |
+| `legend` | boolean | Show a legend of the kinds used. Off when unset.             |
 
 ## Layout
 
