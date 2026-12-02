@@ -375,7 +375,7 @@ In apps/studio, build the app shell: top toolbar, left file list, centre canvas 
 
 **Commit:** `feat(studio): add app shell with folder open and save`
 
-### [ ] 3.2 Interactive canvas
+### [x] 3.2 Interactive canvas
 
 **Done when:** zoom stays smooth with 200 nodes, and the minimap and fit-to-screen work.
 

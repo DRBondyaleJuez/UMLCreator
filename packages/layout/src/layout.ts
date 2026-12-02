@@ -279,7 +279,7 @@ function applyPins(
   if (moved.size === 0) return;
   for (const edge of Object.values(edges)) {
     if (!moved.has(edge.from) && !moved.has(edge.to)) continue;
-    rerouteStraight(edge, nodes[edge.from]!, nodes[edge.to]!);
+    edges[edge.id] = straightEdge(edge, nodes[edge.from]!, nodes[edge.to]!);
   }
 }
 
@@ -288,16 +288,19 @@ function descendants(nodes: Record<string, PositionedNode>, id: string): Positio
   return direct.flatMap((child) => [child, ...descendants(nodes, child.id)]);
 }
 
-/** A straight line between two boxes' borders, with labels beside it. */
-function rerouteStraight(edge: RoutedEdge, from: Rect, to: Rect): void {
+/**
+ * `edge` redrawn as a straight line between the borders of two boxes, with its labels moved
+ * beside the new line. Used for pinned boxes, and by the studio while a box is being dragged.
+ */
+export function straightEdge(edge: RoutedEdge, from: Rect, to: Rect): RoutedEdge {
   const a = center(from);
   const b = center(to);
   const start = edgeOfRect(from, a, b);
   const end = edgeOfRect(to, b, a);
-  edge.points = [roundPoint(start), roundPoint(end)];
+  const points = [roundPoint(start), roundPoint(end)];
   const length = Math.hypot(end.x - start.x, end.y - start.y) || 1;
   const dir = { x: (end.x - start.x) / length, y: (end.y - start.y) / length };
-  edge.labels = edge.labels.map((label) => {
+  const labels = edge.labels.map((label) => {
     // How far a label's centre must sit from the line so no corner of its box touches it.
     const clearance = (Math.abs(dir.y) * label.width + Math.abs(dir.x) * label.height) / 2 + 4;
     // How far along the line to go so the label also clears the box it starts or ends at.
@@ -321,6 +324,7 @@ function rerouteStraight(edge: RoutedEdge, from: Rect, to: Rect): void {
       y: round(side.y - label.height / 2),
     };
   });
+  return { ...edge, points, labels };
 }
 
 function center(rect: Rect): Point {

@@ -1,4 +1,4 @@
-export { LAYOUT_SPACING, layoutGraph, layoutGraphInput } from './layout.js';
+export { LAYOUT_SPACING, layoutGraph, layoutGraphInput, straightEdge } from './layout.js';
 export type {
   LabelPosition,
   LabelSize,

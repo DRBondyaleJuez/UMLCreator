@@ -254,3 +254,42 @@ textarea {
   background: var(--ds-color-surface);
   min-height: 22px;
 }
+
+/* Canvas (React Flow). */
+.ds-marker-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.ds-node {
+  position: relative;
+}
+
+.ds-node > svg {
+  display: block;
+}
+
+.react-flow__node.selected .ds-node {
+  outline: 2px solid var(--ds-status-info);
+  outline-offset: 3px;
+  border-radius: var(--ds-radius-sm);
+}
+
+.react-flow__edge.selected .ds-line {
+  stroke: var(--ds-status-info);
+  stroke-width: 2.5;
+}
+
+.ds-handle {
+  opacity: 0;
+  width: 10px;
+  height: 10px;
+}
+
+.react-flow {
+  --xy-background-color: var(--ds-color-background);
+  --xy-minimap-background-color: var(--ds-color-surface);
+  --xy-controls-button-background-color: var(--ds-color-surface);
+  --xy-controls-button-color: var(--ds-color-text);
+}

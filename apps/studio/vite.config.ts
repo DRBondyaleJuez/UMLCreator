@@ -12,4 +12,6 @@ export default defineConfig({
   resolve: {
     alias: [{ find: /^@diagram\/([a-z-]+)$/, replacement: `${packagesDir}$1/src/index.ts` }],
   },
+  // ELK, the layout engine, is about 1.5 MB on its own; don't warn about the bundle size.
+  build: { chunkSizeWarningLimit: 2500 },
 });

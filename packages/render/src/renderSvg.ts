@@ -7,12 +7,7 @@
  * animations can find them by the same id as in the file.
  */
 import type { DiagramDocument, DiagramType, Point } from '@diagram/core';
-import {
-  layoutGraph,
-  type LayoutResult,
-  type PositionedNode,
-  type RoutedEdge,
-} from '@diagram/layout';
+import { layoutGraph, type LayoutResult, type Rect, type RoutedEdge } from '@diagram/layout';
 import {
   elementGeometry,
   labelFontSizes,
@@ -83,22 +78,16 @@ export function renderSvg(
   const labels: string[] = [];
   for (const relation of doc.relations) {
     const edge = layout.edges[relation.id];
-    if (!edge || edge.points.length < 2) continue;
-    const visual = relationVisual(doc.type, relation.kind);
-    const points = clipToShapes(doc.type, doc, edge, nodesById);
-    const d = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${num(p.x)},${num(p.y)}`).join(' ');
-    lines.push(
-      `<g class="ds-relation" data-id="${escapeXml(relation.id)}" data-kind="${relation.kind}">\n` +
-        `<path class="ds-line" d="${d}" fill="none" stroke="${colors.line}" ` +
-        `stroke-width="${num(theme.stroke.regular)}"${visual.dashed ? ' stroke-dasharray="6 4"' : ''} ` +
-        `${markerAttributes(theme, visual.startMarker, visual.endMarker)}/>\n</g>`,
-    );
-    labels.push(...edgeLabels(relation, edge, theme));
+    if (!edge) continue;
+    const drawn = renderRelationSvg(doc, relation, edge, nodesById, theme);
+    if (!drawn) continue;
+    lines.push(drawn.line);
+    labels.push(...drawn.labels);
   }
 
   const elements = doc.elements.map((element) => {
     const node = nodesById[element.id];
-    return node ? elementSvg(doc.type, element, node, theme) : '';
+    return node ? renderElementSvg(doc.type, element, node, theme) : '';
   });
 
   const description = doc.description ? `<desc>${escapeXml(doc.description)}</desc>` : '';
@@ -150,10 +139,37 @@ function measureTitle(title: string, theme: Theme): number {
   return measureText(title, { size: theme.font.size.xl, weight: 'bold' });
 }
 
-function elementSvg(
+/**
+ * One relation as SVG: its line (with line ends) and its labels, drawn along `edge.points`.
+ * The studio canvas uses this too, so lines look the same on screen and in exports.
+ */
+export function renderRelationSvg(
+  doc: DiagramDocument,
+  relation: DiagramDocument['relations'][number],
+  edge: RoutedEdge,
+  nodes: Readonly<Record<string, Rect>>,
+  theme: Theme,
+): { line: string; labels: string[]; points: Point[] } | null {
+  if (edge.points.length < 2) return null;
+  const visual = relationVisual(doc.type, relation.kind);
+  const points = clipToShapes(doc.type, doc, edge, nodes);
+  const d = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${num(p.x)},${num(p.y)}`).join(' ');
+  const line =
+    `<g class="ds-relation" data-id="${escapeXml(relation.id)}" data-kind="${relation.kind}">\n` +
+    `<path class="ds-line" d="${d}" fill="none" stroke="${theme.colors.line}" ` +
+    `stroke-width="${num(theme.stroke.regular)}"${visual.dashed ? ' stroke-dasharray="6 4"' : ''} ` +
+    `${markerAttributes(theme, visual.startMarker, visual.endMarker)}/>\n</g>`;
+  return { line, labels: edgeLabels(relation, edge, theme), points };
+}
+
+/**
+ * One element as SVG (shape, text, compartments) inside `node`'s rectangle. The studio canvas
+ * draws each node with this, at x = y = 0, so boxes look the same on screen and in exports.
+ */
+export function renderElementSvg(
   type: DiagramType,
   element: DiagramDocument['elements'][number],
-  node: PositionedNode,
+  node: Rect,
   theme: Theme,
 ): string {
   const visual = elementVisual(type, element.kind);
@@ -292,7 +308,7 @@ function edgeLabels(
 }
 
 /** The outline of a shape as a polygon, for clipping lines; null when the box is the outline. */
-function outline(shape: Shape, node: PositionedNode): Point[] | null {
+function outline(shape: Shape, node: Rect): Point[] | null {
   const { x, y, width: w, height: h } = node;
   switch (shape) {
     case 'diamond':
@@ -338,7 +354,7 @@ function clipToShapes(
   type: DiagramType,
   doc: DiagramDocument,
   edge: RoutedEdge,
-  nodes: Record<string, PositionedNode>,
+  nodes: Readonly<Record<string, Rect>>,
 ): Point[] {
   const points = edge.points.map((p) => ({ ...p }));
   const kindOf = (id: string) => doc.elements.find((e) => e.id === id)?.kind;

@@ -1,0 +1,99 @@
+/**
+ * Turns a diagram plus its layout into React Flow nodes and edges. Pure functions, so they're
+ * tested without a browser.
+ *
+ * React Flow ("@xyflow/react") is the canvas library: it handles pan, zoom, selection and dragging,
+ * and asks us to draw each node and edge. We draw them with the same SVG code as the exporter.
+ */
+import type { DiagramDocument, DiagramElement, DiagramRelation } from '@diagram/core';
+import type { LayoutResult, RoutedEdge } from '@diagram/layout';
+import { renderElementSvg, type Theme } from '@diagram/render';
+import type { Edge, Node } from '@xyflow/react';
+
+export interface ElementNodeData extends Record<string, unknown> {
+  element: DiagramElement;
+  /** The element's SVG markup, drawn at 0,0 in a box of the node's size. */
+  markup: string;
+  width: number;
+  height: number;
+  /** Where the layout put the node; a different live position means it is being dragged. */
+  layoutX: number;
+  layoutY: number;
+  pinned: boolean;
+}
+
+export interface RelationEdgeData extends Record<string, unknown> {
+  relation: DiagramRelation;
+  doc: DiagramDocument;
+  /** The route from the layout; the edge redraws itself straight if a box has moved since. */
+  route: RoutedEdge;
+  theme: Theme;
+}
+
+export type ElementNode = Node<ElementNodeData, 'element'>;
+export type RelationEdge = Edge<RelationEdgeData, 'relation'>;
+
+export function buildNodes(
+  doc: DiagramDocument,
+  layout: LayoutResult,
+  theme: Theme,
+  selection: ReadonlySet<string>,
+): ElementNode[] {
+  return doc.elements.flatMap((element): ElementNode[] => {
+    const box = layout.nodes[element.id];
+    if (!box) return []; // laid out before this element was added; the next layout includes it
+    return [
+      {
+        id: element.id,
+        type: 'element',
+        position: { x: box.x, y: box.y },
+        width: box.width,
+        height: box.height,
+        selected: selection.has(element.id),
+        data: {
+          element,
+          markup: renderElementSvg(
+            doc.type,
+            element,
+            { x: 0, y: 0, width: box.width, height: box.height },
+            theme,
+          ),
+          width: box.width,
+          height: box.height,
+          layoutX: box.x,
+          layoutY: box.y,
+          pinned: box.pinned,
+        },
+      },
+    ];
+  });
+}
+
+export function buildEdges(
+  doc: DiagramDocument,
+  layout: LayoutResult,
+  theme: Theme,
+  selection: ReadonlySet<string>,
+): RelationEdge[] {
+  return doc.relations.flatMap((relation): RelationEdge[] => {
+    const route = layout.edges[relation.id];
+    if (!route || !layout.nodes[relation.from] || !layout.nodes[relation.to]) return [];
+    return [
+      {
+        id: relation.id,
+        type: 'relation',
+        source: relation.from,
+        target: relation.to,
+        selected: selection.has(relation.id),
+        data: { relation, doc, route, theme },
+      },
+    ];
+  });
+}
+
+/** True when two id lists hold the same ids, ignoring order. */
+export function sameIds(a: readonly string[], b: readonly string[]): boolean {
+  if (a.length !== b.length) return false;
+  const set = new Set(a);
+  return b.every((id) => set.has(id));
+}

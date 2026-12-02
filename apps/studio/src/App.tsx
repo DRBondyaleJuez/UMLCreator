@@ -1,14 +1,21 @@
 import { useEffect } from 'react';
 import { BottomPanel } from './components/BottomPanel.js';
-import { CanvasPreview } from './components/CanvasPreview.js';
+import { DiagramCanvas } from './canvas/DiagramCanvas.js';
+import { CanvasArea } from './components/CanvasArea.js';
 import { FileList } from './components/FileList.js';
 import { Inspector } from './components/Inspector.js';
 import { Toolbar } from './components/Toolbar.js';
 import { studioStore, useStudio } from './store.js';
+import { stressCountFromUrl, stressWorkspace } from './workspace/stress.js';
 
 /** The app shell: toolbar, file list, canvas, inspector, bottom panel and status bar. */
 export function App() {
   const message = useStudio((s) => s.message);
+
+  useEffect(() => {
+    const count = stressCountFromUrl(window.location.search);
+    if (count) void studioStore.getState().openWorkspace(stressWorkspace(count));
+  }, []);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -26,7 +33,9 @@ export function App() {
       <Toolbar />
       <FileList />
       <main className="canvas" aria-label="Canvas">
-        <CanvasPreview />
+        <CanvasArea>
+          <DiagramCanvas />
+        </CanvasArea>
       </main>
       <Inspector />
       <BottomPanel />
