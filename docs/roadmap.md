@@ -221,7 +221,7 @@ CLAUDE.md, docs/brief.md, docs/roadmap.md and docs/reference/uml-examples.md alr
 
 **Commit:** `docs: add CLAUDE.md, roadmap and first architecture decisions`
 
-### [ ] 0.3 Continuous integration
+### [x] 0.3 Continuous integration
 
 Catch breakage on every push so you can trust each commit.
 **Done when:** a pull request shows green lint, typecheck and test checks.

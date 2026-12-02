@@ -1,5 +1,7 @@
 # Diagram Studio
 
+[![CI](https://github.com/DRBondyaleJuez/UMLCreator/actions/workflows/ci.yml/badge.svg)](https://github.com/DRBondyaleJuez/UMLCreator/actions/workflows/ci.yml)
+
 A diagramming tool for explaining codebases. Humans edit diagrams in a web studio; AI agents
 (Claude Code, Claude Desktop) edit the same files through a CLI, a skill and an MCP server. Every
 diagram is one `*.diagram.yaml` file in your repo: the single source of truth.
