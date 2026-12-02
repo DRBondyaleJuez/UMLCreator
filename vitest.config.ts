@@ -13,5 +13,7 @@ export default defineConfig({
   test: {
     include: ['packages/*/src/**/*.test.ts', 'apps/*/src/**/*.test.{ts,tsx}'],
     environment: 'node',
+    // `pnpm bench` runs *.bench.ts files (speed measurements, not pass/fail tests).
+    benchmark: { include: ['packages/*/src/**/*.bench.ts'] },
   },
 });

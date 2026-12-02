@@ -12,6 +12,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "bench": "vitest bench --run",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "dev": "pnpm --filter @diagram/studio dev",

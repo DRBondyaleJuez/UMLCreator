@@ -105,6 +105,9 @@ importers:
       '@diagram/core':
         specifier: workspace:*
         version: link:../core
+      elkjs:
+        specifier: 0.9.3
+        version: 0.9.3
 
   packages/mcp-server:
     dependencies:
@@ -949,6 +952,9 @@ packages:
 
   electron-to-chromium@1.5.496:
     resolution: {integrity: sha512-4sf4mO47X5zvV2sdcuxiI2JCk7isjijaim3YGhl3bleY+fOf7dvua8Ucg889v3htWk8bP3T2+eYVxx9bUGTvPQ==}
+
+  elkjs@0.9.3:
+    resolution: {integrity: sha512-f/ZeWvW/BCXbhGEf1Ujp29EASo/lk1FDnETgNKwJrsVvGZhUWCZyg3xLJjAsxfOmt8KjswHmI5EwCQcPMpOYhQ==}
 
   es-module-lexer@1.7.0:
     resolution: {integrity: sha512-jEQoCwk8hyb2AZziIOLhDqpm5+2ww5uIE6lkO/6jcOCusfk6LhMHpXXfBLXTZ7Ydyt0j4VoUQv6uGNYbdW+kBA==}
@@ -2207,6 +2213,8 @@ snapshots:
   deep-is@0.1.4: {}
 
   electron-to-chromium@1.5.496: {}
+
+  elkjs@0.9.3: {}
 
   es-module-lexer@1.7.0: {}
 

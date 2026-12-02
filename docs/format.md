@@ -118,11 +118,11 @@ quoted in the file: `multiplicity: {from: "1", to: "0..*"}`.
 
 ## Layout
 
-| Field       | Type                          | Meaning                                                                                                    |
-| ----------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `engine`    | `elk-layered`                 | The auto-layout algorithm.                                                                                 |
-| `direction` | `down`, `right`, `up`, `left` | Main direction of the flow.                                                                                |
-| `pinned`    | map of id → `{x, y}`          | Only boxes a person moved by hand. Auto-layout places everything else, so moving one box changes one line. |
+| Field       | Type                          | Meaning                                                                                                                                       |
+| ----------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `engine`    | `elk-layered`                 | The auto-layout algorithm.                                                                                                                    |
+| `direction` | `down`, `right`, `up`, `left` | Main direction of the flow.                                                                                                                   |
+| `pinned`    | map of id → `{x, y}`          | Only boxes a person moved by hand, as the top-left corner of the box. Auto-layout places everything else, so moving one box changes one line. |
 
 ## Steps
 

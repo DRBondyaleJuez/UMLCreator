@@ -4,6 +4,15 @@ export {
   MIN_TEXT_CONTRAST,
   relativeLuminance,
 } from './contrast.js';
+export {
+  elementGeometry,
+  labelFontSizes,
+  MAX_LABEL_WIDTH,
+  measureDocument,
+  relationLabelSizes,
+  wrapText,
+} from './geometry.js';
+export type { ClassGeometry, ClassSection, ElementGeometry, ShapeGeometry } from './geometry.js';
 export { LEGEND_TITLE, legendEntries, measureLegend, renderLegend } from './legend.js';
 export type { LegendEntry, LegendSvg } from './legend.js';
 export {

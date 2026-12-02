@@ -1,6 +1,16 @@
-import { SCHEMA_VERSION } from '@diagram/core';
-
-/** Placeholder until this package's roadmap task lands. */
-export function describePackage(): string {
-  return `@diagram/layout (schema v${SCHEMA_VERSION})`;
-}
+export { LAYOUT_SPACING, layoutGraph, layoutGraphInput } from './layout.js';
+export type {
+  LabelPosition,
+  LabelSize,
+  LayoutDirection,
+  LayoutEdgeInput,
+  LayoutInput,
+  LayoutNodeInput,
+  LayoutResult,
+  LayoutSizes,
+  PositionedLabel,
+  PositionedNode,
+  Rect,
+  RoutedEdge,
+  Size,
+} from './layout.js';

@@ -313,7 +313,7 @@ In packages/render, create design tokens as CSS variables and a TypeScript theme
 
 **Commit:** `feat(render): add theme tokens, visual language and legend`
 
-### [ ] 2.2 Auto-layout with ELK
+### [x] 2.2 Auto-layout with ELK
 
 Place boxes automatically with ELK's layered algorithm, respecting pinned boxes.
 **Done when:** the same input always gives the same positions, and pinned nodes stay put.
