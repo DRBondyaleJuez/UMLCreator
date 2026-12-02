@@ -1,0 +1,32 @@
+// Shared TypeScript settings. Every package's tsconfig.json "extends" this file,
+// so the rules are written once and stay identical across the monorepo.
+{
+  "compilerOptions": {
+    // Output modern JavaScript; Node 22 and current browsers understand ES2022.
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    // NodeNext = real Node ES modules. Relative imports must end in ".js"
+    // (TypeScript maps "./foo.js" to "./foo.ts" while compiling).
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    // Strict mode catches most type mistakes at compile time.
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "exactOptionalPropertyTypes": false,
+    // Each file must be compilable on its own (needed by Vite and Vitest).
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    // Emit .d.ts type files so packages can use each other's types.
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    // No ambient @types by default: core must not see Node or DOM APIs.
+    // Packages that run in Node add "types": ["node"] themselves.
+    "types": []
+  }
+}

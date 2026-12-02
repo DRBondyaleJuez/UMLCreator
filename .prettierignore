@@ -1,0 +1,7 @@
+dist
+coverage
+pnpm-lock.yaml
+*.tsbuildinfo
+# Example diagrams are written by core.writeDiagram; Prettier must not reformat them.
+examples/**/*.diagram.yaml
+packages/core/schema/*.json

@@ -1,0 +1,16 @@
+{
+  "name": "@diagram/core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Diagram schema, YAML read/write, validation and edit operations. No UI, no Node APIs.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ]
+}

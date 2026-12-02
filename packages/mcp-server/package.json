@@ -1,0 +1,21 @@
+{
+  "name": "@diagram/mcp-server",
+  "version": "0.0.0",
+  "private": true,
+  "description": "MCP server exposing diagram tools to AI agents.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@diagram/core": "workspace:*",
+    "@diagram/layout": "workspace:*",
+    "@diagram/render": "workspace:*"
+  }
+}

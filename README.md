@@ -1,0 +1,51 @@
+# Diagram Studio
+
+A diagramming tool for explaining codebases. Humans edit diagrams in a web studio; AI agents
+(Claude Code, Claude Desktop) edit the same files through a CLI, a skill and an MCP server. Every
+diagram is one `*.diagram.yaml` file in your repo: the single source of truth.
+
+Status: early development. See [docs/roadmap.md](docs/roadmap.md) for what's done and what's next.
+
+## Getting started
+
+Requires Node.js 22+ and pnpm 9.
+
+```sh
+pnpm install      # install dependencies for every package
+pnpm test         # run all tests (Vitest)
+pnpm lint         # check code with ESLint
+pnpm typecheck    # check types across the repo
+pnpm build        # compile packages to dist/ and bundle the studio
+pnpm dev          # start the studio at http://localhost:5173
+pnpm format       # format everything with Prettier
+```
+
+## Repository layout
+
+| Folder                | What it is                                                        |
+| --------------------- | ----------------------------------------------------------------- |
+| `packages/core`       | Diagram schema, YAML read/write, validation, edit operations      |
+| `packages/layout`     | Automatic layout (ELK and dedicated layouts)                      |
+| `packages/render`     | Document + layout → SVG, themes                                   |
+| `packages/cli`        | The `dstudio` command-line tool                                   |
+| `packages/mcp-server` | MCP server exposing diagram tools to AI agents                    |
+| `packages/embed`      | Read-only viewer (web component, iframe)                          |
+| `apps/studio`         | The editor (Vite + React)                                         |
+| `examples/`           | One example `.diagram.yaml` per diagram type                      |
+| `docs/`               | Brief, roadmap, file format, decisions (ADRs), reference examples |
+
+## Config files, explained
+
+| File                       | Purpose                                                                                             |
+| -------------------------- | --------------------------------------------------------------------------------------------------- |
+| `package.json`             | Root scripts (`pnpm test`, ...) and the shared dev tools. `private: true` stops it being published. |
+| `pnpm-workspace.yaml`      | Lists the folders that hold packages, so they can depend on each other with `workspace:*`.          |
+| `tsconfig.base.json`       | TypeScript rules shared by every package (strict mode, Node ES modules).                            |
+| `tsconfig.json`            | Build entry: `tsc -b` compiles each package in dependency order into its `dist/`.                   |
+| `tsconfig.check.json`      | Type-checks all package code and tests from source, without writing files.                          |
+| `packages/*/tsconfig.json` | Per-package build settings and which other packages it references.                                  |
+| `vitest.config.ts`         | Test runner config; maps `@diagram/*` imports to package source so tests need no build.             |
+| `eslint.config.js`         | Lint rules (bug-prone patterns), with React rules for the studio.                                   |
+| `.prettierrc.json`         | Code formatting style (Prettier).                                                                   |
+| `.gitattributes`           | Forces LF line endings, so files are byte-identical on Windows, macOS and Linux.                    |
+| `.editorconfig`            | Basic editor settings (UTF-8, LF, 2-space indent).                                                  |

@@ -1,0 +1,20 @@
+{
+  "name": "@diagram/render",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Renders a diagram document plus layout to SVG, with themes.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@diagram/core": "workspace:*",
+    "@diagram/layout": "workspace:*"
+  }
+}
