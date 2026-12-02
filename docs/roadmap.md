@@ -270,7 +270,7 @@ Add validateDiagram(doc) in packages/core returning a list of issues { severity,
 
 **Commit:** `feat(core): validate references and report actionable errors`
 
-### [ ] 1.4 Edit operations shared by UI and agents
+### [x] 1.4 Edit operations shared by UI and agents
 
 Pure functions that change a document; the studio, CLI and MCP server all use them; each returns its inverse for undo.
 **Done when:** every operation is tested, including undo.
