@@ -365,7 +365,7 @@ Done with resvg + pixelmatch instead of Playwright ([ADR 0005](adr/0005-visual-t
 Track: Human UI. Goal: open a diagram file, edit it on a canvas, save it back. Exit: you can build the
 class example from scratch in the studio, and the saved file passes validation.
 
-### [ ] 3.1 Studio shell with open and save
+### [x] 3.1 Studio shell with open and save
 
 **Done when:** you can open a folder, pick a diagram, and save changes to disk.
 

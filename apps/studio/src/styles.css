@@ -1,0 +1,256 @@
+/* Studio layout and chrome. Colours, fonts and spacing come from the --ds-* design tokens that
+   packages/render defines (injected in main.tsx), so the app and exported diagrams match. */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--ds-color-background);
+  color: var(--ds-color-text);
+  font-family: var(--ds-font-family);
+  font-size: var(--ds-font-size-md);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: var(--ds-color-surface);
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-sm);
+  padding: 4px 10px;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--ds-color-text-muted);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+button.primary {
+  background: var(--ds-cat-1-stroke);
+  border-color: var(--ds-cat-1-stroke);
+  color: var(--ds-color-background);
+}
+
+input,
+select,
+textarea {
+  background: var(--ds-color-background);
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-sm);
+  padding: 4px 6px;
+  width: 100%;
+}
+
+.studio {
+  display: grid;
+  height: 100%;
+  grid-template-columns: 220px 1fr 300px;
+  grid-template-rows: auto 1fr auto auto;
+  grid-template-areas:
+    'toolbar toolbar toolbar'
+    'files canvas inspector'
+    'bottom bottom bottom'
+    'status status status';
+}
+
+.toolbar {
+  grid-area: toolbar;
+  display: flex;
+  gap: var(--ds-space-sm);
+  align-items: center;
+  padding: var(--ds-space-sm) var(--ds-space-md);
+  border-bottom: 1px solid var(--ds-color-border);
+  background: var(--ds-color-surface);
+}
+
+.toolbar .title {
+  font-weight: 600;
+  margin-right: var(--ds-space-md);
+}
+
+.toolbar .spacer {
+  flex: 1;
+}
+
+.save-state {
+  font-size: var(--ds-font-size-sm);
+  color: var(--ds-color-text-muted);
+}
+
+.save-state.dirty {
+  color: var(--ds-status-warning);
+}
+
+.panel {
+  overflow: auto;
+  border-color: var(--ds-color-border);
+  border-style: solid;
+  border-width: 0;
+}
+
+.panel h2 {
+  font-size: var(--ds-font-size-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ds-color-text-muted);
+  margin: var(--ds-space-md) var(--ds-space-md) var(--ds-space-sm);
+}
+
+.files {
+  grid-area: files;
+  border-right-width: 1px;
+}
+
+.files ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.files li button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  padding: 6px var(--ds-space-md);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.files li button[aria-current='true'] {
+  background: var(--ds-cat-1-fill);
+  font-weight: 600;
+}
+
+.canvas {
+  grid-area: canvas;
+  position: relative;
+  overflow: hidden;
+  background: var(--ds-color-background);
+}
+
+.canvas-preview {
+  height: 100%;
+  overflow: auto;
+  padding: var(--ds-space-lg);
+}
+
+.empty {
+  color: var(--ds-color-text-muted);
+  padding: var(--ds-space-xl);
+  max-width: 480px;
+  line-height: 1.5;
+}
+
+.inspector {
+  grid-area: inspector;
+  border-left-width: 1px;
+}
+
+.field {
+  display: block;
+  margin: 0 var(--ds-space-md) var(--ds-space-md);
+}
+
+.field > span {
+  display: block;
+  font-size: var(--ds-font-size-sm);
+  color: var(--ds-color-text-muted);
+  margin-bottom: 2px;
+}
+
+.bottom {
+  grid-area: bottom;
+  border-top-width: 1px;
+  display: flex;
+  flex-direction: column;
+}
+
+.bottom-tabs {
+  display: flex;
+  gap: var(--ds-space-xs);
+  padding: var(--ds-space-xs) var(--ds-space-md);
+  background: var(--ds-color-surface);
+  align-items: center;
+}
+
+.bottom-tabs button {
+  border: 0;
+  background: none;
+}
+
+.bottom-tabs button[aria-pressed='true'] {
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.bottom-body {
+  height: 240px;
+  overflow: auto;
+}
+
+.source-text {
+  margin: 0;
+  padding: var(--ds-space-md);
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: var(--ds-font-size-sm);
+  white-space: pre;
+}
+
+.problems {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.problems li {
+  padding: 4px var(--ds-space-md);
+  border-bottom: 1px solid var(--ds-color-border);
+  font-size: var(--ds-font-size-sm);
+}
+
+.problems .severity-error {
+  color: var(--ds-status-danger);
+  font-weight: 600;
+}
+
+.problems .severity-warning {
+  color: var(--ds-status-warning);
+  font-weight: 600;
+}
+
+.problems .fix {
+  color: var(--ds-color-text-muted);
+}
+
+.status {
+  grid-area: status;
+  padding: 2px var(--ds-space-md);
+  font-size: var(--ds-font-size-sm);
+  color: var(--ds-color-text-muted);
+  border-top: 1px solid var(--ds-color-border);
+  background: var(--ds-color-surface);
+  min-height: 22px;
+}
