@@ -1,0 +1,8 @@
+{
+  // Validate and autocomplete every *.diagram.yaml file in this repo against the generated schema
+  // (needs the Red Hat YAML extension, recommended in extensions.json).
+  "yaml.schemas": {
+    "./packages/core/schema/v1.json": "*.diagram.yaml"
+  },
+  "files.eol": "\n"
+}

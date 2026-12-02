@@ -1,5 +1,6 @@
 # Returns process ("Proceso" slide of the course PDF "Introducción a UML").
 
+$schema: ../packages/core/schema/v1.json
 version: 1
 id: devolucion-proceso
 type: flowchart

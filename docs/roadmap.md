@@ -4,7 +4,8 @@ Source: the doc "Diagram Studio: Prompt, Primer & Roadmap" (sections 4 to 7), ad
 document _Introducción a UML_ (see [reference/uml-examples.md](reference/uml-examples.md)).
 The brief is in [brief.md](brief.md).
 
-**Status:** planning done. Next task: **0.1 Scaffold the monorepo** (after the prerequisites below).
+**Status:** phases 0 and 1 done (branches `phase-0-foundations`, `phase-1-core-model`). Next task:
+**2.1 Visual language and themes**.
 
 ## What changed after reading the examples PDF
 
@@ -91,11 +92,14 @@ Each diagram is one `*.diagram.yaml` file. Every image, HTML page and embed is g
 - **Animation is data.** `steps` list what to show and highlight. No code in the file.
 - **Exports carry their source.** `x.diagram.svg` embeds the YAML so it can be reopened.
 
-Example, using the PDF's class diagram with a three-step storyboard:
+Example, using the PDF's class diagram with a three-step storyboard (this is
+[examples/class-tienda-pedidos.diagram.yaml](../examples/class-tienda-pedidos.diagram.yaml);
+every field is explained in [format.md](format.md)):
 
 ```yaml
-# examples/class-tienda-pedidos.diagram.yaml
-$schema: ../packages/core/schema/v1.json # in other repos: ./node_modules/@diagram/core/schema/v1.json
+# Order domain model ("Diagrama de Clases" slide of the course PDF "Introducción a UML").
+
+$schema: ../packages/core/schema/v1.json
 version: 1
 id: tienda-pedidos-clases
 type: class
@@ -152,9 +156,10 @@ style:
 layout:
   engine: elk-layered
   direction: down
-  pinned: {} # only boxes a human moved by hand
+  pinned:
+    producto: { x: 480, y: 120 }
 
-steps: # optional storyboard for presenting
+steps:
   - show: [cliente]
     note: Todo empieza con un Cliente.
   - show: [pedido, cliente-realiza-pedido]
@@ -281,7 +286,7 @@ In packages/core, add a JSON-serialisable operation type (addElement, updateElem
 
 **Commit:** `feat(core): add pure edit operations with undo support`
 
-### [ ] 1.5 JSON Schema and the PDF examples
+### [x] 1.5 JSON Schema and the PDF examples
 
 Publish a JSON Schema generated from Zod, and the first two examples from the PDF.
 **Done when:** VS Code autocompletes an example file and CI checks the schema is up to date.

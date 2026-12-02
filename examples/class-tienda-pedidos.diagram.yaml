@@ -1,5 +1,6 @@
 # Order domain model ("Diagrama de Clases" slide of the course PDF "Introducción a UML").
 
+$schema: ../packages/core/schema/v1.json
 version: 1
 id: tienda-pedidos-clases
 type: class
