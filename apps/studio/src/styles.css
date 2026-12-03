@@ -211,14 +211,6 @@ textarea {
   overflow: auto;
 }
 
-.source-text {
-  margin: 0;
-  padding: var(--ds-space-md);
-  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
-  font-size: var(--ds-font-size-sm);
-  white-space: pre;
-}
-
 .problems {
   list-style: none;
   margin: 0;
@@ -536,4 +528,15 @@ fieldset.field legend {
 
 .autosave input {
   width: auto;
+}
+
+/* Source editor. */
+.source-editor {
+  height: 100%;
+}
+
+.source-status {
+  color: var(--ds-status-danger);
+  font-size: var(--ds-font-size-sm);
+  margin-left: var(--ds-space-md);
 }

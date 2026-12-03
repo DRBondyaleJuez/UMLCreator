@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { issuesByItem } from '../editing/create.js';
+import { SourceEditor } from '../source/SourceEditor.js';
 import { studioStore, useStudio } from '../store.js';
 
 type Tab = 'source' | 'problems';
@@ -9,8 +10,9 @@ export function BottomPanel() {
   const [tab, setTab] = useState<Tab>('source');
   const [open, setOpen] = useState(true);
   const issues = useStudio((s) => s.issues);
-  // Re-render when the document changes; the text itself comes from the store.
-  const text = useStudio((s) => (s.doc || s.loadFailure ? s.text() : ''));
+  const hasFile = useStudio((s) => s.doc !== null || s.loadFailure !== null);
+  const path = useStudio((s) => s.path);
+  const sourceIssues = useStudio((s) => s.sourceIssues);
 
   const choose = (next: Tab) => {
     setTab(next);
@@ -26,6 +28,11 @@ export function BottomPanel() {
         <button aria-pressed={open && tab === 'problems'} onClick={() => choose('problems')}>
           Problems ({issues.length})
         </button>
+        {sourceIssues && (
+          <span className="source-status" title={sourceIssues.map((i) => i.message).join('\n')}>
+            Source has errors: the canvas shows the last valid version.
+          </span>
+        )}
         <span style={{ flex: 1 }} />
         <button onClick={() => setOpen(!open)} aria-expanded={open}>
           {open ? 'Hide' : 'Show'}
@@ -34,7 +41,7 @@ export function BottomPanel() {
       {open && (
         <div className="bottom-body">
           {tab === 'source' ? (
-            <pre className="source-text">{text}</pre>
+            hasFile && <SourceEditor key={path ?? ''} />
           ) : (
             <ul className="problems">
               {issues.length === 0 && <li>No problems.</li>}

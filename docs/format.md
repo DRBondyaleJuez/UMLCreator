@@ -175,5 +175,5 @@ operations such as:
 
 Available operations: `addElement`, `updateElement`, `removeElement`, `renameElement`,
 `addRelation`, `updateRelation`, `removeRelation`, `pin`, `unpin`, `setStyle`, `setLayout`,
-`setMeta`, `addStep`, `updateStep`, `removeStep`. In `changes`, `null` removes a field. A batch is
+`setMeta`, `addStep`, `updateStep`, `removeStep`, and `replaceDocument` (the whole document at once, used when the file text is edited). In `changes`, `null` removes a field. A batch is
 all-or-nothing, and the result includes the inverse operations for undo.

@@ -52,6 +52,8 @@ export interface StudioState {
   message: string | null;
   /** Ids of selected elements and relations. */
   selection: string[];
+  /** Problems in source text that could not be applied; null when the text is in sync. */
+  sourceIssues: Issue[] | null;
   /** Inverse batches; the last one undoes the most recent change. */
   undoStack: Operation[][];
   redoStack: Operation[][];
@@ -62,6 +64,11 @@ export interface StudioState {
   apply(ops: Operation[]): ApplyOpsResult | null;
   undo(): void;
   redo(): void;
+  /**
+   * Text typed in the source editor. Valid text replaces the document (through a replaceDocument
+   * operation, so it can be undone); invalid text leaves the canvas as it was and is reported.
+   */
+  applyText(text: string): { applied: boolean; issues: Issue[] };
   select(ids: string[]): void;
   save(): Promise<void>;
   setAutosave(on: boolean): void;
@@ -82,6 +89,7 @@ const empty = {
   loadFailure: null,
   message: null,
   selection: [],
+  sourceIssues: null,
   undoStack: [],
   redoStack: [],
 } satisfies Partial<StudioState>;
@@ -124,6 +132,7 @@ export function createStudioStore({ autosaveDelay = 1000 }: StudioStoreOptions =
         saveState: dirty ? 'unsaved' : 'saved',
         selection: get().selection.filter((id) => ids.has(id)),
         message: null,
+        sourceIssues: null,
         ...history,
       });
       scheduleAutosave();
@@ -151,7 +160,13 @@ export function createStudioStore({ autosaveDelay = 1000 }: StudioStoreOptions =
         clearTimeout(timer);
         const text = await backend.read(path);
         const result = readDiagram(text);
-        const fresh = { selection: [], undoStack: [], redoStack: [], dirty: false };
+        const fresh = {
+          selection: [],
+          undoStack: [],
+          redoStack: [],
+          dirty: false,
+          sourceIssues: null,
+        };
         if (!result.ok || !result.doc) {
           set({
             ...fresh,
@@ -222,6 +237,46 @@ export function createStudioStore({ autosaveDelay = 1000 }: StudioStoreOptions =
           undoStack: [...undoStack, result.inverseOps],
           redoStack: redoStack.slice(0, -1),
         });
+      },
+
+      applyText(text) {
+        const result = readDiagram(text);
+        const errors = result.issues.filter((i) => i.severity === 'error');
+        if (!result.ok || !result.doc || errors.length > 0) {
+          set({ sourceIssues: result.issues });
+          return { applied: false, issues: result.issues };
+        }
+        const { doc, path } = get();
+        if (!doc) {
+          // The file failed to load and has now been fixed in the source: open the fixed version.
+          set({
+            doc: result.doc,
+            leadingComment: result.leadingComment,
+            issues: result.issues,
+            loadFailure: null,
+            sourceIssues: null,
+            dirty: true,
+            saveState: 'unsaved',
+            message: `${path} is valid now.`,
+          });
+          scheduleAutosave();
+          return { applied: true, issues: result.issues };
+        }
+        const unchanged =
+          writeDiagram(result.doc) === writeDiagram(doc) &&
+          result.leadingComment === get().leadingComment;
+        if (unchanged) {
+          set({ sourceIssues: null });
+          return { applied: true, issues: result.issues };
+        }
+        // The comment above the document is not part of it; take it from the text directly.
+        set({ leadingComment: result.leadingComment });
+        const applied = get().apply([{ op: 'replaceDocument', document: result.doc }]);
+        if (!applied?.ok) {
+          set({ sourceIssues: applied?.issues ?? result.issues });
+          return { applied: false, issues: applied?.issues ?? result.issues };
+        }
+        return { applied: true, issues: result.issues };
       },
 
       select(ids) {

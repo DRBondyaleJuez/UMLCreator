@@ -4,9 +4,9 @@ Source: the doc "Diagram Studio: Prompt, Primer & Roadmap" (sections 4 to 7), ad
 document _Introducción a UML_ (see [reference/uml-examples.md](reference/uml-examples.md)).
 The brief is in [brief.md](brief.md).
 
-**Status:** phases 0–2 done (branches `phase-0-foundations`, `phase-1-core-model`,
-`phase-2-layout-render`); tag `v0.1.0` once phase 2 merges. Next task: **3.1 Studio shell with open
-and save**.
+**Status:** phases 0–3 done (branches `phase-0-foundations`, `phase-1-core-model`,
+`phase-2-layout-render`, `phase-3-human-editor`); tag `v0.1.0` once phase 2 merges. Next task:
+**4.1 Agent-friendly CLI**.
 
 ## What changed after reading the examples PDF
 
@@ -405,7 +405,7 @@ Implement undo/redo using the inverse operations from core.applyOps (Ctrl/Cmd+Z,
 
 **Commit:** `feat(studio): add undo/redo, autosave and pin-on-drag`
 
-### [ ] 3.5 Synced source editor
+### [x] 3.5 Synced source editor
 
 **Done when:** edits in either panel update the other within 300 ms, and invalid YAML never corrupts the canvas.
 

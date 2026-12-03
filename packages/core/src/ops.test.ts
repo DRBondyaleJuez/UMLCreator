@@ -193,6 +193,28 @@ describe('applyOps is pure and atomic', () => {
     expect(result.issues[0]).toMatchObject({ code: 'unknown-reference', path: 'relations[3].to' });
   });
 
+  it('replaceDocument swaps the whole document, and its inverse brings the old one back', () => {
+    const before = tiendaClassDiagram();
+    const after = { ...devolucionFlowchart(), title: 'Otra – versión' };
+    const result = applyOps(before, [{ op: 'replaceDocument', document: after }]);
+    expect(result.ok).toBe(true);
+    expect(result.doc).toEqual(after);
+    expect(applyOps(result.doc, result.inverseOps).doc).toEqual(before);
+  });
+
+  it('replaceDocument rejects an invalid document and says why', () => {
+    const result = applyOps(tiendaClassDiagram(), [
+      { op: 'replaceDocument', document: { ...tiendaClassDiagram(), type: 'clase' } },
+    ]);
+    expect(result.ok).toBe(false);
+    expect(result.issues[0]!.message).toMatch(/replaceDocument.*not valid.*type/);
+    const dangling = tiendaClassDiagram();
+    dangling.relations[0]!.to = 'nadie';
+    expect(applyOps(tiendaClassDiagram(), [{ op: 'replaceDocument', document: dangling }]).ok).toBe(
+      false,
+    );
+  });
+
   it('accepts new errors when asked, so undo can return to a broken state', () => {
     const ops = [
       {
@@ -264,7 +286,7 @@ describe('applyOps is pure and atomic', () => {
   });
 
   it('lists every operation name', () => {
-    expect(OPERATION_NAMES).toHaveLength(15);
+    expect(OPERATION_NAMES).toHaveLength(16);
     expect(OPERATION_NAMES).toContain('renameElement');
   });
 });

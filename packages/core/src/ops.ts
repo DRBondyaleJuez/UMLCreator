@@ -10,7 +10,7 @@
  */
 import { z } from 'zod';
 import { formatPath, hasErrors, type Issue } from './issues.js';
-import type { DiagramDocument } from './schema.js';
+import { DiagramDocumentSchema, type DiagramDocument } from './schema.js';
 import { closest } from './suggest.js';
 import { validateDiagram } from './validate.js';
 import { normalizeDiagram } from './yaml.js';
@@ -43,6 +43,8 @@ export const OperationSchema = z.discriminatedUnion('op', [
   z.object({ op: z.literal('addStep'), step: Item, index: Index.optional() }).strict(),
   z.object({ op: z.literal('updateStep'), index: Index, changes: Changes }).strict(),
   z.object({ op: z.literal('removeStep'), index: Index }).strict(),
+  /** The whole document at once, e.g. after editing the file's text. Its inverse restores the old one. */
+  z.object({ op: z.literal('replaceDocument'), document: Item }).strict(),
 ]);
 
 export type Operation = z.infer<typeof OperationSchema>;
@@ -365,6 +367,24 @@ function applyOne(doc: Working, op: Operation): Operation[] {
       const step = stepAt(doc, op.index);
       doc.steps!.splice(op.index, 1);
       return [{ op: 'addStep', step: clone(step) as Plain, index: op.index }];
+    }
+    case 'replaceDocument': {
+      const parsed = DiagramDocumentSchema.safeParse(op.document);
+      if (!parsed.success) {
+        const problem = validateDiagram(op.document).find((i) => i.severity === 'error');
+        throw new OpError(
+          {
+            message: `the new document is not valid: ${problem ? `${problem.path}: ${problem.message}` : parsed.error.message}`,
+            ...(problem?.fix ? { fix: problem.fix } : {}),
+          },
+          'document',
+        );
+      }
+      const previous = clone(doc) as Plain;
+      const target = doc as unknown as Plain;
+      for (const key of Object.keys(target)) delete target[key];
+      Object.assign(target, clone(parsed.data));
+      return [{ op: 'replaceDocument', document: previous }];
     }
   }
 }

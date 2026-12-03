@@ -202,3 +202,54 @@ describe('undo, redo and autosave', () => {
     expect(store.getState().message).toContain('disk full');
   });
 });
+
+describe('source text', () => {
+  it('applies valid text as one undoable change', async () => {
+    const { store, backend } = setup();
+    await store.getState().openWorkspace(backend);
+    const text = store.getState().text().replace('name: Aprobar devolución', 'name: Aprobar ¡ya!');
+    expect(store.getState().applyText(text).applied).toBe(true);
+    expect(store.getState().doc?.elements.find((e) => e.id === 'aprobar')?.name).toBe(
+      'Aprobar ¡ya!',
+    );
+    expect(store.getState().sourceIssues).toBeNull();
+    store.getState().undo();
+    expect(store.getState().doc?.elements.find((e) => e.id === 'aprobar')?.name).toBe(
+      'Aprobar devolución',
+    );
+  });
+
+  it('keeps the last valid document when the text is broken, and reports why', async () => {
+    const { store, backend } = setup();
+    await store.getState().openWorkspace(backend);
+    const before = store.getState().doc;
+    for (const broken of [
+      'elements: [',
+      'version: 1\nid: x\n',
+      proceso.replace('to: verificar', 'to: nadie'),
+    ]) {
+      const result = store.getState().applyText(broken);
+      expect(result.applied).toBe(false);
+      expect(store.getState().doc).toBe(before);
+      expect(store.getState().sourceIssues?.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('opens a file that failed to load once its text is fixed', async () => {
+    const broken = proceso.replace('type: flowchart', 'type: flujo');
+    const { store, backend } = setup({ 'a.diagram.yaml': broken });
+    await store.getState().openWorkspace(backend);
+    expect(store.getState().doc).toBeNull();
+    expect(store.getState().applyText(proceso).applied).toBe(true);
+    expect(store.getState()).toMatchObject({ loadFailure: null, dirty: true });
+    expect(store.getState().text()).toBe(proceso);
+  });
+
+  it('does not record a step when the text means the same document', async () => {
+    const { store, backend } = setup();
+    await store.getState().openWorkspace(backend);
+    const reformatted = store.getState().text().replace('direction: right', 'direction:   right');
+    store.getState().applyText(reformatted);
+    expect(store.getState().undoStack).toEqual([]);
+  });
+});
