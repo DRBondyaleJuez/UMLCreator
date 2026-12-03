@@ -27,12 +27,21 @@ pnpm bench        # time the auto-layout on bigger graphs
 
 From the repo root, `pnpm dstudio` runs the CLI straight from source:
 
-```sh
+````sh
 pnpm dstudio validate examples/*.diagram.yaml          # list issues with fixes; exit 1 on errors
 pnpm dstudio render examples/class-tienda-pedidos.diagram.yaml             # writes examples/class-tienda-pedidos.svg
 pnpm dstudio render examples/flowchart-devolucion.diagram.yaml --out proceso.png --theme dark
 pnpm dstudio render --help                             # every option
-```
+```n
+Commands for agents (and scripts) that change diagrams without writing YAML:
+
+```sh
+pnpm dstudio types --json                              # diagram types and their kinds
+pnpm dstudio schema class                              # JSON Schema of one type
+pnpm dstudio new docs/pagos.diagram.yaml --type class --title "Pagos"
+pnpm dstudio ops docs/pagos.diagram.yaml --ops '[{"op":"addElement","element":{"id":"pago","kind":"class","name":"Pago"}}]'
+pnpm dstudio describe docs/pagos.diagram.yaml --json   # ids, kinds, names, relations, problems
+````
 
 Every command takes `--json` for machine-readable output. Exit codes: `0` success, `1` the diagram
 has errors, `2` a file couldn't be read or written or the command line was wrong. PNGs are drawn

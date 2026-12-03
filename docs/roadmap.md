@@ -421,7 +421,7 @@ Track: Agent (plus live reload in the studio). Goal: Claude creates and edits di
 render, and you see changes live. Exit: in Claude Code, "diagram this repo's packages" produces a valid
 file that appears in the open studio.
 
-### [ ] 4.1 Agent-friendly CLI
+### [x] 4.1 Agent-friendly CLI
 
 **Done when:** an agent can describe, edit and render a diagram using only CLI commands.
 

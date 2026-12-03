@@ -12,6 +12,16 @@ import { dirname, resolve } from 'node:path';
 import { readDiagram, type DiagramDocument, type Issue } from '@diagram/core';
 import { renderDiagram, THEME_NAMES, type ThemeName } from '@diagram/render';
 import { Command, CommanderError, InvalidArgumentError, Option } from 'commander';
+import {
+  AgentError,
+  applyOpsToFile,
+  createDiagram,
+  describeDiagram,
+  listTypes,
+  loadDiagram,
+  parseOpsJson,
+  schemaFor,
+} from './agent.js';
 import { svgToPng } from './png.js';
 
 export interface CliIo {
@@ -19,6 +29,8 @@ export interface CliIo {
   cwd: string;
   stdout: (text: string) => void;
   stderr: (text: string) => void;
+  /** Reads standard input (for `--ops @-`). */
+  stdin?: () => Promise<string>;
 }
 
 export const EXIT = { ok: 0, diagramErrors: 1, failure: 2 } as const;
@@ -31,7 +43,29 @@ function defaultIo(): CliIo {
     cwd: process.env.INIT_CWD ?? process.cwd(),
     stdout: (text) => process.stdout.write(text),
     stderr: (text) => process.stderr.write(text),
+    stdin: async () => {
+      const chunks: Buffer[] = [];
+      for await (const chunk of process.stdin) chunks.push(chunk as Buffer);
+      return Buffer.concat(chunks).toString('utf8');
+    },
   };
+}
+
+/** Prints an AgentError (or any error) with its fix, as text or JSON, and returns the exit code. */
+function reportError(io: CliIo, error: unknown, json: boolean | undefined): number {
+  if (!(error instanceof AgentError)) throw error;
+  if (json) {
+    io.stdout(
+      `${JSON.stringify({ ok: false, error: error.message, fix: error.fix, code: error.code }, null, 2)}\n`,
+    );
+  } else {
+    io.stderr(`error: ${error.message}\n    fix: ${error.fix}\n`);
+  }
+  return error.code === 'invalid-diagram' ? EXIT.diagramErrors : EXIT.failure;
+}
+
+function printJson(io: CliIo, value: unknown): void {
+  io.stdout(`${JSON.stringify(value, null, 2)}\n`);
 }
 
 interface FileCheck {
@@ -215,6 +249,140 @@ export function createProgram(io: CliIo, setExit: (code: number) => void): Comma
       } else {
         for (const issue of warnings) io.stderr(formatIssue(file, issue));
         io.stdout(`Wrote ${out} (${format}, ${size.width}×${size.height})\n`);
+      }
+    });
+
+  program
+    .command('types')
+    .description('list the diagram types with their element and relation kinds')
+    .option('--json', 'print machine-readable JSON')
+    .action((flags: { json?: boolean }) => {
+      const types = listTypes();
+      if (flags.json) return printJson(io, types);
+      for (const t of types) {
+        io.stdout(
+          `${t.type}: ${t.description}\n  elements: ${t.elementKinds.join(', ')}\n  relations: ${t.relationKinds.join(', ')}\n`,
+        );
+      }
+    });
+
+  program
+    .command('schema')
+    .description('print the JSON Schema of the file format (all types, or one)')
+    .argument('[type]', 'a diagram type, e.g. class')
+    .option('--json', 'accepted for consistency; the schema is always JSON')
+    .action((type: string | undefined, flags: { json?: boolean }) => {
+      try {
+        printJson(io, schemaFor(type));
+      } catch (error) {
+        setExit(reportError(io, error, flags.json));
+      }
+    });
+
+  program
+    .command('describe')
+    .description('summarise a diagram: ids, kinds, names, relations and problems')
+    .argument('<file>', 'a *.diagram.yaml file')
+    .option('--json', 'print machine-readable JSON')
+    .action(async (file: string, flags: { json?: boolean }) => {
+      try {
+        const { doc, issues } = await loadDiagram(resolve(io.cwd, file));
+        const summary = { file, ...describeDiagram(doc, issues) };
+        if (flags.json) return printJson(io, summary);
+        io.stdout(`${summary.title} (${summary.type}, id ${summary.id})\n`);
+        io.stdout(`elements (${summary.elements.length}):\n`);
+        for (const e of summary.elements) io.stdout(`  ${e.id} [${e.kind}] ${e.name}\n`);
+        io.stdout(`relations (${summary.relations.length}):\n`);
+        for (const r of summary.relations) {
+          io.stdout(
+            `  ${r.id} [${r.kind}] ${r.from} -> ${r.to}${r.label ? ` "${r.label}"` : ''}\n`,
+          );
+        }
+        if (summary.pinned.length) io.stdout(`pinned: ${summary.pinned.join(', ')}\n`);
+        for (const issue of issues) io.stdout(formatIssue(file, issue));
+      } catch (error) {
+        setExit(reportError(io, error, flags.json));
+      }
+    });
+
+  program
+    .command('new')
+    .description('create an empty diagram file')
+    .argument('<file>', 'the new *.diagram.yaml file')
+    .requiredOption(
+      '--type <type>',
+      `diagram type: ${listTypes()
+        .map((t) => t.type)
+        .join(', ')}`,
+    )
+    .requiredOption('--title <title>', 'title shown above the diagram')
+    .option('--id <id>', 'diagram id (default: from the title)')
+    .option('--description <text>', 'one or two sentences on what it explains')
+    .option('--force', 'replace the file if it exists')
+    .option('--json', 'print machine-readable JSON')
+    .action(
+      async (
+        file: string,
+        flags: {
+          type: string;
+          title: string;
+          id?: string;
+          description?: string;
+          force?: boolean;
+          json?: boolean;
+        },
+      ) => {
+        try {
+          const doc = await createDiagram(resolve(io.cwd, file), flags);
+          if (flags.json) printJson(io, { ok: true, file, ...describeDiagram(doc) });
+          else io.stdout(`Created ${file} (${doc.type}, id ${doc.id})\n`);
+        } catch (error) {
+          setExit(reportError(io, error, flags.json));
+        }
+      },
+    );
+
+  program
+    .command('ops')
+    .description('apply edit operations (JSON) to a diagram file, all or nothing')
+    .argument('<file>', 'a *.diagram.yaml file')
+    .requiredOption(
+      '--ops <json>',
+      'a JSON array of operations, @path to read a file, or @- for stdin',
+    )
+    .option('--dry-run', 'check the operations without writing the file')
+    .option('--json', 'print machine-readable JSON')
+    .action(async (file: string, flags: { ops: string; dryRun?: boolean; json?: boolean }) => {
+      try {
+        let text = flags.ops;
+        if (text === '@-') {
+          if (!io.stdin) throw new AgentError('No standard input here.', 'Pass the JSON directly.');
+          text = await io.stdin();
+        } else if (text.startsWith('@')) {
+          text = await readFile(resolve(io.cwd, text.slice(1)), 'utf8').catch(() => {
+            throw new AgentError(`Cannot read '${text.slice(1)}'.`, 'Check the path after @.');
+          });
+        }
+        const result = await applyOpsToFile(resolve(io.cwd, file), parseOpsJson(text), {
+          dryRun: flags.dryRun ?? false,
+        });
+        if (flags.json) printJson(io, { file, ...result });
+        else if (!result.ok) {
+          for (const issue of result.issues) io.stderr(formatIssue(file, issue));
+          io.stderr('Nothing was changed.\n');
+        } else {
+          for (const issue of result.issues) io.stderr(formatIssue(file, issue));
+          io.stdout(
+            result.changed
+              ? `Updated ${file}: ${result.summary.elements.length} elements, ${result.summary.relations.length} relations\n`
+              : flags.dryRun
+                ? `OK (dry run): ${file} was not written\n`
+                : `No change to ${file}\n`,
+          );
+        }
+        if (!result.ok) setExit(EXIT.diagramErrors);
+      } catch (error) {
+        setExit(reportError(io, error, flags.json));
       }
     });
 
