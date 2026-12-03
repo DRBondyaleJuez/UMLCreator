@@ -131,8 +131,7 @@ function shapeGeometry(
   let height: number;
   let textBox: ShapeGeometry['textBox'] | undefined;
   let align: ShapeGeometry['align'] = 'center';
-  // Shapes without text (initial dots, fork bars) set this to false in later types.
-  const showText = true;
+  let showText = true;
   switch (shape) {
     case 'ellipse':
       // Text of width tw and height th fits in an ellipse w × h when (tw/w)² + (th/h)² ≤ 1;
@@ -164,7 +163,33 @@ function shapeGeometry(
       height = Math.max(textHeight + 2 * padY, 52);
       textBox = { x: 0, y: 0, width: width - 22, height };
       break;
-    case 'frame': {
+    case 'rounded':
+      width = Math.max(textWidth + 2 * padX, 110);
+      height = Math.max(textHeight + 2 * padY, minHeight);
+      break;
+    case 'dot':
+      // Small symbols: the name is for tooltips and the source, not drawn.
+      width = 24;
+      height = 24;
+      showText = false;
+      break;
+    case 'bullseye':
+      width = 28;
+      height = 28;
+      showText = false;
+      break;
+    case 'bar':
+      width = 110;
+      height = 8;
+      showText = false;
+      break;
+    case 'choice':
+      width = 36;
+      height = 36;
+      showText = false;
+      break;
+    case 'frame':
+    case 'lane': {
       // A container: its title strip; the layout makes it big enough for what's inside.
       const title = containerTitleHeight(theme);
       // Room on the right of the title for the studio's collapse button.

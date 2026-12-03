@@ -16,7 +16,13 @@ export type Shape =
   | 'cylinder'
   | 'queue'
   | 'component'
-  | 'frame';
+  | 'frame'
+  | 'rounded'
+  | 'dot'
+  | 'bullseye'
+  | 'bar'
+  | 'choice'
+  | 'lane';
 
 /** Line-end symbols. Each points along the line, with its tip on the element's border. */
 export type Marker =
@@ -72,7 +78,7 @@ const element = (
   label,
   dashedBorder: false,
   italicName: false,
-  container: shape === 'frame',
+  container: shape === 'frame' || shape === 'lane',
   ...extra,
 });
 
@@ -118,6 +124,23 @@ export const ELEMENT_VISUALS: Record<DiagramType, Record<string, ElementVisual>>
     participant: element('rect', 0, 'Participant'),
     database: element('cylinder', 5, 'Database'),
   },
+  activity: {
+    initial: element('dot', 7, 'Start'),
+    final: element('bullseye', 7, 'End'),
+    action: element('rounded', 0, 'Action'),
+    decision: element('choice', 2, 'Decision'),
+    merge: element('choice', 2, 'Merge'),
+    fork: element('bar', 7, 'Fork'),
+    join: element('bar', 7, 'Join'),
+    lane: element('lane', 7, 'Swimlane'),
+  },
+  state: {
+    initial: element('dot', 7, 'Initial state'),
+    final: element('bullseye', 7, 'Final state'),
+    state: element('rounded', 0, 'State'),
+    composite: element('frame', 5, 'Composite state'),
+    choice: element('choice', 2, 'Choice'),
+  },
 };
 
 export const RELATION_VISUALS: Record<DiagramType, Record<string, RelationVisual>> = {
@@ -146,6 +169,12 @@ export const RELATION_VISUALS: Record<DiagramType, Record<string, RelationVisual
     sync: relation('Call', 'arrow'),
     async: relation('Asynchronous message', 'open-arrow'),
     reply: relation('Reply', 'open-arrow', { dashed: true }),
+  },
+  activity: {
+    flow: relation('Flow', 'arrow'),
+  },
+  state: {
+    transition: relation('Transition', 'arrow'),
   },
 };
 

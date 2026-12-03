@@ -744,6 +744,237 @@
         "relations"
       ],
       "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "$schema": {
+          "$ref": "#/anyOf/0/properties/$schema"
+        },
+        "version": {
+          "$ref": "#/anyOf/0/properties/version"
+        },
+        "id": {
+          "$ref": "#/anyOf/0/properties/id"
+        },
+        "title": {
+          "$ref": "#/anyOf/0/properties/title"
+        },
+        "description": {
+          "$ref": "#/anyOf/0/properties/description"
+        },
+        "style": {
+          "$ref": "#/anyOf/0/properties/style"
+        },
+        "layout": {
+          "$ref": "#/anyOf/0/properties/layout"
+        },
+        "steps": {
+          "$ref": "#/anyOf/0/properties/steps"
+        },
+        "type": {
+          "type": "string",
+          "const": "activity"
+        },
+        "elements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/anyOf/0/properties/id"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "initial",
+                  "final",
+                  "action",
+                  "decision",
+                  "merge",
+                  "fork",
+                  "join",
+                  "lane"
+                ]
+              },
+              "name": {
+                "$ref": "#/anyOf/0/properties/title"
+              },
+              "parent": {
+                "$ref": "#/anyOf/0/properties/steps/items/properties/show/items"
+              },
+              "description": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "name"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "relations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/anyOf/0/properties/id"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "flow"
+                ]
+              },
+              "from": {
+                "$ref": "#/anyOf/0/properties/steps/items/properties/show/items"
+              },
+              "to": {
+                "$ref": "#/anyOf/0/properties/steps/items/properties/show/items"
+              },
+              "label": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "from",
+              "to"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "version",
+        "id",
+        "title",
+        "type",
+        "elements",
+        "relations"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "$schema": {
+          "$ref": "#/anyOf/0/properties/$schema"
+        },
+        "version": {
+          "$ref": "#/anyOf/0/properties/version"
+        },
+        "id": {
+          "$ref": "#/anyOf/0/properties/id"
+        },
+        "title": {
+          "$ref": "#/anyOf/0/properties/title"
+        },
+        "description": {
+          "$ref": "#/anyOf/0/properties/description"
+        },
+        "style": {
+          "$ref": "#/anyOf/0/properties/style"
+        },
+        "layout": {
+          "$ref": "#/anyOf/0/properties/layout"
+        },
+        "steps": {
+          "$ref": "#/anyOf/0/properties/steps"
+        },
+        "type": {
+          "type": "string",
+          "const": "state"
+        },
+        "elements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/anyOf/0/properties/id"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "initial",
+                  "final",
+                  "state",
+                  "composite",
+                  "choice"
+                ]
+              },
+              "name": {
+                "$ref": "#/anyOf/0/properties/title"
+              },
+              "parent": {
+                "$ref": "#/anyOf/0/properties/steps/items/properties/show/items"
+              },
+              "description": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "name"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "relations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/anyOf/0/properties/id"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "transition"
+                ]
+              },
+              "from": {
+                "$ref": "#/anyOf/0/properties/steps/items/properties/show/items"
+              },
+              "to": {
+                "$ref": "#/anyOf/0/properties/steps/items/properties/show/items"
+              },
+              "label": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "from",
+              "to"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "version",
+        "id",
+        "title",
+        "type",
+        "elements",
+        "relations"
+      ],
+      "additionalProperties": false
     }
   ]
 }

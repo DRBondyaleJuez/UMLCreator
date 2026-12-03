@@ -509,7 +509,7 @@ In packages/layout, add a sequence layout: participants as columns ordered by fi
 
 **Commit:** `feat: add sequence diagrams with dedicated layout`
 
-### [ ] 5.3 Activity and state machine diagrams
+### [x] 5.3 Activity and state machine diagrams
 
 Activity diagrams with swimlanes, forks and joins; state machines with nested and composite states.
 **Done when:** swimlanes and nested states render correctly (e.g. the returns process split into Cliente / Tienda lanes).

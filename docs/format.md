@@ -170,6 +170,34 @@ fragments:
 Fragments may be nested, but two fragments may not overlap partly. Removing a message removes the
 fragments that refer to it.
 
+### `activity`: a workflow, optionally in swimlanes
+
+| Element kind        | Drawn as           | Notes                                                  |
+| ------------------- | ------------------ | ------------------------------------------------------ |
+| `initial`           | filled dot         | where the workflow starts                              |
+| `final`             | bullseye           | where it ends                                          |
+| `action`            | rounded box        | something someone does                                 |
+| `decision`, `merge` | small diamond      | branches split (label the flows: `[Sí]`) and come back |
+| `fork`, `join`      | thick bar          | work splits into parallel branches, and waits for all  |
+| `lane`              | full-height column | **container**: a swimlane, one per role ("Cliente")    |
+
+Relations: `flow`, with an optional guard as `label`. Nothing flows into `initial` or out of
+`final`. With lanes, the flow runs top to bottom and each node sits in its lane's column; lanes
+appear left to right in the order of the file. Without lanes it is laid out like a flowchart.
+
+### `state`: a state machine
+
+| Element kind | Drawn as      | Notes                                              |
+| ------------ | ------------- | -------------------------------------------------- |
+| `initial`    | filled dot    | the starting point (also inside a composite state) |
+| `final`      | bullseye      | the end                                            |
+| `state`      | rounded box   | a situation it can be in ("Pagado")                |
+| `composite`  | frame         | **container**: a state made of sub-states          |
+| `choice`     | small diamond | the next state depends on a condition              |
+
+Relations: `transition`, labelled with the event (`pago aprobado`, `cancelar / reembolsar`).
+Transitions may start or end at a composite state.
+
 ## Style
 
 | Field    | Type    | Meaning                                                      |

@@ -51,10 +51,17 @@ describe('visual language', () => {
     });
   });
 
-  it('gives element kinds of one type different colours', () => {
+  it('draws element kinds of one type differently (shape or colour)', () => {
+    // UML draws these pairs identically on purpose; their names tell them apart.
+    const twins = new Set(['decision|merge', 'fork|join']);
     for (const visuals of Object.values(ELEMENT_VISUALS)) {
-      const colors = Object.values(visuals).map((v) => v.color);
-      expect(new Set(colors).size).toBe(colors.length);
+      const entries = Object.entries(visuals);
+      for (const [i, [kindA, a]] of entries.entries()) {
+        for (const [kindB, b] of entries.slice(i + 1)) {
+          if (twins.has(`${kindA}|${kindB}`)) continue;
+          expect(`${a.shape}/${a.color}`, `${kindA} vs ${kindB}`).not.toBe(`${b.shape}/${b.color}`);
+        }
+      }
     }
   });
 

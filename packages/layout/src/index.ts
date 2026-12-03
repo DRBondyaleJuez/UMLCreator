@@ -22,3 +22,4 @@ export type {
   RoutedEdge,
   Size,
 } from './layout.js';
+export { LANE_SPACING, layoutLanes } from './lanes.js';

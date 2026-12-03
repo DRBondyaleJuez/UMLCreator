@@ -304,6 +304,41 @@ export const SequenceDocumentSchema = documentSchema(
   },
 );
 
+// Activity -----------------------------------------------------------------------------------
+
+export const ACTIVITY_ELEMENT_KINDS = [
+  'initial',
+  'final',
+  'action',
+  'decision',
+  'merge',
+  'fork',
+  'join',
+  'lane',
+] as const;
+export const ACTIVITY_RELATION_KINDS = ['flow'] as const;
+export const ActivityElementSchema = elementSchema(ACTIVITY_ELEMENT_KINDS, {});
+export const ActivityRelationSchema = relationSchema(ACTIVITY_RELATION_KINDS, {});
+export const ActivityDocumentSchema = documentSchema(
+  'activity',
+  ActivityElementSchema,
+  ActivityRelationSchema,
+  {},
+);
+
+// State machine ------------------------------------------------------------------------------
+
+export const STATE_ELEMENT_KINDS = ['initial', 'final', 'state', 'composite', 'choice'] as const;
+export const STATE_RELATION_KINDS = ['transition'] as const;
+export const StateElementSchema = elementSchema(STATE_ELEMENT_KINDS, {});
+export const StateRelationSchema = relationSchema(STATE_RELATION_KINDS, {});
+export const StateDocumentSchema = documentSchema(
+  'state',
+  StateElementSchema,
+  StateRelationSchema,
+  {},
+);
+
 // ---------------------------------------------------------------------------------------------
 // The document
 // ---------------------------------------------------------------------------------------------
@@ -315,6 +350,8 @@ export const DiagramDocumentSchema = z.discriminatedUnion('type', [
   UsecaseDocumentSchema,
   ComponentDocumentSchema,
   SequenceDocumentSchema,
+  ActivityDocumentSchema,
+  StateDocumentSchema,
 ]);
 
 export type Point = z.infer<typeof PointSchema>;

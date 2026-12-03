@@ -10,6 +10,7 @@
 import { DIAGRAM_TYPES, type DiagramDocument, type Point } from '@diagram/core';
 import type { ElkExtendedEdge, ElkLabel, ElkNode, LayoutOptions } from 'elkjs/lib/elk-api.js';
 import { elk } from './elk.js';
+import { layoutLanes } from './lanes.js';
 import { layoutSequence, type SequenceLayout } from './sequence.js';
 
 export type LayoutDirection = 'down' | 'right' | 'up' | 'left';
@@ -144,6 +145,8 @@ export async function layoutDiagram(
   switch (DIAGRAM_TYPES[doc.type].layout) {
     case 'sequence':
       return layoutSequence(doc, sizes);
+    case 'lanes':
+      return layoutLanes(doc, sizes);
     default:
       return layoutGraph(doc, sizes);
   }

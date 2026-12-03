@@ -366,7 +366,16 @@ function edgeLabels(
 function outline(shape: Shape, node: Rect): Point[] | null {
   const { x, y, width: w, height: h } = node;
   switch (shape) {
+    case 'dot':
+    case 'bullseye': {
+      const r = Math.min(w, h) / 2;
+      return Array.from({ length: 24 }, (_, i) => {
+        const a = (Math.PI * 2 * i) / 24;
+        return { x: x + w / 2 + r * Math.cos(a), y: y + h / 2 + r * Math.sin(a) };
+      });
+    }
     case 'diamond':
+    case 'choice':
       return [
         { x: x + w / 2, y },
         { x: x + w, y: y + h / 2 },

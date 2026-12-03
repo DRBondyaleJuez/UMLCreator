@@ -49,6 +49,9 @@ export function parallelogramSkew(box: Pick<Box, 'width' | 'height'>): number {
   return Math.min(box.height * 0.35, box.width * 0.2);
 }
 
+/** Height of a swimlane's name band; matches containerTitleHeight for the default theme. */
+export const LANE_HEADER = 36;
+
 /** One SVG element drawing `shape` in `box`. */
 export function shapeSvg(shape: Shape, box: Box, paint: ShapePaint): string {
   const { x, y, width: w, height: h } = box;
@@ -142,6 +145,41 @@ export function shapeSvg(shape: Shape, box: Box, paint: ShapePaint): string {
     }
     case 'frame':
       return rect(paint.radius * 2);
+    case 'rounded':
+      // An action or a state: a box with clearly rounded corners.
+      return rect(Math.min(12, h / 2));
+    case 'lane':
+      // A swimlane: a tall column with its name in a band at the top.
+      return (
+        rect(0) +
+        `<line x1="${num(x)}" y1="${num(y + LANE_HEADER)}" x2="${num(x + w)}" y2="${num(y + LANE_HEADER)}" ${common}/>`
+      );
+    case 'choice':
+      return polygon([
+        [x + w / 2, y],
+        [x + w, y + h / 2],
+        [x + w / 2, y + h],
+        [x, y + h / 2],
+      ]);
+    case 'dot': {
+      // The start node: a filled circle in the border colour.
+      const solid = common.replace(`fill="${paint.fill}"`, `fill="${paint.stroke}"`);
+      return `<circle cx="${num(x + w / 2)}" cy="${num(y + h / 2)}" r="${num(Math.min(w, h) / 2)}" ${solid}/>`;
+    }
+    case 'bullseye': {
+      // The end node: a ring around a filled circle.
+      const r = Math.min(w, h) / 2;
+      const solid = common.replace(`fill="${paint.fill}"`, `fill="${paint.stroke}"`);
+      return (
+        `<circle cx="${num(x + w / 2)}" cy="${num(y + h / 2)}" r="${num(r)}" ${common}/>` +
+        `<circle cx="${num(x + w / 2)}" cy="${num(y + h / 2)}" r="${num(r - 5)}" ${solid}/>`
+      );
+    }
+    case 'bar': {
+      // Fork and join: a thick bar where flows split or meet.
+      const solid = common.replace(`fill="${paint.fill}"`, `fill="${paint.stroke}"`);
+      return `<rect x="${num(x)}" y="${num(y)}" width="${num(w)}" height="${num(h)}" rx="2" ${solid}/>`;
+    }
   }
 }
 

@@ -31,6 +31,16 @@ import {
   SequenceDocumentSchema,
   SequenceElementSchema,
   SequenceRelationSchema,
+  ACTIVITY_ELEMENT_KINDS,
+  ACTIVITY_RELATION_KINDS,
+  ActivityDocumentSchema,
+  ActivityElementSchema,
+  ActivityRelationSchema,
+  STATE_ELEMENT_KINDS,
+  STATE_RELATION_KINDS,
+  StateDocumentSchema,
+  StateElementSchema,
+  StateRelationSchema,
   type DiagramType,
 } from './schema.js';
 
@@ -54,7 +64,7 @@ export type ParentRule = (kind: string, parentKind: string) => ConnectionProblem
  * How a type is laid out: `graph` types use ELK (boxes and lines); the others have their own
  * layout in packages/layout because their geometry means something (time, order, a tree).
  */
-export type LayoutFamily = 'graph' | 'sequence' | 'timeline' | 'mindmap';
+export type LayoutFamily = 'graph' | 'lanes' | 'sequence' | 'timeline' | 'mindmap';
 
 export interface DiagramTypeInfo {
   type: DiagramType;
@@ -171,6 +181,25 @@ const usecaseParent: ParentRule = (kind) =>
 
 const anyConnection: ConnectionRule = () => null;
 
+/** Nothing flows into a start node or out of an end node (activity and state diagrams). */
+const startEndConnection =
+  (line: string): ConnectionRule =>
+  (_relation, fromKind, toKind) => {
+    if (toKind === 'initial') {
+      return {
+        message: `a ${line} cannot go into the initial node; that is where everything starts.`,
+        fix: 'Point it at another node.',
+      };
+    }
+    if (fromKind === 'final') {
+      return {
+        message: `a ${line} cannot leave a final node; that is where everything ends.`,
+        fix: 'Start it from another node, or remove it.',
+      };
+    }
+    return null;
+  };
+
 /** The settings most types share; each entry below overrides what differs. */
 const graphDefaults = {
   containerKinds: [] as readonly string[],
@@ -247,6 +276,43 @@ export const DIAGRAM_TYPES: Record<DiagramType, DiagramTypeInfo> = {
     documentSchema: SequenceDocumentSchema,
     elementSchema: SequenceElementSchema,
     relationSchema: SequenceRelationSchema,
+  },
+  activity: {
+    ...graphDefaults,
+    type: 'activity',
+    label: 'Activity diagram',
+    description:
+      'A workflow: actions, decisions, parallel branches (fork/join), optionally in swimlanes per role.',
+    elementKinds: ACTIVITY_ELEMENT_KINDS,
+    relationKinds: ACTIVITY_RELATION_KINDS,
+    containerKinds: ['lane'],
+    layout: 'lanes',
+    documentSchema: ActivityDocumentSchema,
+    elementSchema: ActivityElementSchema,
+    relationSchema: ActivityRelationSchema,
+    checkConnection: startEndConnection('flow'),
+    checkParent: (kind) =>
+      kind === 'lane'
+        ? {
+            message: 'lanes sit side by side, not inside each other.',
+            fix: 'Remove `parent` from the lane.',
+          }
+        : null,
+  },
+  state: {
+    ...graphDefaults,
+    type: 'state',
+    label: 'State machine',
+    description: 'The states something goes through and the events that move it between them.',
+    elementKinds: STATE_ELEMENT_KINDS,
+    relationKinds: STATE_RELATION_KINDS,
+    containerKinds: ['composite'],
+    containersConnect: true,
+    defaultDirection: 'right',
+    documentSchema: StateDocumentSchema,
+    elementSchema: StateElementSchema,
+    relationSchema: StateRelationSchema,
+    checkConnection: startEndConnection('transition'),
   },
 };
 
