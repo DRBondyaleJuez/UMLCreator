@@ -477,3 +477,63 @@ fieldset.field legend {
 .problems li.clickable:hover {
   background: var(--ds-color-surface);
 }
+
+/* Dragging, menus, save state. */
+.ds-guide {
+  position: absolute;
+  pointer-events: none;
+  background: var(--ds-status-info);
+}
+
+.ds-guide-x {
+  width: 1px;
+}
+
+.ds-guide-y {
+  height: 1px;
+}
+
+.context-menu {
+  transform: none;
+}
+
+.context-menu button {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ds-space-lg);
+}
+
+.context-menu kbd {
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-font-size-xs);
+  font-family: inherit;
+}
+
+.toolbar .divider {
+  width: 1px;
+  align-self: stretch;
+  background: var(--ds-color-border);
+  margin: 0 var(--ds-space-xs);
+}
+
+.save-state.unsaved,
+.save-state.saving {
+  color: var(--ds-status-warning);
+}
+
+.save-state.failed {
+  color: var(--ds-status-danger);
+  font-weight: 600;
+}
+
+.autosave {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-xs);
+  font-size: var(--ds-font-size-sm);
+  color: var(--ds-color-text-muted);
+}
+
+.autosave input {
+  width: auto;
+}

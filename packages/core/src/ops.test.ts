@@ -193,6 +193,19 @@ describe('applyOps is pure and atomic', () => {
     expect(result.issues[0]).toMatchObject({ code: 'unknown-reference', path: 'relations[3].to' });
   });
 
+  it('accepts new errors when asked, so undo can return to a broken state', () => {
+    const ops = [
+      {
+        op: 'addRelation',
+        relation: { id: 'r', kind: 'association', from: 'pedido', to: 'pagoo' },
+      },
+    ];
+    const result = applyOps(tiendaClassDiagram(), ops, { allowNewErrors: true });
+    expect(result.ok).toBe(true);
+    expect(result.issues.some((i) => i.code === 'unknown-reference')).toBe(true);
+    expect(applyOps(result.doc, result.inverseOps).doc).toEqual(tiendaClassDiagram());
+  });
+
   it('validates new elements against the diagram type and names them by id', () => {
     const result = applyOps(devolucionFlowchart(), [
       { op: 'addElement', element: { id: 'pago', kind: 'class', name: 'Pago' } },

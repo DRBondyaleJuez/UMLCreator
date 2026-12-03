@@ -52,6 +52,11 @@ export const OPERATION_NAMES: readonly OperationName[] = OperationSchema.options
   (o) => o.shape.op.value,
 );
 
+export interface ApplyOpsOptions {
+  /** Accept a result with errors the original didn't have (for undo and redo). */
+  allowNewErrors?: boolean;
+}
+
 export interface ApplyOpsResult {
   /** False when nothing was applied; `issues` says why. */
   ok: boolean;
@@ -420,10 +425,14 @@ const issueKey = (issue: Issue) => `${issue.code}|${issue.message}`;
  * rejected (ok: false, original document returned) if an operation can't be applied, or if the
  * result has errors the original document didn't have. Errors that already existed don't block
  * unrelated edits, so a half-fixed file can still be edited.
+ *
+ * `allowNewErrors` skips that last check. Undo and redo use it: they return to a state that
+ * existed before, errors included, and refusing would leave the user stuck.
  */
 export function applyOps(
   doc: DiagramDocument,
   ops: readonly Operation[] | unknown,
+  options: ApplyOpsOptions = {},
 ): ApplyOpsResult {
   const reject = (issues: Issue[]): ApplyOpsResult => ({ ok: false, doc, inverseOps: [], issues });
 
@@ -457,7 +466,7 @@ export function applyOps(
       .map(issueKey),
   );
   const introduced = issues.filter((i) => i.severity === 'error' && !before.has(issueKey(i)));
-  if (hasErrors(introduced)) {
+  if (!options.allowNewErrors && hasErrors(introduced)) {
     return reject(
       introduced.map((issue) => ({ ...issue, message: `${issue.message} (Nothing was changed.)` })),
     );

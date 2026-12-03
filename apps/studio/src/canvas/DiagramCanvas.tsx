@@ -18,7 +18,9 @@ import {
   ReactFlow,
   ReactFlowProvider,
   useReactFlow,
+  ViewportPortal,
   type Connection,
+  type NodePositionChange,
   type OnEdgesChange,
   type OnNodesChange,
   type OnSelectionChangeParams,
@@ -26,6 +28,7 @@ import {
 import '@xyflow/react/dist/style.css';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Palette, PALETTE_MIME } from '../components/Palette.js';
+import { dropOps, snapToGuides, type Guide } from '../editing/arrange.js';
 import {
   allowedRelationKinds,
   issuesByItem,
@@ -35,7 +38,9 @@ import {
 import { studioStore, useStudio } from '../store.js';
 import { useColorScheme } from '../useColorScheme.js';
 import { CanvasActionsContext } from './canvasActions.js';
+import { ElementMenu } from './ElementMenu.js';
 import { ElementNodeView } from './ElementNodeView.js';
+import { editShortcut } from './shortcuts.js';
 import {
   buildEdges,
   buildNodes,
@@ -86,10 +91,64 @@ function Canvas() {
     setNodes(doc && layout ? buildNodes(doc, layout, theme, canvasState) : []);
     setEdges(doc && layout ? buildEdges(doc, layout, theme, canvasState) : []);
   }, [doc, layout, theme, canvasState]);
-  const onNodesChange: OnNodesChange<ElementNode> = useCallback(
-    (changes) => setNodes((current) => applyNodeChanges(changes, current)),
+  // While one box is dragged, snap it to the edges and centres of the others and show guides.
+  const [guides, setGuides] = useState<Guide[]>([]);
+  const onNodesChange: OnNodesChange<ElementNode> = useCallback((all) => {
+    // Some synthetic pointer events (automation tools) yield NaN positions; ignore those moves.
+    const changes = all.filter(
+      (c) =>
+        c.type !== 'position' ||
+        !c.position ||
+        (Number.isFinite(c.position.x) && Number.isFinite(c.position.y)),
+    );
+    setNodes((current) => {
+      const moves = changes.filter((c) => c.type === 'position' && c.dragging && c.position);
+      if (moves.length === 1) {
+        const move = moves[0] as NodePositionChange;
+        const node = current.find((n) => n.id === move.id);
+        if (node && move.position) {
+          const others = current
+            .filter((n) => n.id !== move.id && !n.selected)
+            .map((n) => ({ ...n.position, width: n.data.width, height: n.data.height }));
+          const snapped = snapToGuides(
+            { ...move.position, width: node.data.width, height: node.data.height },
+            others,
+          );
+          move.position = { x: snapped.x, y: snapped.y };
+          setGuides(snapped.guides);
+        }
+      }
+      return applyNodeChanges(changes, current);
+    });
+  }, []);
+
+  /** Current rectangles of the elements (including any drag in progress). */
+  const nodesRef = useRef(nodes);
+  nodesRef.current = nodes;
+  const currentRects = useCallback(
+    () =>
+      Object.fromEntries(
+        nodesRef.current.map((n) => [
+          n.id,
+          { ...n.position, width: n.data.width, height: n.data.height },
+        ]),
+      ),
     [],
   );
+
+  // Dropping a dragged box pins it where it is: one undo step for the whole drag.
+  const onNodeDragStop = useCallback(
+    (_event: unknown, _node: ElementNode, dragged: ElementNode[]) => {
+      setGuides([]);
+      studioStore
+        .getState()
+        .apply(dropOps(dragged.map((n) => ({ id: n.id, x: n.position.x, y: n.position.y }))));
+    },
+    [],
+  );
+
+  // Right-click menu on an element.
+  const [menu, setMenu] = useState<{ id: string; x: number; y: number } | null>(null);
   const onEdgesChange: OnEdgesChange<RelationEdge> = useCallback(
     (changes) => setEdges((current) => applyEdgeChanges(changes, current)),
     [],
@@ -224,7 +283,12 @@ function Canvas() {
   // Keyboard: + and - zoom, 0 fits everything, 1 is 100%, F fits the selection.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (isTyping(event.target) || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (isTyping(event.target)) return;
+      if (editShortcut(event, currentRects)) {
+        event.preventDefault();
+        return;
+      }
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
       const options = { duration: 200 };
       switch (event.key) {
         case '+':
@@ -253,7 +317,7 @@ function Canvas() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [flow, fit]);
+  }, [flow, fit, currentRects]);
 
   return (
     <CanvasActionsContext.Provider value={actions}>
@@ -280,7 +344,23 @@ function Canvas() {
           nodeTypes={nodeTypes}
           edgeTypes={edgeTypes}
           onSelectionChange={onSelectionChange}
-          nodesDraggable={false}
+          nodesDraggable
+          snapToGrid
+          snapGrid={[8, 8]}
+          onNodeDragStop={onNodeDragStop}
+          onNodeContextMenu={(event, node) => {
+            event.preventDefault();
+            const box = wrapper.current?.getBoundingClientRect();
+            setMenu({
+              id: node.id,
+              x: event.clientX - (box?.x ?? 0),
+              y: event.clientY - (box?.y ?? 0),
+            });
+          }}
+          onPaneClick={() => setMenu(null)}
+          onMoveStart={() => setMenu(null)}
+          selectionKeyCode="Shift"
+          multiSelectionKeyCode={['Shift', 'Control', 'Meta']}
           nodesConnectable
           connectionMode={ConnectionMode.Loose}
           onConnect={onConnect}
@@ -294,6 +374,19 @@ function Canvas() {
           proOptions={{ hideAttribution: true }}
         >
           <Background variant={BackgroundVariant.Dots} gap={16} size={1} />
+          <ViewportPortal>
+            {guides.map((guide, i) => (
+              <div
+                key={i}
+                className={`ds-guide ds-guide-${guide.axis}`}
+                style={
+                  guide.axis === 'x'
+                    ? { left: guide.at, top: guide.from, height: guide.to - guide.from }
+                    : { top: guide.at, left: guide.from, width: guide.to - guide.from }
+                }
+              />
+            ))}
+          </ViewportPortal>
           <MiniMap pannable zoomable nodeStrokeWidth={2} style={{ width: 160, height: 100 }} />
           <Controls showInteractive={false} showFitView={false}>
             <ControlButton
@@ -306,6 +399,16 @@ function Canvas() {
           </Controls>
         </ReactFlow>
         <Palette onAdd={(kind) => addElement(kind, viewCenter())} />
+        {menu && (
+          <ElementMenu
+            id={menu.id}
+            x={menu.x}
+            y={menu.y}
+            rects={currentRects}
+            onRename={() => setEditing(menu.id)}
+            onClose={() => setMenu(null)}
+          />
+        )}
         {choice && (
           <div className="kind-menu" style={{ left: choice.x, top: choice.y }} role="menu">
             <div className="kind-menu-title">

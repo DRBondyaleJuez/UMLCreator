@@ -395,7 +395,7 @@ Add a palette showing the element kinds of the current diagram type. Drag from t
 
 **Commit:** `feat(studio): create and edit elements via palette and inspector`
 
-### [ ] 3.4 Undo, autosave and pinning
+### [x] 3.4 Undo, autosave and pinning
 
 **Done when:** undo/redo covers every action, and autosave never loses work.
 

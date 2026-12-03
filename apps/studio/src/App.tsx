@@ -24,8 +24,16 @@ export function App() {
         void studioStore.getState().save();
       }
     };
+    // Closing the tab with unsaved changes asks first, so work is never lost silently.
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (studioStore.getState().dirty) event.preventDefault();
+    };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('beforeunload', onBeforeUnload);
+    };
   }, []);
 
   return (

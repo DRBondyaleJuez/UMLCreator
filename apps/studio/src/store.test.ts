@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createStudioStore } from './store.js';
 import { memoryBackend } from './workspace/backend.js';
 
@@ -100,5 +100,105 @@ describe('studio store', () => {
     store.getState().select(['aprobar', 'f10']);
     store.getState().apply([{ op: 'removeElement', id: 'aprobar' }]);
     expect(store.getState().selection).toEqual([]);
+  });
+});
+
+describe('undo, redo and autosave', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('undoes and redoes each applied batch as one step', async () => {
+    const { store, backend } = setup();
+    await store.getState().openWorkspace(backend);
+    const original = store.getState().doc;
+    store.getState().apply([
+      { op: 'pin', id: 'aprobar', x: 10, y: 20 },
+      { op: 'pin', id: 'rechazar', x: 10, y: 120 },
+    ]);
+    store.getState().apply([{ op: 'setMeta', changes: { title: 'Otro' } }]);
+    expect(store.getState().undoStack).toHaveLength(2);
+
+    store.getState().undo();
+    expect(store.getState().doc?.title).toBe('Proceso de devolución');
+    expect(store.getState().doc?.layout?.pinned).toEqual({
+      aprobar: { x: 10, y: 20 },
+      rechazar: { x: 10, y: 120 },
+    });
+    store.getState().undo();
+    expect(store.getState().doc).toEqual(original);
+    expect(store.getState().dirty).toBe(false);
+
+    store.getState().redo();
+    store.getState().redo();
+    expect(store.getState().doc?.title).toBe('Otro');
+    expect(store.getState().redoStack).toHaveLength(0);
+  });
+
+  it('can undo back into a state that had an error', async () => {
+    const { store, backend } = setup({
+      'roto.diagram.yaml': proceso.replace('to: verificar', 'to: verificr'),
+    });
+    await store.getState().openWorkspace(backend);
+    expect(store.getState().issues.some((i) => i.severity === 'error')).toBe(true);
+    // Fixing the reference is allowed; undoing the fix brings the error back.
+    store.getState().apply([{ op: 'updateRelation', id: 'f2', changes: { to: 'verificar' } }]);
+    expect(store.getState().issues.some((i) => i.severity === 'error')).toBe(false);
+    store.getState().undo();
+    expect(store.getState().doc?.relations.find((r) => r.id === 'f2')?.to).toBe('verificr');
+  });
+
+  it('a new change clears the redo stack', async () => {
+    const { store, backend } = setup();
+    await store.getState().openWorkspace(backend);
+    store.getState().apply([{ op: 'setMeta', changes: { title: 'Uno' } }]);
+    store.getState().undo();
+    store.getState().apply([{ op: 'setMeta', changes: { title: 'Dos' } }]);
+    expect(store.getState().redoStack).toEqual([]);
+  });
+
+  it('saves automatically one second after the last change', async () => {
+    vi.useFakeTimers();
+    const { store, backend, writes } = setup();
+    await store.getState().openWorkspace(backend);
+    store.getState().apply([{ op: 'setMeta', changes: { title: 'Uno' } }]);
+    await vi.advanceTimersByTimeAsync(500);
+    store.getState().apply([{ op: 'setMeta', changes: { title: 'Dos' } }]);
+    await vi.advanceTimersByTimeAsync(900);
+    expect(writes).toHaveLength(0);
+    expect(store.getState().saveState).toBe('unsaved');
+    await vi.advanceTimersByTimeAsync(200);
+    expect(writes).toHaveLength(1);
+    expect(writes[0]![1]).toContain('title: Dos');
+    expect(store.getState().saveState).toBe('saved');
+  });
+
+  it('does not autosave where saving would download a file', async () => {
+    vi.useFakeTimers();
+    const writes: string[] = [];
+    const backend = memoryBackend(
+      'Descargas',
+      { 'a.diagram.yaml': proceso },
+      { canWriteInPlace: false, onWrite: (path) => writes.push(path) },
+    );
+    const store = createStudioStore();
+    await store.getState().openWorkspace(backend);
+    store.getState().apply([{ op: 'setMeta', changes: { title: 'Uno' } }]);
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(writes).toEqual([]);
+  });
+
+  it('keeps unsaved work when saving fails', async () => {
+    const backend = memoryBackend('Roto', { 'a.diagram.yaml': proceso });
+    backend.write = async () => {
+      throw new Error('disk full');
+    };
+    const store = createStudioStore();
+    await store.getState().openWorkspace(backend);
+    store.getState().apply([{ op: 'setMeta', changes: { title: 'Uno' } }]);
+    await store.getState().save();
+    expect(store.getState()).toMatchObject({ saveState: 'failed', dirty: true });
+    expect(store.getState().doc?.title).toBe('Uno');
+    expect(store.getState().message).toContain('disk full');
   });
 });

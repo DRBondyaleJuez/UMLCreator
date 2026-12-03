@@ -55,11 +55,14 @@ export function buildNodes(
   return doc.elements.flatMap((element): ElementNode[] => {
     const box = layout.nodes[element.id];
     if (!box) return []; // laid out before this element was added; the next layout includes it
+    // A box pinned since this layout ran (just dropped) shows at its pin, not back where it was.
+    const pin = doc.layout?.pinned?.[element.id];
+    const position = pin ?? { x: box.x, y: box.y };
     return [
       {
         id: element.id,
         type: 'element',
-        position: { x: box.x, y: box.y },
+        position,
         width: box.width,
         height: box.height,
         selected: selection.has(element.id),
@@ -75,7 +78,7 @@ export function buildNodes(
           height: box.height,
           layoutX: box.x,
           layoutY: box.y,
-          pinned: box.pinned,
+          pinned: pin !== undefined,
           issues: issues.get(element.id) ?? [],
           editing: editing === element.id,
         },
