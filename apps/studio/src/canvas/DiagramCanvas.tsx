@@ -1,23 +1,40 @@
-import { getTheme, markerDefs } from '@diagram/render';
+import type { DiagramElement } from '@diagram/core';
+import {
+  elementGeometry,
+  elementVisual,
+  getTheme,
+  markerDefs,
+  relationVisual,
+} from '@diagram/render';
 import {
   applyEdgeChanges,
   applyNodeChanges,
   Background,
   BackgroundVariant,
+  ConnectionMode,
   ControlButton,
   Controls,
   MiniMap,
   ReactFlow,
   ReactFlowProvider,
   useReactFlow,
+  type Connection,
   type OnEdgesChange,
   type OnNodesChange,
   type OnSelectionChangeParams,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Palette, PALETTE_MIME } from '../components/Palette.js';
+import {
+  allowedRelationKinds,
+  issuesByItem,
+  newElementOps,
+  newRelationOps,
+} from '../editing/create.js';
 import { studioStore, useStudio } from '../store.js';
 import { useColorScheme } from '../useColorScheme.js';
+import { CanvasActionsContext } from './canvasActions.js';
 import { ElementNodeView } from './ElementNodeView.js';
 import {
   buildEdges,
@@ -53,13 +70,22 @@ function Canvas() {
 
   // React Flow keeps working copies of the nodes and edges (it records sizes, selection and
   // drag positions in them). They are rebuilt from the document whenever it or its layout changes.
-  const selected = useMemo(() => new Set(selection), [selection]);
+  const issues = useStudio((s) => s.issues);
+  const [editing, setEditing] = useState<string | null>(null);
+  const canvasState = useMemo(
+    () => ({
+      selection: new Set(selection),
+      issues: doc ? issuesByItem(doc, issues) : new Map(),
+      editing,
+    }),
+    [doc, selection, issues, editing],
+  );
   const [nodes, setNodes] = useState<ElementNode[]>([]);
   const [edges, setEdges] = useState<RelationEdge[]>([]);
   useEffect(() => {
-    setNodes(doc && layout ? buildNodes(doc, layout, theme, selected) : []);
-    setEdges(doc && layout ? buildEdges(doc, layout, theme, selected) : []);
-  }, [doc, layout, theme, selected]);
+    setNodes(doc && layout ? buildNodes(doc, layout, theme, canvasState) : []);
+    setEdges(doc && layout ? buildEdges(doc, layout, theme, canvasState) : []);
+  }, [doc, layout, theme, canvasState]);
   const onNodesChange: OnNodesChange<ElementNode> = useCallback(
     (changes) => setNodes((current) => applyNodeChanges(changes, current)),
     [],
@@ -96,6 +122,99 @@ function Canvas() {
       requestAnimationFrame(() => fit());
     }
   }, [layout, fresh, path, fit]);
+
+  // --- Creating and editing -------------------------------------------------------------------
+
+  const { apply, select } = studioStore.getState();
+
+  /** Adds an element of `kind` centred on a point of the canvas, and selects it. */
+  const addElement = useCallback(
+    (kind: string, center: { x: number; y: number }) => {
+      const current = studioStore.getState().doc;
+      if (!current) return;
+      const draft = { id: 'x', kind, name: elementVisual(current.type, kind).label };
+      const size = elementGeometry(current.type, draft as DiagramElement, theme);
+      const { id, ops } = newElementOps(current, kind, {
+        x: center.x - size.width / 2,
+        y: center.y - size.height / 2,
+      });
+      if (apply(ops)?.ok) select([id]);
+    },
+    [apply, select, theme],
+  );
+
+  const wrapper = useRef<HTMLDivElement>(null);
+  const viewCenter = useCallback(() => {
+    const box = wrapper.current?.getBoundingClientRect();
+    return flow.screenToFlowPosition(
+      box ? { x: box.x + box.width / 2, y: box.y + box.height / 2 } : { x: 0, y: 0 },
+    );
+  }, [flow]);
+
+  const onDrop = useCallback(
+    (event: React.DragEvent) => {
+      const kind = event.dataTransfer.getData(PALETTE_MIME);
+      if (!kind) return;
+      event.preventDefault();
+      addElement(kind, flow.screenToFlowPosition({ x: event.clientX, y: event.clientY }));
+    },
+    [addElement, flow],
+  );
+
+  // Dragging from one element to another: one allowed kind is created right away; with several,
+  // a small menu asks which one.
+  const [choice, setChoice] = useState<{
+    from: string;
+    to: string;
+    kinds: string[];
+    x: number;
+    y: number;
+  } | null>(null);
+  const onConnect = useCallback(
+    (connection: Connection) => {
+      const current = studioStore.getState().doc;
+      if (!current) return;
+      const { source: from, target: to } = connection;
+      const kinds = allowedRelationKinds(current, from, to);
+      if (kinds.length === 0) {
+        studioStore.setState({
+          message: `No ${current.type} relation can go from '${from}' to '${to}'.`,
+        });
+        return;
+      }
+      if (kinds.length === 1) {
+        const { id, ops } = newRelationOps(current, kinds[0]!, from, to);
+        if (apply(ops)?.ok) select([id]);
+        return;
+      }
+      const a = flow.getInternalNode(from)?.internals.positionAbsolute ?? { x: 0, y: 0 };
+      const b = flow.getInternalNode(to)?.internals.positionAbsolute ?? { x: 0, y: 0 };
+      const screen = flow.flowToScreenPosition({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+      const box = wrapper.current?.getBoundingClientRect();
+      setChoice({ from, to, kinds, x: screen.x - (box?.x ?? 0), y: screen.y - (box?.y ?? 0) });
+    },
+    [apply, select, flow],
+  );
+  const choose = (kind: string | null) => {
+    const current = studioStore.getState().doc;
+    if (kind && choice && current) {
+      const { id, ops } = newRelationOps(current, kind, choice.from, choice.to);
+      if (apply(ops)?.ok) select([id]);
+    }
+    setChoice(null);
+  };
+
+  const actions = useMemo(
+    () => ({
+      finishRename(id: string, name: string | null) {
+        setEditing(null);
+        const element = studioStore.getState().doc?.elements.find((e) => e.id === id);
+        if (name === null || !element || name.trim() === '' || name === element.name) return;
+        apply([{ op: 'updateElement', id, changes: { name: name.trim() } }]);
+      },
+    }),
+    [apply],
+  );
 
   const onSelectionChange = useCallback(({ nodes, edges }: OnSelectionChangeParams) => {
     const ids = [...nodes.map((n) => n.id), ...edges.map((e) => e.id)];
@@ -137,41 +256,73 @@ function Canvas() {
   }, [flow, fit]);
 
   return (
-    <>
-      {/* Arrowhead definitions, shared by every line on the canvas. */}
-      <svg className="ds-marker-defs" aria-hidden="true">
-        <defs dangerouslySetInnerHTML={{ __html: markerDefs(theme) }} />
-      </svg>
-      <ReactFlow<ElementNode, RelationEdge>
-        nodes={nodes}
-        edges={edges}
-        onNodesChange={onNodesChange}
-        onEdgesChange={onEdgesChange}
-        nodeTypes={nodeTypes}
-        edgeTypes={edgeTypes}
-        onSelectionChange={onSelectionChange}
-        nodesDraggable={false}
-        nodesConnectable={false}
-        deleteKeyCode={null}
-        minZoom={0.1}
-        maxZoom={4}
-        onlyRenderVisibleElements
-        colorMode={scheme}
-        proOptions={{ hideAttribution: true }}
+    <CanvasActionsContext.Provider value={actions}>
+      <div
+        ref={wrapper}
+        className="canvas-wrapper"
+        onDragOver={(event) => {
+          if (event.dataTransfer.types.includes(PALETTE_MIME)) {
+            event.preventDefault();
+            event.dataTransfer.dropEffect = 'copy';
+          }
+        }}
+        onDrop={onDrop}
       >
-        <Background variant={BackgroundVariant.Dots} gap={16} size={1} />
-        <MiniMap pannable zoomable nodeStrokeWidth={2} style={{ width: 160, height: 100 }} />
-        <Controls showInteractive={false} showFitView={false}>
-          <ControlButton
-            onClick={() => fit(undefined, 200)}
-            title="Fit to screen (0)"
-            aria-label="Fit to screen"
-          >
-            ⤢
-          </ControlButton>
-        </Controls>
-      </ReactFlow>
-    </>
+        {/* Arrowhead definitions, shared by every line on the canvas. */}
+        <svg className="ds-marker-defs" aria-hidden="true">
+          <defs dangerouslySetInnerHTML={{ __html: markerDefs(theme) }} />
+        </svg>
+        <ReactFlow<ElementNode, RelationEdge>
+          nodes={nodes}
+          edges={edges}
+          onNodesChange={onNodesChange}
+          onEdgesChange={onEdgesChange}
+          nodeTypes={nodeTypes}
+          edgeTypes={edgeTypes}
+          onSelectionChange={onSelectionChange}
+          nodesDraggable={false}
+          nodesConnectable
+          connectionMode={ConnectionMode.Loose}
+          onConnect={onConnect}
+          onNodeDoubleClick={(_event, node) => setEditing(node.id)}
+          zoomOnDoubleClick={false}
+          deleteKeyCode={null}
+          minZoom={0.1}
+          maxZoom={4}
+          onlyRenderVisibleElements
+          colorMode={scheme}
+          proOptions={{ hideAttribution: true }}
+        >
+          <Background variant={BackgroundVariant.Dots} gap={16} size={1} />
+          <MiniMap pannable zoomable nodeStrokeWidth={2} style={{ width: 160, height: 100 }} />
+          <Controls showInteractive={false} showFitView={false}>
+            <ControlButton
+              onClick={() => fit(undefined, 200)}
+              title="Fit to screen (0)"
+              aria-label="Fit to screen"
+            >
+              ⤢
+            </ControlButton>
+          </Controls>
+        </ReactFlow>
+        <Palette onAdd={(kind) => addElement(kind, viewCenter())} />
+        {choice && (
+          <div className="kind-menu" style={{ left: choice.x, top: choice.y }} role="menu">
+            <div className="kind-menu-title">
+              Relation from {choice.from} to {choice.to}
+            </div>
+            {choice.kinds.map((kind) => (
+              <button key={kind} role="menuitem" onClick={() => choose(kind)}>
+                {relationVisual(studioStore.getState().doc!.type, kind).label}
+              </button>
+            ))}
+            <button role="menuitem" onClick={() => choose(null)}>
+              Cancel
+            </button>
+          </div>
+        )}
+      </div>
+    </CanvasActionsContext.Provider>
   );
 }
 

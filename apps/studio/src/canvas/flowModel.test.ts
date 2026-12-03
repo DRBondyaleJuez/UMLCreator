@@ -13,10 +13,15 @@ const doc = readDiagram(
   ),
 ).doc!;
 
+const none = { selection: new Set<string>(), issues: new Map() };
+
 describe('flowModel', () => {
   it('makes one node per element at its laid-out place, drawn like the export', async () => {
     const layout = await layoutGraph(doc, measureDocument(doc, lightTheme));
-    const nodes = buildNodes(doc, layout, lightTheme, new Set(['pedido']));
+    const nodes = buildNodes(doc, layout, lightTheme, {
+      selection: new Set(['pedido']),
+      issues: new Map(),
+    });
     expect(nodes.map((n) => n.id)).toEqual(['cliente', 'pedido', 'item-pedido', 'producto']);
     const producto = nodes.find((n) => n.id === 'producto')!;
     expect(producto.position).toEqual({ x: 480, y: 120 }); // pinned in the file
@@ -32,7 +37,7 @@ describe('flowModel', () => {
 
   it('makes one edge per relation with its route', async () => {
     const layout = await layoutGraph(doc, measureDocument(doc, lightTheme));
-    const edges = buildEdges(doc, layout, lightTheme, new Set());
+    const edges = buildEdges(doc, layout, lightTheme, none);
     expect(edges.map((e) => [e.id, e.source, e.target])).toEqual([
       ['cliente-realiza-pedido', 'cliente', 'pedido'],
       ['pedido-contiene-items', 'pedido', 'item-pedido'],
@@ -47,15 +52,15 @@ describe('flowModel', () => {
       ...doc,
       elements: [...doc.elements, { id: 'pago', kind: 'class', name: 'Pago' }],
     } as DiagramDocument;
-    expect(buildNodes(newer, layout, lightTheme, new Set())).toHaveLength(4);
+    expect(buildNodes(newer, layout, lightTheme, none)).toHaveLength(4);
   });
 
   it('builds a 200-node stress diagram quickly', async () => {
     const big = stressDiagram(200);
     const layout = await layoutGraph(big, measureDocument(big, lightTheme));
     const started = performance.now();
-    const nodes = buildNodes(big, layout, lightTheme, new Set());
-    const edges = buildEdges(big, layout, lightTheme, new Set());
+    const nodes = buildNodes(big, layout, lightTheme, none);
+    const edges = buildEdges(big, layout, lightTheme, none);
     expect(nodes).toHaveLength(200);
     expect(edges).toHaveLength(199);
     expect(performance.now() - started).toBeLessThan(500);

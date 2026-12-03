@@ -27,7 +27,7 @@ export const RelationEdgeView = memo(function RelationEdgeView({
   const to = current(useInternalNode(target));
   if (!data || !from || !to) return null;
 
-  const { relation, doc, route, theme } = data;
+  const { relation, doc, route, theme, issues } = data;
   const edge = from.moved || to.moved ? straightEdge(route, from.rect, to.rect) : route;
   const drawn = renderRelationSvg(
     doc,
@@ -40,7 +40,11 @@ export const RelationEdgeView = memo(function RelationEdgeView({
   const d = drawn.points.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x},${p.y}`).join(' ');
 
   return (
-    <g className="ds-edge" data-id={relation.id}>
+    <g
+      className={`ds-edge${issues.some((i) => i.severity === 'error') ? ' has-error' : issues.length ? ' has-warning' : ''}`}
+      data-id={relation.id}
+    >
+      {issues.length > 0 && <title>{issues.map((i) => i.message).join('\n')}</title>}
       {/* A wide invisible path makes the thin line easy to click. */}
       <path
         d={d}

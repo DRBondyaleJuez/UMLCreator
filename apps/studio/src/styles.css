@@ -293,3 +293,187 @@ textarea {
   --xy-controls-button-background-color: var(--ds-color-surface);
   --xy-controls-button-color: var(--ds-color-text);
 }
+
+/* Editing on the canvas. */
+.canvas-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.palette {
+  position: absolute;
+  top: var(--ds-space-sm);
+  left: var(--ds-space-sm);
+  z-index: 5;
+  background: var(--ds-color-surface);
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-md);
+  padding-bottom: var(--ds-space-xs);
+}
+
+.palette h2 {
+  font-size: var(--ds-font-size-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ds-color-text-muted);
+  margin: var(--ds-space-xs) var(--ds-space-sm);
+}
+
+.palette ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.palette button {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-sm);
+  width: 100%;
+  border: 0;
+  background: none;
+  padding: 3px var(--ds-space-sm);
+  cursor: grab;
+  font-size: var(--ds-font-size-sm);
+}
+
+.palette button:hover {
+  background: var(--ds-cat-1-fill);
+}
+
+.swatch {
+  display: inline-block;
+  width: 18px;
+  height: 12px;
+  border: 1.5px solid var(--ds-color-line);
+  background: var(--ds-color-background);
+}
+
+.swatch-pill {
+  border-radius: 6px;
+}
+
+.swatch-diamond {
+  width: 12px;
+  height: 12px;
+  transform: rotate(45deg) scale(0.8);
+}
+
+.swatch-parallelogram {
+  transform: skewX(-20deg);
+}
+
+.ds-handle {
+  width: 10px;
+  height: 10px;
+  opacity: 0;
+  background: var(--ds-status-info);
+  border: 2px solid var(--ds-color-background);
+}
+
+.react-flow__node:hover .ds-handle,
+.react-flow__node.selected .ds-handle,
+.react-flow.connecting .ds-handle {
+  opacity: 1;
+}
+
+.ds-badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 9px;
+  padding: 0 5px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+  color: #ffffff;
+}
+
+.ds-badge.error {
+  background: var(--ds-status-danger);
+}
+
+.ds-badge.warning {
+  background: var(--ds-status-warning);
+}
+
+.ds-edge.has-error .ds-line {
+  stroke: var(--ds-status-danger);
+}
+
+.ds-edge.has-warning .ds-line {
+  stroke: var(--ds-status-warning);
+}
+
+.ds-name-editor {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: auto;
+  text-align: center;
+  z-index: 2;
+}
+
+.kind-menu {
+  position: absolute;
+  z-index: 10;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  min-width: 180px;
+  background: var(--ds-color-surface);
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-md);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.15);
+  padding: var(--ds-space-xs);
+}
+
+.kind-menu button {
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.kind-menu button:hover {
+  background: var(--ds-cat-1-fill);
+}
+
+.kind-menu-title {
+  font-size: var(--ds-font-size-sm);
+  color: var(--ds-color-text-muted);
+  padding: var(--ds-space-xs);
+}
+
+.hint {
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-font-size-sm);
+  margin: 0 var(--ds-space-md);
+  line-height: 1.5;
+}
+
+fieldset.field {
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-sm);
+  padding: var(--ds-space-sm) 0 0;
+}
+
+fieldset.field legend {
+  font-size: var(--ds-font-size-sm);
+  color: var(--ds-color-text-muted);
+  padding: 0 var(--ds-space-xs);
+  margin-left: var(--ds-space-sm);
+}
+
+.problems li.clickable {
+  cursor: pointer;
+}
+
+.problems li.clickable:hover {
+  background: var(--ds-color-surface);
+}

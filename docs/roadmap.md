@@ -385,7 +385,7 @@ Render the loaded diagram with @xyflow/react. Create custom node components per 
 
 **Commit:** `feat(studio): render diagrams on an interactive canvas`
 
-### [ ] 3.3 Create and edit elements
+### [x] 3.3 Create and edit elements
 
 **Done when:** every edit appears in the file and validation errors show on the canvas.
 

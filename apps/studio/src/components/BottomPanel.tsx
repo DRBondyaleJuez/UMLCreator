@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { useStudio } from '../store.js';
+import { issuesByItem } from '../editing/create.js';
+import { studioStore, useStudio } from '../store.js';
 
 type Tab = 'source' | 'problems';
 
@@ -38,7 +39,17 @@ export function BottomPanel() {
             <ul className="problems">
               {issues.length === 0 && <li>No problems.</li>}
               {issues.map((issue, i) => (
-                <li key={i}>
+                <li
+                  key={i}
+                  className="clickable"
+                  title="Select the item this problem is about"
+                  onClick={() => {
+                    const { doc, select } = studioStore.getState();
+                    if (!doc) return;
+                    for (const [id, list] of issuesByItem(doc, [issue]))
+                      if (list.length) select([id]);
+                  }}
+                >
                   <span className={`severity-${issue.severity}`}>{issue.severity}</span>{' '}
                   {issue.line ? `line ${issue.line} · ` : ''}
                   <code>{issue.path}</code>: {issue.message}

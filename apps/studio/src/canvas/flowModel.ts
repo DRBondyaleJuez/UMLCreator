@@ -5,7 +5,7 @@
  * React Flow ("@xyflow/react") is the canvas library: it handles pan, zoom, selection and dragging,
  * and asks us to draw each node and edge. We draw them with the same SVG code as the exporter.
  */
-import type { DiagramDocument, DiagramElement, DiagramRelation } from '@diagram/core';
+import type { DiagramDocument, DiagramElement, DiagramRelation, Issue } from '@diagram/core';
 import type { LayoutResult, RoutedEdge } from '@diagram/layout';
 import { renderElementSvg, type Theme } from '@diagram/render';
 import type { Edge, Node } from '@xyflow/react';
@@ -20,6 +20,10 @@ export interface ElementNodeData extends Record<string, unknown> {
   layoutX: number;
   layoutY: number;
   pinned: boolean;
+  /** Validation issues about this element, shown as a badge. */
+  issues: Issue[];
+  /** True while its name is being edited on the canvas. */
+  editing: boolean;
 }
 
 export interface RelationEdgeData extends Record<string, unknown> {
@@ -28,6 +32,15 @@ export interface RelationEdgeData extends Record<string, unknown> {
   /** The route from the layout; the edge redraws itself straight if a box has moved since. */
   route: RoutedEdge;
   theme: Theme;
+  issues: Issue[];
+}
+
+/** What else the canvas shows besides the diagram itself. */
+export interface CanvasState {
+  selection: ReadonlySet<string>;
+  issues: ReadonlyMap<string, Issue[]>;
+  /** Id of the element whose name is being edited, if any. */
+  editing?: string | null;
 }
 
 export type ElementNode = Node<ElementNodeData, 'element'>;
@@ -37,7 +50,7 @@ export function buildNodes(
   doc: DiagramDocument,
   layout: LayoutResult,
   theme: Theme,
-  selection: ReadonlySet<string>,
+  { selection, issues, editing = null }: CanvasState,
 ): ElementNode[] {
   return doc.elements.flatMap((element): ElementNode[] => {
     const box = layout.nodes[element.id];
@@ -63,6 +76,8 @@ export function buildNodes(
           layoutX: box.x,
           layoutY: box.y,
           pinned: box.pinned,
+          issues: issues.get(element.id) ?? [],
+          editing: editing === element.id,
         },
       },
     ];
@@ -73,7 +88,7 @@ export function buildEdges(
   doc: DiagramDocument,
   layout: LayoutResult,
   theme: Theme,
-  selection: ReadonlySet<string>,
+  { selection, issues }: CanvasState,
 ): RelationEdge[] {
   return doc.relations.flatMap((relation): RelationEdge[] => {
     const route = layout.edges[relation.id];
@@ -85,7 +100,7 @@ export function buildEdges(
         source: relation.from,
         target: relation.to,
         selected: selection.has(relation.id),
-        data: { relation, doc, route, theme },
+        data: { relation, doc, route, theme, issues: issues.get(relation.id) ?? [] },
       },
     ];
   });
