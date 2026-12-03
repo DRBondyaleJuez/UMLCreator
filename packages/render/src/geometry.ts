@@ -125,7 +125,24 @@ function shapeGeometry(
     'technology' in element && typeof element.technology === 'string'
       ? element.technology
       : undefined;
-  const below: SmallLine[] = technologyText ? [{ text: `[${technologyText}]`, size: small }] : [];
+  // C4 boxes say what they are ("[Container: React]") and show their description; others just
+  // their technology.
+  const below: SmallLine[] = visual.typeLabel
+    ? [
+        {
+          text: `[${visual.typeLabel}${technologyText ? `: ${technologyText}` : ''}]`,
+          size: small,
+        },
+        ...(visual.showDescription && element.description
+          ? wrapText(element.description, MAX_LABEL_WIDTH, { size: small }).map((text) => ({
+              text,
+              size: small,
+            }))
+          : []),
+      ]
+    : technologyText
+      ? [{ text: `[${technologyText}]`, size: small }]
+      : [];
   const smallHeight = (list: SmallLine[]) =>
     list.reduce((sum, line) => sum + line.size * theme.font.lineHeight, 0);
   const textWidth = Math.max(
@@ -172,6 +189,14 @@ function shapeGeometry(
       height = Math.max(textHeight + 2 * padY, 52);
       textBox = { x: 0, y: 0, width: width - 22, height };
       break;
+    case 'person': {
+      // A head above a rounded body; the text goes in the body.
+      const head = 26;
+      width = Math.max(textWidth + 2 * padX, 130);
+      height = head + Math.max(textHeight + 2 * padY, minHeight);
+      textBox = { x: 0, y: head, width, height: height - head };
+      break;
+    }
     case 'document':
       // Room on the right for the folded corner.
       width = Math.max(textWidth + 2 * padX + 12, 120);
@@ -279,8 +304,8 @@ function classGeometry(type: DiagramType, element: ClassElement, theme: Theme): 
   const sections: ClassSection[] = [];
   if (attributes.length > 0 || methods.length > 0) {
     let top = headerHeight;
-    // Objects (underlined names) have slot values but no methods: one compartment only.
-    for (const lines of visual.underlineName ? [attributes] : [attributes, methods]) {
+    // Objects and tables have one list (slots, columns), not attributes and methods.
+    for (const lines of visual.singleCompartment ? [attributes] : [attributes, methods]) {
       const height =
         lines.length > 0 ? lines.length * memberLineHeight + 2 * sectionPadY : emptySection;
       sections.push({ top, height, lines: [...lines] });

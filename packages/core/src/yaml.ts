@@ -134,6 +134,8 @@ export function normalizeDiagram<T extends DiagramDocument>(doc: T): T {
     const r = ordered(rel, RELATION_KEYS, ['multiplicity']);
     if (isPlainObject(r.multiplicity)) r.multiplicity = ordered(r.multiplicity, MULTIPLICITY_KEYS);
     if (isEmpty(r.multiplicity)) delete r.multiplicity;
+    if (isPlainObject(r.cardinality)) r.cardinality = ordered(r.cardinality, MULTIPLICITY_KEYS);
+    if (isEmpty(r.cardinality)) delete r.cardinality;
     return r;
   });
   if (isPlainObject(src.style)) top.style = ordered(src.style, STYLE_KEYS);
@@ -203,7 +205,10 @@ export function writeDiagram(doc: DiagramDocument, options: WriteDiagramOptions 
     flow(['elements', i, 'attributes'], true);
     flow(['elements', i, 'methods'], true);
   });
-  canonical.relations.forEach((_rel, i) => flow(['relations', i, 'multiplicity'], true));
+  canonical.relations.forEach((_rel, i) => {
+    flow(['relations', i, 'multiplicity'], true);
+    flow(['relations', i, 'cardinality'], false);
+  });
   for (const id of Object.keys(canonical.layout?.pinned ?? {}))
     flow(['layout', 'pinned', id], false);
   (canonical.steps ?? []).forEach((_step, i) => {

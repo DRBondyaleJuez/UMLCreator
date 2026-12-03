@@ -196,6 +196,14 @@ export function shapeSvg(shape: Shape, box: Box, paint: ShapePaint): string {
         `<rect x="${num(x)}" y="${num(y + d)}" width="${num(w - d)}" height="${num(h - d)}" ${common}/>`
       );
     }
+    case 'person': {
+      // C4 person: a round head over a rounded body.
+      const head = 26;
+      return (
+        `<rect x="${num(x)}" y="${num(y + head - 6)}" width="${num(w)}" height="${num(h - head + 6)}" rx="16" ${common}/>` +
+        `<circle cx="${num(x + w / 2)}" cy="${num(y + 14)}" r="14" ${common}/>`
+      );
+    }
     case 'document': {
       // An artifact: a page with its top right corner folded.
       const f = 12;
@@ -249,9 +257,8 @@ export function markerAttributes(theme: Theme, start: Marker, end: Marker): stri
 export function markerDefs(theme: Theme): string {
   const { line, background } = theme.colors;
   const stroke = num(theme.stroke.regular);
-  const shapes: Record<
-    Exclude<Marker, 'none'>,
-    { w: number; h: number; refX: number; body: string }
+  const shapes: Partial<
+    Record<Exclude<Marker, 'none'>, { w: number; h: number; refX: number; body: string }>
   > = {
     arrow: {
       w: 10,
@@ -284,8 +291,18 @@ export function markerDefs(theme: Theme): string {
       body: `<path class="ds-marker-hollow" d="M1,6 L9,1 L17,6 L9,11 Z" fill="${background}" stroke="${line}" stroke-width="${stroke}"/>`,
     },
   };
+  // Crow's-foot ends (ER): bars mean "one", a circle "zero", the three-pronged foot "many".
+  const open = (d: string) =>
+    `<path class="ds-marker-open" d="${d}" fill="none" stroke="${line}" stroke-width="${stroke}"/>`;
+  const ring = (cx: number) =>
+    `<circle class="ds-marker-hollow" cx="${cx}" cy="7" r="4" fill="${background}" stroke="${line}" stroke-width="${stroke}"/>`;
+  const crow = 'M12,7 L24,1 M12,7 L24,7 M12,7 L24,13';
+  shapes['er-one'] = { w: 24, h: 14, refX: 24, body: open('M18,1 V13 M13,1 V13') };
+  shapes['er-zero-one'] = { w: 24, h: 14, refX: 24, body: open('M18,1 V13') + ring(9) };
+  shapes['er-one-many'] = { w: 24, h: 14, refX: 24, body: open(`${crow} M8,1 V13`) };
+  shapes['er-zero-many'] = { w: 24, h: 14, refX: 24, body: open(crow) + ring(6) };
   return MARKERS.flatMap((marker) => {
-    const { w, h, refX, body } = shapes[marker];
+    const { w, h, refX, body } = shapes[marker]!;
     const define = (id: string, x: number, content: string) =>
       `<marker id="${id}" viewBox="0 0 ${w} ${h}" markerWidth="${w}" markerHeight="${h}" ` +
       `refX="${x}" refY="${num(h / 2)}" markerUnits="userSpaceOnUse" orient="auto">${content}</marker>`;

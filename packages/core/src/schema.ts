@@ -392,6 +392,39 @@ export const ObjectDocumentSchema = documentSchema(
   {},
 );
 
+// Entity-relationship ------------------------------------------------------------------------
+
+export const ER_ELEMENT_KINDS = ['entity'] as const;
+export const ER_RELATION_KINDS = ['relationship'] as const;
+/** Crow's-foot ends: exactly one, zero or one, one or more, zero or more. */
+export const CARDINALITIES = ['one', 'zero-or-one', 'one-or-many', 'zero-or-many'] as const;
+export const CardinalitySchema = z
+  .object({ from: z.enum(CARDINALITIES).optional(), to: z.enum(CARDINALITIES).optional() })
+  .strict();
+export const ErElementSchema = elementSchema(ER_ELEMENT_KINDS, {
+  /** Columns, one per line: "id PK", "cliente_id FK", "email". */
+  attributes: z.array(z.string()).optional(),
+});
+export const ErRelationSchema = relationSchema(ER_RELATION_KINDS, {
+  cardinality: CardinalitySchema.optional(),
+});
+export const ErDocumentSchema = documentSchema('er', ErElementSchema, ErRelationSchema, {});
+
+// C4 -----------------------------------------------------------------------------------------
+
+export const C4_ELEMENT_KINDS = [
+  'person',
+  'system',
+  'external-system',
+  'container',
+  'database',
+  'component',
+] as const;
+export const C4_RELATION_KINDS = ['uses'] as const;
+export const C4ElementSchema = elementSchema(C4_ELEMENT_KINDS, technology);
+export const C4RelationSchema = relationSchema(C4_RELATION_KINDS, technology);
+export const C4DocumentSchema = documentSchema('c4', C4ElementSchema, C4RelationSchema, {});
+
 // ---------------------------------------------------------------------------------------------
 // The document
 // ---------------------------------------------------------------------------------------------
@@ -408,6 +441,8 @@ export const DiagramDocumentSchema = z.discriminatedUnion('type', [
   PackageDocumentSchema,
   DeploymentDocumentSchema,
   ObjectDocumentSchema,
+  ErDocumentSchema,
+  C4DocumentSchema,
 ]);
 
 export type Point = z.infer<typeof PointSchema>;
@@ -425,6 +460,7 @@ export type ClassRelation = z.infer<typeof ClassRelationSchema>;
 export type ClassDocument = z.infer<typeof ClassDocumentSchema>;
 
 export type Fragment = z.infer<typeof FragmentSchema>;
+export type Cardinality = (typeof CARDINALITIES)[number];
 export type SequenceDocument = z.infer<typeof SequenceDocumentSchema>;
 
 export type DiagramDocument = z.infer<typeof DiagramDocumentSchema>;

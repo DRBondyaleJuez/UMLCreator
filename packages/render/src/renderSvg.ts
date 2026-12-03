@@ -6,7 +6,13 @@
  * or box ever covers them. Every element and relation is a `<g data-id="...">`, so tools and
  * animations can find them by the same id as in the file.
  */
-import type { DiagramDocument, DiagramElement, DiagramType, Point } from '@diagram/core';
+import {
+  c4View,
+  type DiagramDocument,
+  type DiagramElement,
+  type DiagramType,
+  type Point,
+} from '@diagram/core';
 import { layoutDiagram, type LayoutResult, type Rect, type RoutedEdge } from '@diagram/layout';
 import {
   elementGeometry,
@@ -30,7 +36,7 @@ import {
 } from './svg.js';
 import { measureText } from './text.js';
 import { getTheme, type Theme, type ThemeName } from './theme.js';
-import { elementVisual, relationVisual, type Shape } from './visual.js';
+import { elementVisual, relationEnds, relationVisual, type Shape } from './visual.js';
 
 export interface RenderOptions {
   /** A theme or its name. Defaults to the file's `style.theme` (light when unset). */
@@ -39,6 +45,8 @@ export interface RenderOptions {
   legend?: boolean;
   /** Draw the title above the diagram. Default true. */
   title?: boolean;
+  /** C4 models: the system or container to zoom into; the top level when unset. */
+  view?: string;
 }
 
 function resolveTheme(doc: DiagramDocument, option: RenderOptions['theme']): Theme {
@@ -138,8 +146,10 @@ export async function renderDiagram(
   options: RenderOptions = {},
 ): Promise<string> {
   const theme = resolveTheme(doc, options.theme);
-  const layout = await layoutDiagram(doc, measureDocument(doc, theme));
-  return renderSvg(doc, layout, { ...options, theme });
+  // A C4 model is drawn one zoom level at a time.
+  const shown = doc.type === 'c4' ? c4View(doc, options.view) : doc;
+  const layout = await layoutDiagram(shown, measureDocument(shown, theme));
+  return renderSvg(shown, layout, { ...options, theme });
 }
 
 /** Elements in the order they are drawn: containers by depth first, then everything else. */
@@ -184,13 +194,14 @@ export function renderRelationSvg(
 ): { line: string; labels: string[]; points: Point[] } | null {
   if (edge.points.length < 2) return null;
   const visual = relationVisual(doc.type, relation.kind);
+  const ends = relationEnds(doc.type, relation);
   const points = clipToShapes(doc.type, doc, edge, nodes);
   const d = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${num(p.x)},${num(p.y)}`).join(' ');
   const line =
     `<g class="ds-relation" data-id="${escapeXml(relation.id)}" data-kind="${relation.kind}">\n` +
     `<path class="ds-line" d="${d}" fill="none" stroke="${theme.colors.line}" ` +
     `stroke-width="${num(theme.stroke.regular)}"${visual.dashed ? ' stroke-dasharray="6 4"' : ''} ` +
-    `${markerAttributes(theme, visual.startMarker, visual.endMarker)}/>\n</g>`;
+    `${markerAttributes(theme, ends.start, ends.end)}/>\n</g>`;
   return { line, labels: edgeLabels(doc.type, relation, edge, theme), points };
 }
 

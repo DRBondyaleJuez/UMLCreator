@@ -61,7 +61,8 @@ export const ElementNodeView = memo(function ElementNodeView({ data }: NodeProps
         </span>
       )}
       {externallyEdited && <span className="ds-agent-badge">edited by agent</span>}
-      {data.container && (
+      {/* C4 boundaries are zoomed into, not collapsed. */}
+      {data.container && (element.kind as string) !== 'boundary' && (
         <button
           className="ds-collapse nodrag"
           title={data.collapsed ? `Expand (${data.hiddenCount} hidden)` : 'Collapse'}

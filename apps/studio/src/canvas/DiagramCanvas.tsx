@@ -1,4 +1,10 @@
-import { DIAGRAM_TYPES, type DiagramElement } from '@diagram/core';
+import {
+  c4View,
+  c4Zoomable,
+  DIAGRAM_TYPES,
+  type DiagramDocument,
+  type DiagramElement,
+} from '@diagram/core';
 import {
   elementGeometry,
   elementVisual,
@@ -66,6 +72,43 @@ export function isTyping(target: EventTarget | null): boolean {
   );
 }
 
+/** Where you are in a C4 model: "Context › Tienda online › API"; click a step to go there. */
+function C4Breadcrumb({
+  doc,
+  focus,
+  onFocus,
+}: {
+  doc: DiagramDocument;
+  focus: string | undefined;
+  onFocus: (id: string | undefined) => void;
+}) {
+  const elements: DiagramElement[] = doc.elements;
+  const path: DiagramElement[] = [];
+  let current = focus;
+  while (current) {
+    const element = elements.find((e) => e.id === current);
+    if (!element || path.includes(element)) break;
+    path.unshift(element);
+    current = 'parent' in element ? element.parent : undefined;
+  }
+  return (
+    <nav className="c4-breadcrumb" aria-label="C4 zoom level">
+      <button onClick={() => onFocus(undefined)} aria-current={!focus}>
+        Context
+      </button>
+      {path.map((element) => (
+        <span key={element.id}>
+          {' › '}
+          <button onClick={() => onFocus(element.id)} aria-current={element.id === focus}>
+            {element.name}
+          </button>
+        </span>
+      ))}
+      <span className="hint"> · double-click a system or container to zoom in</span>
+    </nav>
+  );
+}
+
 /** Ids of the nodes inside a container, at any depth. */
 function descendantIds(nodes: readonly ElementNode[], id: string): string[] {
   const children = nodes.filter((n) => 'parent' in n.data.element && n.data.element.parent === id);
@@ -81,7 +124,16 @@ function Canvas() {
   // Collapsed groups: a way of looking at the diagram, kept per file, never saved.
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
   useEffect(() => setCollapsed(new Set()), [path]);
-  const view = useMemo(() => (doc ? collapseView(doc, collapsed) : null), [doc, collapsed]);
+  // C4 models are shown one zoom level at a time; double-click a system or container to go in.
+  const [focus, setFocus] = useState<string | undefined>(undefined);
+  useEffect(() => setFocus(undefined), [path]);
+  const view = useMemo(() => {
+    if (!doc) return null;
+    if (doc.type === 'c4')
+      return { doc: c4View(doc, focus), hiddenCount: new Map<string, number>() };
+    return collapseView(doc, collapsed);
+  }, [doc, collapsed, focus]);
+  const zoomable = useMemo(() => new Set(doc?.type === 'c4' ? c4Zoomable(doc) : []), [doc]);
   const viewDoc = view?.doc ?? null;
   const { layout, fresh } = useLayout(viewDoc, theme);
   const flow = useReactFlow();
@@ -464,7 +516,20 @@ function Canvas() {
           nodesConnectable
           connectionMode={ConnectionMode.Loose}
           onConnect={onConnect}
-          onNodeDoubleClick={(_event, node) => setEditing(node.id)}
+          onNodeDoubleClick={(_event, node) => {
+            // C4: double-click zooms into a system or container, or back out of the one you're in.
+            if (node.id === focus) {
+              const current = studioStore.getState().doc;
+              const parent = current?.elements.find((e) => e.id === focus);
+              setFocus(parent && 'parent' in parent ? parent.parent : undefined);
+              return;
+            }
+            if (zoomable.has(node.id)) {
+              setFocus(node.id);
+              return;
+            }
+            setEditing(node.id);
+          }}
           zoomOnDoubleClick={false}
           deleteKeyCode={null}
           minZoom={0.1}
@@ -510,6 +575,7 @@ function Canvas() {
           </Controls>
         </ReactFlow>
         <Palette onAdd={(kind) => addElement(kind, viewCenter())} />
+        {doc?.type === 'c4' && <C4Breadcrumb doc={doc} focus={focus} onFocus={setFocus} />}
         {menu && (
           <ElementMenu
             id={menu.id}

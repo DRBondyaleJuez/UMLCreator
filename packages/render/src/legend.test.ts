@@ -25,7 +25,9 @@ const tienda: DiagramDocument = {
 describe('visual language', () => {
   it('covers every element and relation kind of every diagram type', () => {
     for (const [type, info] of Object.entries(DIAGRAM_TYPES)) {
-      expect(Object.keys(ELEMENT_VISUALS[info.type]).sort()).toEqual([...info.elementKinds].sort());
+      // C4 views add a 'boundary' visual that files never use.
+      const drawn = Object.keys(ELEMENT_VISUALS[info.type]).filter((k) => k !== 'boundary');
+      expect(drawn.sort()).toEqual([...info.elementKinds].sort());
       expect(Object.keys(RELATION_VISUALS[info.type]).sort()).toEqual(
         [...info.relationKinds].sort(),
       );
@@ -123,7 +125,7 @@ describe('renderLegend', () => {
 describe('shared SVG pieces', () => {
   it('defines a start and an end version of every marker, ids scoped by theme', () => {
     const defs = markerDefs(lightTheme);
-    expect(defs.match(/<marker /g)).toHaveLength(10);
+    expect(defs.match(/<marker /g)).toHaveLength(18);
     expect(defs).toContain('id="ds-light-arrow"');
     expect(defs).toContain('id="ds-light-filled-diamond-start"');
     expect(defs).not.toContain('auto-start-reverse');

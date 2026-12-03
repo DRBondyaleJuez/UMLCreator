@@ -8,3 +8,4 @@ export { applyOps, OPERATION_NAMES, OperationSchema } from './ops.js';
 export type { ApplyOpsOptions, ApplyOpsResult, Operation, OperationName } from './ops.js';
 export { normalizeDiagram, readDiagram, writeDiagram } from './yaml.js';
 export type { ReadDiagramResult, WriteDiagramOptions } from './yaml.js';
+export { C4_BOUNDARY_KIND, c4View, c4Zoomable } from './c4.js';

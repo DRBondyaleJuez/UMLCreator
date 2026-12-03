@@ -525,7 +525,7 @@ Graph layouts with nesting (packages inside packages, nodes inside servers).
 Prompt: the template, with `[type]` = package, deployment, object.
 **Commit:** `feat: add package, deployment and object diagrams`
 
-### [ ] 5.5 ER and C4 diagrams
+### [x] 5.5 ER and C4 diagrams
 
 ER with crow's-foot notation; C4 context, container and component views as zoom levels of one model.
 **Done when:** C4 drill-down works across three levels (double-click a container).

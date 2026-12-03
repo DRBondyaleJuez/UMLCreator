@@ -132,6 +132,7 @@ interface RenderFlags {
   theme?: ThemeName;
   out?: string;
   legend?: boolean;
+  view?: string;
   scale: number;
   json?: boolean;
 }
@@ -194,6 +195,7 @@ export function createProgram(io: CliIo, setExit: (code: number) => void): Comma
       ),
     )
     .option('-o, --out <path>', 'output file (default: next to the input, e.g. a.svg)')
+    .option('--view <id>', 'C4 models: the system or container to zoom into (default: top level)')
     .option('--legend', 'draw the legend')
     .option('--no-legend', "don't draw the legend (default: the file's style.legend)")
     .option(
@@ -223,6 +225,7 @@ export function createProgram(io: CliIo, setExit: (code: number) => void): Comma
       const svg = await renderDiagram(check.doc, {
         ...(flags.theme ? { theme: flags.theme } : {}),
         ...(flags.legend !== undefined ? { legend: flags.legend } : {}),
+        ...(flags.view ? { view: flags.view } : {}),
       });
       let bytes: Buffer;
       let size: { width: number; height: number };

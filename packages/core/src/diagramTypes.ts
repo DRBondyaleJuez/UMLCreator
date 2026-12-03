@@ -56,6 +56,16 @@ import {
   ObjectDocumentSchema,
   ObjectElementSchema,
   ObjectRelationSchema,
+  ER_ELEMENT_KINDS,
+  ER_RELATION_KINDS,
+  ErDocumentSchema,
+  ErElementSchema,
+  ErRelationSchema,
+  C4_ELEMENT_KINDS,
+  C4_RELATION_KINDS,
+  C4DocumentSchema,
+  C4ElementSchema,
+  C4RelationSchema,
   type DiagramType,
 } from './schema.js';
 
@@ -195,6 +205,28 @@ const usecaseParent: ParentRule = (kind) =>
     : null;
 
 const anyConnection: ConnectionRule = () => null;
+
+/** C4 levels: containers and databases live in a system, components in a container. */
+const C4_PARENTS: Record<string, string[]> = {
+  container: ['system'],
+  database: ['system', 'container'],
+  component: ['container'],
+};
+const c4Parent: ParentRule = (kind, parentKind) => {
+  const allowed = C4_PARENTS[kind];
+  if (!allowed) {
+    return {
+      message: `a ${kind} is at the top level of a C4 model; it can't be inside a ${parentKind}.`,
+      fix: 'Remove `parent`.',
+    };
+  }
+  return allowed.includes(parentKind)
+    ? null
+    : {
+        message: `a ${kind} belongs inside a ${allowed.join(' or ')}, not a ${parentKind}.`,
+        fix: `Set \`parent\` to a ${allowed.join(' or ')}.`,
+      };
+};
 
 /** Nothing flows into a start node or out of an end node (activity and state diagrams). */
 const startEndConnection =
@@ -369,6 +401,34 @@ export const DIAGRAM_TYPES: Record<DiagramType, DiagramTypeInfo> = {
     documentSchema: ObjectDocumentSchema,
     elementSchema: ObjectElementSchema,
     relationSchema: ObjectRelationSchema,
+  },
+  er: {
+    ...graphDefaults,
+    type: 'er',
+    label: 'Entity-relationship diagram',
+    description:
+      "Database tables (entities), their columns, and how rows relate (crow's-foot notation).",
+    elementKinds: ER_ELEMENT_KINDS,
+    relationKinds: ER_RELATION_KINDS,
+    defaultDirection: 'right',
+    documentSchema: ErDocumentSchema,
+    elementSchema: ErElementSchema,
+    relationSchema: ErRelationSchema,
+  },
+  c4: {
+    ...graphDefaults,
+    type: 'c4',
+    label: 'C4 model',
+    description:
+      'Software architecture at three zoom levels in one model: systems and people, the containers inside a system, the components inside a container.',
+    elementKinds: C4_ELEMENT_KINDS,
+    relationKinds: C4_RELATION_KINDS,
+    containerKinds: ['system', 'container'],
+    containersConnect: true,
+    documentSchema: C4DocumentSchema,
+    elementSchema: C4ElementSchema,
+    relationSchema: C4RelationSchema,
+    checkParent: c4Parent,
   },
 };
 

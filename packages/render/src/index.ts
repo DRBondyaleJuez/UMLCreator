@@ -52,7 +52,9 @@ export {
   ELEMENT_VISUALS,
   elementVisual,
   MARKERS,
+  CARDINALITY_MARKERS,
   RELATION_VISUALS,
+  relationEnds,
   relationVisual,
 } from './visual.js';
 export type { ElementVisual, Marker, RelationVisual, Shape } from './visual.js';

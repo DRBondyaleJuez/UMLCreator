@@ -1,0 +1,135 @@
+# The online shop as a C4 model: render it with --view tienda or --view api to zoom in.
+
+$schema: ../packages/core/schema/v1.json
+version: 1
+id: tienda-c4
+type: c4
+title: Tienda online – arquitectura C4
+description: "La tienda en tres niveles: el sistema, sus contenedores y los componentes de la API."
+
+elements:
+  - id: cliente
+    kind: person
+    name: Cliente
+    description: Compra productos en la tienda.
+  - id: administrador
+    kind: person
+    name: Administrador
+    description: Gestiona el catálogo y los pedidos.
+  - id: tienda
+    kind: system
+    name: Tienda online
+    description: Permite buscar, comprar y pagar productos.
+  - id: banco
+    kind: external-system
+    name: Pasarela bancaria
+    description: Autoriza pagos con tarjeta.
+  - id: correo
+    kind: external-system
+    name: Servicio de email
+    description: Envía confirmaciones.
+  - id: web
+    kind: container
+    name: Aplicación web
+    parent: tienda
+    technology: React
+    description: La tienda en el navegador.
+  - id: api
+    kind: container
+    name: API
+    parent: tienda
+    technology: Node.js
+    description: Lógica de pedidos, pagos y catálogo.
+  - id: base-datos
+    kind: database
+    name: Base de datos
+    parent: tienda
+    technology: PostgreSQL
+    description: Clientes, pedidos, productos.
+  - id: cache
+    kind: database
+    name: Caché
+    parent: tienda
+    technology: Redis
+    description: Sesiones y catálogo.
+  - id: controlador-pedidos
+    kind: component
+    name: Controlador de pedidos
+    parent: api
+    technology: Express
+    description: Recibe las peticiones de compra.
+  - id: servicio-pagos
+    kind: component
+    name: Servicio de pagos
+    parent: api
+    description: Cobra y reembolsa.
+  - id: repositorio-pedidos
+    kind: component
+    name: Repositorio de pedidos
+    parent: api
+    description: Guarda y lee pedidos.
+  - id: autenticacion
+    kind: component
+    name: Autenticación
+    parent: api
+    description: Inicia sesión y valida tokens.
+
+relations:
+  - id: cliente-usa-web
+    kind: uses
+    from: cliente
+    to: web
+    label: compra en
+    technology: HTTPS
+  - id: admin-usa-web
+    kind: uses
+    from: administrador
+    to: web
+    label: gestiona en
+    technology: HTTPS
+  - id: web-llama-pedidos
+    kind: uses
+    from: web
+    to: controlador-pedidos
+    label: llama a
+    technology: JSON/HTTPS
+  - id: web-llama-auth
+    kind: uses
+    from: web
+    to: autenticacion
+    label: inicia sesión
+    technology: JSON/HTTPS
+  - id: pedidos-usa-pagos
+    kind: uses
+    from: controlador-pedidos
+    to: servicio-pagos
+    label: cobra con
+  - id: pedidos-usa-repositorio
+    kind: uses
+    from: controlador-pedidos
+    to: repositorio-pedidos
+    label: guarda con
+  - id: repositorio-usa-bd
+    kind: uses
+    from: repositorio-pedidos
+    to: base-datos
+    label: lee y escribe
+    technology: SQL
+  - id: auth-usa-cache
+    kind: uses
+    from: autenticacion
+    to: cache
+    label: guarda sesiones
+    technology: RESP
+  - id: pagos-usa-banco
+    kind: uses
+    from: servicio-pagos
+    to: banco
+    label: autoriza pagos
+    technology: HTTPS
+  - id: pagos-usa-correo
+    kind: uses
+    from: servicio-pagos
+    to: correo
+    label: envía recibos
+    technology: SMTP

@@ -222,3 +222,25 @@ describe('structure diagrams', () => {
     expect(deployment).toContain('>«executionEnvironment»</text>');
   });
 });
+
+describe('ER and C4', () => {
+  it("draws crow's feet from each relationship's cardinality", async () => {
+    const svg = await renderDiagram(example('er-tienda.diagram.yaml'));
+    expect(svg).toContain('marker-start="url(#ds-light-er-one-start)"');
+    expect(svg).toContain('marker-end="url(#ds-light-er-zero-many)"');
+    expect(svg).toContain('marker-end="url(#ds-light-er-one-many)"');
+    expect(svg).toContain('marker-start="url(#ds-light-er-zero-one-start)"');
+  });
+
+  it('draws one C4 zoom level at a time', async () => {
+    const doc = example('c4-tienda.diagram.yaml');
+    const top = await renderDiagram(doc);
+    expect(top).toContain('>[Software System]</text>');
+    expect(top).not.toContain('data-id="api"');
+    const containers = await renderDiagram(doc, { view: 'tienda' });
+    expect(containers).toContain('>[Container: Node.js]</text>');
+    expect(containers).toContain('data-kind="boundary"');
+    const components = await renderDiagram(doc, { view: 'api' });
+    expect(components).toContain('>[Component: Express]</text>');
+  });
+});

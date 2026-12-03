@@ -622,3 +622,33 @@ fieldset.field legend {
 .ds-reorder-guide {
   height: 2px;
 }
+
+/* C4 drill-down. */
+.c4-breadcrumb {
+  position: absolute;
+  top: var(--ds-space-sm);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  background: var(--ds-color-surface);
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-md);
+  padding: 2px var(--ds-space-sm);
+  font-size: var(--ds-font-size-sm);
+  white-space: nowrap;
+}
+
+.c4-breadcrumb button {
+  border: 0;
+  background: none;
+  padding: 2px 4px;
+}
+
+.c4-breadcrumb button[aria-current='true'] {
+  font-weight: 600;
+}
+
+.c4-breadcrumb .hint {
+  margin: 0;
+  display: inline;
+}

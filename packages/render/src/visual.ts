@@ -25,7 +25,8 @@ export type Shape =
   | 'lane'
   | 'folder'
   | 'node3d'
-  | 'document';
+  | 'document'
+  | 'person';
 
 /** Line-end symbols. Each points along the line, with its tip on the element's border. */
 export type Marker =
@@ -34,7 +35,11 @@ export type Marker =
   | 'open-arrow'
   | 'hollow-triangle'
   | 'filled-diamond'
-  | 'hollow-diamond';
+  | 'hollow-diamond'
+  | 'er-one'
+  | 'er-zero-one'
+  | 'er-one-many'
+  | 'er-zero-many';
 
 export const MARKERS: readonly Exclude<Marker, 'none'>[] = [
   'arrow',
@@ -42,7 +47,19 @@ export const MARKERS: readonly Exclude<Marker, 'none'>[] = [
   'hollow-triangle',
   'filled-diamond',
   'hollow-diamond',
+  'er-one',
+  'er-zero-one',
+  'er-one-many',
+  'er-zero-many',
 ];
+
+/** Crow's-foot line end for each ER cardinality. */
+export const CARDINALITY_MARKERS: Record<string, Marker> = {
+  one: 'er-one',
+  'zero-or-one': 'er-zero-one',
+  'one-or-many': 'er-one-many',
+  'zero-or-many': 'er-zero-many',
+};
 
 export interface ElementVisual {
   shape: Shape;
@@ -57,6 +74,12 @@ export interface ElementVisual {
   container: boolean;
   /** UML underlines the names of objects (instances), e.g. "pedido1 : Pedido". */
   underlineName: boolean;
+  /** Boxes with one list of lines (object slots, table columns) instead of attributes + methods. */
+  singleCompartment: boolean;
+  /** C4 shows what a box is under its name: "[Container: React]". */
+  typeLabel?: string;
+  /** Show the element's description inside the box (C4). */
+  showDescription: boolean;
   /** Name in the legend. */
   label: string;
 }
@@ -85,6 +108,8 @@ const element = (
   italicName: false,
   container: shape === 'frame' || shape === 'lane' || shape === 'folder' || shape === 'node3d',
   underlineName: false,
+  singleCompartment: false,
+  showDescription: false,
   ...extra,
 });
 
@@ -163,7 +188,32 @@ export const ELEMENT_VISUALS: Record<DiagramType, Record<string, ElementVisual>>
     database: element('cylinder', 5, 'Database'),
   },
   object: {
-    object: element('class-box', 0, 'Object', { underlineName: true }),
+    object: element('class-box', 0, 'Object', { underlineName: true, singleCompartment: true }),
+  },
+  er: {
+    entity: element('class-box', 0, 'Entity (table)', { singleCompartment: true }),
+  },
+  c4: {
+    person: element('person', 3, 'Person', { typeLabel: 'Person', showDescription: true }),
+    system: element('rounded', 0, 'Software system', {
+      typeLabel: 'Software System',
+      showDescription: true,
+    }),
+    'external-system': element('rounded', 7, 'External system', {
+      typeLabel: 'External System',
+      showDescription: true,
+    }),
+    container: element('rounded', 5, 'Container', {
+      typeLabel: 'Container',
+      showDescription: true,
+    }),
+    database: element('cylinder', 5, 'Database', { typeLabel: 'Container', showDescription: true }),
+    component: element('rounded', 1, 'Component', {
+      typeLabel: 'Component',
+      showDescription: true,
+    }),
+    // Only in views: the box you zoomed into, drawn around its contents.
+    boundary: element('frame', 7, 'Boundary', { dashedBorder: true }),
   },
 };
 
@@ -211,7 +261,26 @@ export const RELATION_VISUALS: Record<DiagramType, Record<string, RelationVisual
   object: {
     link: relation('Link', 'none'),
   },
+  er: {
+    relationship: relation('Relationship', 'none'),
+  },
+  c4: {
+    uses: relation('Uses', 'open-arrow', { dashed: true }),
+  },
 };
+
+/** The line ends of one relation: its kind's, or for ER its cardinality's crow's feet. */
+export function relationEnds(
+  type: DiagramType,
+  relation: { kind: string; cardinality?: { from?: string; to?: string } },
+): { start: Marker; end: Marker } {
+  const visual = relationVisual(type, relation.kind);
+  const card = relation.cardinality;
+  return {
+    start: (card?.from && CARDINALITY_MARKERS[card.from]) || visual.startMarker,
+    end: (card?.to && CARDINALITY_MARKERS[card.to]) || visual.endMarker,
+  };
+}
 
 /** How an element of `kind` is drawn in a diagram of `type`. */
 export function elementVisual(type: DiagramType, kind: string): ElementVisual {

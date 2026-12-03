@@ -211,12 +211,14 @@ export function createServer({ root }: { root: string }): McpServer {
       path: pathArg,
       theme: z.enum(THEME_NAMES).optional(),
       scale: z.number().min(0.5).max(3).optional().describe('Pixel density; default 1.'),
+      view: z.string().optional().describe('C4 models: the system or container to zoom into.'),
     },
-    async ({ path, theme, scale }) =>
+    async ({ path, theme, scale, view }) =>
       guarded(async () => {
         const { doc, issues } = await loadDiagram(workspace.resolve(path));
         const svg = await renderDiagram(doc, {
           ...(theme ? { theme } : {}),
+          ...(view ? { view } : {}),
           legend: doc.style?.legend ?? false,
         });
         const image = svgToPng(svg, { scale: scale ?? 1 });

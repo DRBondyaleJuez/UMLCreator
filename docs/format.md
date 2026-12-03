@@ -222,6 +222,41 @@ the protocol in `technology`: `HTTPS`) and `dependency`. Lines may connect nodes
 `object` boxes with an underlined name (`pedido1042 : Pedido`) and slot values in `attributes`
 (`total = 59.90`). Relations: `link` (plain line, optional label).
 
+### `er`: database tables
+
+`entity` boxes are tables: `name` is the table, `attributes` its columns, one per line
+(`id PK`, `cliente_id FK`, `email UNIQUE`). Relations are `relationship` lines with an optional
+verb as `label` and crow's-foot ends from `cardinality`:
+
+```yaml
+- id: cliente-hace-pedidos
+  kind: relationship
+  from: clientes
+  to: pedidos
+  label: hace
+  cardinality: { from: one, to: zero-or-many } # one, zero-or-one, one-or-many, zero-or-many
+```
+
+### `c4`: architecture at three zoom levels
+
+One file holds the whole model; each view shows one level.
+
+| Element kind      | Level and where it goes                                                 |
+| ----------------- | ----------------------------------------------------------------------- |
+| `person`          | top level: who uses the systems                                         |
+| `system`          | top level: a software system (**container** of containers)              |
+| `external-system` | top level: a system you don't own                                       |
+| `container`       | inside a `system`: an app, service or API (**container** of components) |
+| `database`        | inside a `system` (or a `container`)                                    |
+| `component`       | inside a `container`                                                    |
+
+Give elements a `description` (shown in the box) and a `technology` (`[Container: React]`).
+Relations: `uses`, with a `label` ("llama a") and a `technology` ("JSON/HTTPS"). Draw relations
+between the most precise elements you know (component to component); each view moves them up to
+the boxes it shows. Render a level with `dstudio render <file> --view <system or container id>`;
+without `--view` you get the top level. In the studio, double-click a system or container to zoom
+in, and use the breadcrumb to go back out.
+
 ## Style
 
 | Field    | Type    | Meaning                                                      |
