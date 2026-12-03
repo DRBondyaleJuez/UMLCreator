@@ -20,3 +20,5 @@ export type {
   OpsResult,
   TypeSummary,
 } from './agent.js';
+export { dstudioCommand, installSkill, SKILL_NAME, skillSourcePath } from './skill.js';
+export type { InstallResult } from './skill.js';

@@ -43,6 +43,11 @@ pnpm dstudio ops docs/pagos.diagram.yaml --ops '[{"op":"addElement","element":{"
 pnpm dstudio describe docs/pagos.diagram.yaml --json   # ids, kinds, names, relations, problems
 ````
 
+To let Claude Code make diagrams in another project, install the skill there (after `pnpm build`):
+
+````sh
+pnpm dstudio install-skill --dir C:/path/to/project/.claude/skills
+```n
 Every command takes `--json` for machine-readable output. Exit codes: `0` success, `1` the diagram
 has errors, `2` a file couldn't be read or written or the command line was wrong. PNGs are drawn
 with [resvg](https://github.com/linebender/resvg) and the embedded Inter font, so they look the same
@@ -77,3 +82,4 @@ on every machine.
 | `.prettierrc.json`         | Code formatting style (Prettier).                                                                   |
 | `.gitattributes`           | Forces LF line endings, so files are byte-identical on Windows, macOS and Linux.                    |
 | `.editorconfig`            | Basic editor settings (UTF-8, LF, 2-space indent).                                                  |
+````

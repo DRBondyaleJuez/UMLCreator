@@ -431,7 +431,7 @@ Extend packages/cli with: `dstudio types` (diagram types and their element and r
 
 **Commit:** `feat(cli): add JSON commands for agents`
 
-### [ ] 4.2 Claude Code skill
+### [x] 4.2 Claude Code skill
 
 **Done when:** a fresh Claude Code session in another repo produces a good diagram using only the skill.
 

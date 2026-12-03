@@ -23,6 +23,7 @@ import {
   schemaFor,
 } from './agent.js';
 import { svgToPng } from './png.js';
+import { installSkill } from './skill.js';
 
 export interface CliIo {
   /** Directory relative paths are resolved against. */
@@ -381,6 +382,28 @@ export function createProgram(io: CliIo, setExit: (code: number) => void): Comma
           );
         }
         if (!result.ok) setExit(EXIT.diagramErrors);
+      } catch (error) {
+        setExit(reportError(io, error, flags.json));
+      }
+    });
+
+  program
+    .command('install-skill')
+    .description('copy the Claude Code skill into a project so Claude can make diagrams there')
+    .option('--dir <path>', 'skills folder of the project', '.claude/skills')
+    .option('--force', 'replace an existing copy')
+    .option('--json', 'print machine-readable JSON')
+    .action(async (flags: { dir: string; force?: boolean; json?: boolean }) => {
+      try {
+        const result = await installSkill(resolve(io.cwd, flags.dir), {
+          force: flags.force ?? false,
+        });
+        if (flags.json) return printJson(io, { ok: true, ...result });
+        io.stdout(
+          `Installed the skill at ${result.path}\nClaude Code runs dstudio there as: ${result.command}\n`,
+        );
+        if (!result.cliBuilt)
+          io.stderr('note: run `pnpm build` in Diagram Studio so that command works.\n');
       } catch (error) {
         setExit(reportError(io, error, flags.json));
       }
