@@ -43,7 +43,8 @@ pnpm dstudio ops docs/pagos.diagram.yaml --ops '[{"op":"addElement","element":{"
 pnpm dstudio describe docs/pagos.diagram.yaml --json   # ids, kinds, names, relations, problems
 ````
 
-To let Claude Code make diagrams in another project, install the skill there (after `pnpm build`):
+For Claude Code and Claude Desktop there is also an MCP server: see [docs/mcp.md](docs/mcp.md).
+To let Claude Code make diagrams in another project with the CLI instead, install the skill there (after `pnpm build`):
 
 ````sh
 pnpm dstudio install-skill --dir C:/path/to/project/.claude/skills

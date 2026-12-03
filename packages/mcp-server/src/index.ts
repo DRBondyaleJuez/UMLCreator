@@ -1,6 +1,2 @@
-import { SCHEMA_VERSION } from '@diagram/core';
-
-/** Placeholder until this package's roadmap task lands. */
-export function describePackage(): string {
-  return `@diagram/mcp-server (schema v${SCHEMA_VERSION})`;
-}
+export { createServer, htmlPage, SERVER_NAME, SERVER_VERSION } from './server.js';
+export { DIAGRAM_FILE, Workspace } from './workspace.js';

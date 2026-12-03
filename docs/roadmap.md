@@ -441,7 +441,7 @@ Create skills/diagram-studio/SKILL.md with frontmatter (name, description that s
 
 **Commit:** `feat(agent): add Claude Code skill for diagram authoring`
 
-### [ ] 4.3 MCP server (stdio)
+### [x] 4.3 MCP server (stdio)
 
 **Done when:** MCP Inspector lists the tools, and a diagram can be built through it end to end.
 

@@ -17,7 +17,8 @@
     "format:check": "prettier --check .",
     "dev": "pnpm --filter @diagram/studio dev",
     "schema": "pnpm --filter @diagram/core schema",
-    "dstudio": "tsx --tsconfig tsconfig.check.json packages/cli/src/bin.ts"
+    "dstudio": "tsx --tsconfig tsconfig.check.json packages/cli/src/bin.ts",
+    "mcp": "tsx --tsconfig tsconfig.check.json packages/mcp-server/src/bin.ts"
   },
   "devDependencies": {
     "@eslint/js": "9.17.0",

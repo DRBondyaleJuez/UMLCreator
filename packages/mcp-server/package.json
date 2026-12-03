@@ -10,12 +10,18 @@
       "import": "./dist/index.js"
     }
   },
+  "bin": {
+    "diagram-studio-mcp": "./dist/bin.js"
+  },
   "files": [
     "dist"
   ],
   "dependencies": {
+    "@diagram/cli": "workspace:^",
     "@diagram/core": "workspace:*",
     "@diagram/layout": "workspace:*",
-    "@diagram/render": "workspace:*"
+    "@diagram/render": "workspace:*",
+    "@modelcontextprotocol/sdk": "1.12.0",
+    "zod": "3.24.1"
   }
 }
