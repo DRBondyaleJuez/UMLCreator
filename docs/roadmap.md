@@ -4,9 +4,9 @@ Source: the doc "Diagram Studio: Prompt, Primer & Roadmap" (sections 4 to 7), ad
 document _Introducción a UML_ (see [reference/uml-examples.md](reference/uml-examples.md)).
 The brief is in [brief.md](brief.md).
 
-**Status:** phases 0–3 done (branches `phase-0-foundations`, `phase-1-core-model`,
-`phase-2-layout-render`, `phase-3-human-editor`); tag `v0.1.0` once phase 2 merges. Next task:
-**4.1 Agent-friendly CLI**.
+**Status:** phases 0–4 done (branches `phase-0-foundations`, `phase-1-core-model`,
+`phase-2-layout-render`, `phase-3-human-editor`, `phase-4-agent-connection`); tag `v0.1.0` once
+phase 2 merges and `v0.2.0` once phase 4 merges. Next task: **5.1 Use case and component diagrams**.
 
 ## What changed after reading the examples PDF
 
@@ -461,7 +461,7 @@ Add a small local dev server (packages/cli: `dstudio studio <folder>`) that serv
 
 **Commit:** `feat(studio): live-reload diagrams changed on disk`
 
-### [ ] 4.5 End-to-end agent scenario
+### [x] 4.5 End-to-end agent scenario
 
 **Done when:** a documented script reproduces Claude diagramming this repo, and the result passes validation.
 

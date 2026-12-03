@@ -1,0 +1,94 @@
+$schema: ../../packages/core/schema/v1.json
+version: 1
+id: diagram-studio-packages
+type: class
+title: Diagram Studio – packages
+description: The packages of the monorepo and which ones each depends on.
+
+elements:
+  - id: cli
+    kind: class
+    name: '@diagram/cli'
+    stereotype: package
+    description: The dstudio command-line tool.
+  - id: core
+    kind: class
+    name: '@diagram/core'
+    stereotype: package
+    description: Diagram schema, YAML read/write, validation and edit operations. No UI, no Node APIs.
+  - id: embed
+    kind: class
+    name: '@diagram/embed'
+    stereotype: package
+    description: 'Read-only viewer: web component and iframe embed.'
+  - id: layout
+    kind: class
+    name: '@diagram/layout'
+    stereotype: package
+    description: Automatic layout (ELK and dedicated layouts) for diagram documents.
+  - id: mcp-server
+    kind: class
+    name: '@diagram/mcp-server'
+    stereotype: package
+    description: MCP server exposing diagram tools to AI agents.
+  - id: render
+    kind: class
+    name: '@diagram/render'
+    stereotype: package
+    description: Renders a diagram document plus layout to SVG, with themes.
+
+relations:
+  - id: cli-uses-core
+    kind: dependency
+    from: cli
+    to: core
+  - id: cli-uses-layout
+    kind: dependency
+    from: cli
+    to: layout
+  - id: cli-uses-render
+    kind: dependency
+    from: cli
+    to: render
+  - id: embed-uses-core
+    kind: dependency
+    from: embed
+    to: core
+  - id: embed-uses-render
+    kind: dependency
+    from: embed
+    to: render
+  - id: layout-uses-core
+    kind: dependency
+    from: layout
+    to: core
+  - id: mcp-server-uses-cli
+    kind: dependency
+    from: mcp-server
+    to: cli
+  - id: mcp-server-uses-core
+    kind: dependency
+    from: mcp-server
+    to: core
+  - id: mcp-server-uses-layout
+    kind: dependency
+    from: mcp-server
+    to: layout
+  - id: mcp-server-uses-render
+    kind: dependency
+    from: mcp-server
+    to: render
+  - id: render-uses-core
+    kind: dependency
+    from: render
+    to: core
+  - id: render-uses-layout
+    kind: dependency
+    from: render
+    to: layout
+
+style:
+  legend: true
+
+layout:
+  direction: right
