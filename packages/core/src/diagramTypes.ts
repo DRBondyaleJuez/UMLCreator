@@ -26,6 +26,11 @@ import {
   UsecaseDocumentSchema,
   UsecaseElementSchema,
   UsecaseRelationSchema,
+  SEQUENCE_ELEMENT_KINDS,
+  SEQUENCE_RELATION_KINDS,
+  SequenceDocumentSchema,
+  SequenceElementSchema,
+  SequenceRelationSchema,
   type DiagramType,
 } from './schema.js';
 
@@ -228,6 +233,20 @@ export const DIAGRAM_TYPES: Record<DiagramType, DiagramTypeInfo> = {
     documentSchema: ComponentDocumentSchema,
     elementSchema: ComponentElementSchema,
     relationSchema: ComponentRelationSchema,
+  },
+  sequence: {
+    ...graphDefaults,
+    type: 'sequence',
+    label: 'Sequence diagram',
+    description:
+      'Messages between participants over time: who calls whom, in what order, with fragments (alt, loop, opt, par).',
+    elementKinds: SEQUENCE_ELEMENT_KINDS,
+    relationKinds: SEQUENCE_RELATION_KINDS,
+    layout: 'sequence',
+    defaultDirection: 'right',
+    documentSchema: SequenceDocumentSchema,
+    elementSchema: SequenceElementSchema,
+    relationSchema: SequenceRelationSchema,
   },
 };
 

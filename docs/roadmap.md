@@ -497,7 +497,7 @@ Using the template prompt in docs/roadmap.md phase 5, add the usecase and compon
 
 **Commit:** `feat: add use case and component diagrams`
 
-### [ ] 5.2 Sequence diagrams (from the PDF)
+### [x] 5.2 Sequence diagrams (from the PDF)
 
 Its own layout: lifelines across, messages down, activation bars, fragments (alt, loop, opt, par).
 **Done when:** examples/sequence-checkout.diagram.yaml matches diagram 3 of the reference, a variant with

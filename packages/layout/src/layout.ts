@@ -10,6 +10,7 @@
 import { DIAGRAM_TYPES, type DiagramDocument, type Point } from '@diagram/core';
 import type { ElkExtendedEdge, ElkLabel, ElkNode, LayoutOptions } from 'elkjs/lib/elk-api.js';
 import { elk } from './elk.js';
+import { layoutSequence, type SequenceLayout } from './sequence.js';
 
 export type LayoutDirection = 'down' | 'right' | 'up' | 'left';
 
@@ -81,6 +82,8 @@ export interface LayoutResult {
   bounds: Rect;
   nodes: Record<string, PositionedNode>;
   edges: Record<string, RoutedEdge>;
+  /** Sequence diagrams only: lifelines, activation bars, fragments, footers. */
+  sequence?: SequenceLayout;
 }
 
 const ELK_DIRECTION: Record<LayoutDirection, string> = {
@@ -130,7 +133,23 @@ function rootOptions(direction: LayoutDirection): LayoutOptions {
   };
 }
 
-/** Lays out a diagram document with the given measured sizes. */
+/**
+ * Lays out any diagram: graph types with ELK, the others with their own layout (task 5.2 onward).
+ * This is what the renderer, the CLI and the studio call.
+ */
+export async function layoutDiagram(
+  doc: DiagramDocument,
+  sizes: LayoutSizes,
+): Promise<LayoutResult> {
+  switch (DIAGRAM_TYPES[doc.type].layout) {
+    case 'sequence':
+      return layoutSequence(doc, sizes);
+    default:
+      return layoutGraph(doc, sizes);
+  }
+}
+
+/** Lays out a diagram document as a graph (ELK), with the given measured sizes. */
 export async function layoutGraph(doc: DiagramDocument, sizes: LayoutSizes): Promise<LayoutResult> {
   const nodes = doc.elements.map((element) => {
     const size = sizes.elements[element.id];

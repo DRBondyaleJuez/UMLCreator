@@ -286,7 +286,7 @@ describe('applyOps is pure and atomic', () => {
   });
 
   it('lists every operation name', () => {
-    expect(OPERATION_NAMES).toHaveLength(16);
+    expect(OPERATION_NAMES).toHaveLength(21);
     expect(OPERATION_NAMES).toContain('renameElement');
   });
 });

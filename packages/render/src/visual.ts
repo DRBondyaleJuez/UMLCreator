@@ -113,6 +113,11 @@ export const ELEMENT_VISUALS: Record<DiagramType, Record<string, ElementVisual>>
     queue: element('queue', 6, 'Queue'),
     group: element('frame', 7, 'Group'),
   },
+  sequence: {
+    actor: element('actor', 3, 'Actor'),
+    participant: element('rect', 0, 'Participant'),
+    database: element('cylinder', 5, 'Database'),
+  },
 };
 
 export const RELATION_VISUALS: Record<DiagramType, Record<string, RelationVisual>> = {
@@ -136,6 +141,11 @@ export const RELATION_VISUALS: Record<DiagramType, Record<string, RelationVisual
   component: {
     dependency: relation('Dependency', 'open-arrow', { dashed: true }),
     connector: relation('Connector', 'arrow'),
+  },
+  sequence: {
+    sync: relation('Call', 'arrow'),
+    async: relation('Asynchronous message', 'open-arrow'),
+    reply: relation('Reply', 'open-arrow', { dashed: true }),
   },
 };
 

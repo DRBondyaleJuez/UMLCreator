@@ -571,6 +571,179 @@
         "relations"
       ],
       "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "$schema": {
+          "$ref": "#/anyOf/0/properties/$schema"
+        },
+        "version": {
+          "$ref": "#/anyOf/0/properties/version"
+        },
+        "id": {
+          "$ref": "#/anyOf/0/properties/id"
+        },
+        "title": {
+          "$ref": "#/anyOf/0/properties/title"
+        },
+        "description": {
+          "$ref": "#/anyOf/0/properties/description"
+        },
+        "style": {
+          "$ref": "#/anyOf/0/properties/style"
+        },
+        "layout": {
+          "$ref": "#/anyOf/0/properties/layout"
+        },
+        "steps": {
+          "$ref": "#/anyOf/0/properties/steps"
+        },
+        "type": {
+          "type": "string",
+          "const": "sequence"
+        },
+        "elements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/anyOf/0/properties/id"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "actor",
+                  "participant",
+                  "database"
+                ]
+              },
+              "name": {
+                "$ref": "#/anyOf/0/properties/title"
+              },
+              "parent": {
+                "$ref": "#/anyOf/0/properties/steps/items/properties/show/items"
+              },
+              "description": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "name"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "relations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/anyOf/0/properties/id"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "sync",
+                  "async",
+                  "reply"
+                ]
+              },
+              "from": {
+                "$ref": "#/anyOf/0/properties/steps/items/properties/show/items"
+              },
+              "to": {
+                "$ref": "#/anyOf/0/properties/steps/items/properties/show/items"
+              },
+              "label": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "from",
+              "to"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "fragments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "$ref": "#/anyOf/0/properties/id"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "alt",
+                  "opt",
+                  "loop",
+                  "par",
+                  "break",
+                  "critical"
+                ]
+              },
+              "label": {
+                "type": "string"
+              },
+              "from": {
+                "$ref": "#/anyOf/0/properties/steps/items/properties/show/items"
+              },
+              "to": {
+                "$ref": "#/anyOf/0/properties/steps/items/properties/show/items"
+              },
+              "else": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "at": {
+                      "$ref": "#/anyOf/0/properties/steps/items/properties/show/items"
+                    },
+                    "label": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "at"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "description": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "from",
+              "to"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "version",
+        "id",
+        "title",
+        "type",
+        "elements",
+        "relations"
+      ],
+      "additionalProperties": false
     }
   ]
 }

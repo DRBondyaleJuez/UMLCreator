@@ -1,4 +1,12 @@
-export { LAYOUT_SPACING, layoutGraph, layoutGraphInput, straightEdge } from './layout.js';
+export {
+  LAYOUT_SPACING,
+  layoutDiagram,
+  layoutGraph,
+  layoutGraphInput,
+  straightEdge,
+} from './layout.js';
+export { layoutSequence, SEQUENCE_SPACING } from './sequence.js';
+export type { SequenceLayout } from './sequence.js';
 export type {
   LabelPosition,
   LabelSize,

@@ -55,3 +55,5 @@ export {
   relationVisual,
 } from './visual.js';
 export type { ElementVisual, Marker, RelationVisual, Shape } from './visual.js';
+export { renderSequenceExtras } from './sequenceSvg.js';
+export type { SequenceSvg } from './sequenceSvg.js';

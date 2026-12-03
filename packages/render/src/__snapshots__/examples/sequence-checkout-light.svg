@@ -1,0 +1,205 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="ds-root" width="1005" height="760" viewBox="0 0 1005 760" font-family="Inter, &apos;Segoe UI&apos;, system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" data-diagram-id="checkout-secuencia" data-diagram-type="sequence" data-theme="light" role="img" aria-labelledby="ds-title">
+<title id="ds-title">Tienda online – confirmar compra</title><desc>Qué pasa entre el cliente, la web, el backend, los pagos y la base de datos al confirmar una compra.</desc>
+<style>@supports (color: var(--ds-x)) {
+.ds-root text{font-family:var(--ds-font-family, Inter, 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif)}
+.ds-background{fill:var(--ds-color-background, #ffffff)}
+.ds-panel{fill:var(--ds-color-surface, #f8fafc);stroke:var(--ds-color-border, #94a3b8)}
+.ds-text{fill:var(--ds-color-text, #1e293b)}
+.ds-muted{fill:var(--ds-color-text-muted, #475569)}
+.ds-line{stroke:var(--ds-color-line, #475569)}
+.ds-marker-solid{fill:var(--ds-color-line, #475569);stroke:var(--ds-color-line, #475569)}
+.ds-marker-open{stroke:var(--ds-color-line, #475569)}
+.ds-marker-hollow{fill:var(--ds-color-background, #ffffff);stroke:var(--ds-color-line, #475569)}
+.ds-cat-1 .ds-shape{fill:var(--ds-cat-1-fill, #dbeafe);stroke:var(--ds-cat-1-stroke, #1d4ed8)}
+.ds-cat-1 .ds-separator{stroke:var(--ds-cat-1-stroke, #1d4ed8)}
+.ds-cat-1 .ds-label{fill:var(--ds-cat-1-text, #1e293b)}
+.ds-cat-2 .ds-shape{fill:var(--ds-cat-2-fill, #dcfce7);stroke:var(--ds-cat-2-stroke, #15803d)}
+.ds-cat-2 .ds-separator{stroke:var(--ds-cat-2-stroke, #15803d)}
+.ds-cat-2 .ds-label{fill:var(--ds-cat-2-text, #1e293b)}
+.ds-cat-3 .ds-shape{fill:var(--ds-cat-3-fill, #fef3c7);stroke:var(--ds-cat-3-stroke, #b45309)}
+.ds-cat-3 .ds-separator{stroke:var(--ds-cat-3-stroke, #b45309)}
+.ds-cat-3 .ds-label{fill:var(--ds-cat-3-text, #1e293b)}
+.ds-cat-4 .ds-shape{fill:var(--ds-cat-4-fill, #ede9fe);stroke:var(--ds-cat-4-stroke, #6d28d9)}
+.ds-cat-4 .ds-separator{stroke:var(--ds-cat-4-stroke, #6d28d9)}
+.ds-cat-4 .ds-label{fill:var(--ds-cat-4-text, #1e293b)}
+.ds-cat-5 .ds-shape{fill:var(--ds-cat-5-fill, #ffe4e6);stroke:var(--ds-cat-5-stroke, #be123c)}
+.ds-cat-5 .ds-separator{stroke:var(--ds-cat-5-stroke, #be123c)}
+.ds-cat-5 .ds-label{fill:var(--ds-cat-5-text, #1e293b)}
+.ds-cat-6 .ds-shape{fill:var(--ds-cat-6-fill, #ccfbf1);stroke:var(--ds-cat-6-stroke, #0f766e)}
+.ds-cat-6 .ds-separator{stroke:var(--ds-cat-6-stroke, #0f766e)}
+.ds-cat-6 .ds-label{fill:var(--ds-cat-6-text, #1e293b)}
+.ds-cat-7 .ds-shape{fill:var(--ds-cat-7-fill, #ffedd5);stroke:var(--ds-cat-7-stroke, #c2410c)}
+.ds-cat-7 .ds-separator{stroke:var(--ds-cat-7-stroke, #c2410c)}
+.ds-cat-7 .ds-label{fill:var(--ds-cat-7-text, #1e293b)}
+.ds-cat-8 .ds-shape{fill:var(--ds-cat-8-fill, #e2e8f0);stroke:var(--ds-cat-8-stroke, #475569)}
+.ds-cat-8 .ds-separator{stroke:var(--ds-cat-8-stroke, #475569)}
+.ds-cat-8 .ds-label{fill:var(--ds-cat-8-text, #1e293b)}
+}</style>
+<defs>
+<marker id="ds-light-arrow" viewBox="0 0 10 10" markerWidth="10" markerHeight="10" refX="10" refY="5" markerUnits="userSpaceOnUse" orient="auto"><path class="ds-marker-solid" d="M0,0 L10,5 L0,10 Z" fill="#475569"/></marker>
+<marker id="ds-light-arrow-start" viewBox="0 0 10 10" markerWidth="10" markerHeight="10" refX="0" refY="5" markerUnits="userSpaceOnUse" orient="auto"><g transform="translate(10 0) scale(-1 1)"><path class="ds-marker-solid" d="M0,0 L10,5 L0,10 Z" fill="#475569"/></g></marker>
+<marker id="ds-light-open-arrow" viewBox="0 0 11 10" markerWidth="11" markerHeight="10" refX="10" refY="5" markerUnits="userSpaceOnUse" orient="auto"><path class="ds-marker-open" d="M1,1 L10,5 L1,9" fill="none" stroke="#475569" stroke-width="1.5"/></marker>
+<marker id="ds-light-open-arrow-start" viewBox="0 0 11 10" markerWidth="11" markerHeight="10" refX="1" refY="5" markerUnits="userSpaceOnUse" orient="auto"><g transform="translate(11 0) scale(-1 1)"><path class="ds-marker-open" d="M1,1 L10,5 L1,9" fill="none" stroke="#475569" stroke-width="1.5"/></g></marker>
+<marker id="ds-light-hollow-triangle" viewBox="0 0 14 14" markerWidth="14" markerHeight="14" refX="13" refY="7" markerUnits="userSpaceOnUse" orient="auto"><path class="ds-marker-hollow" d="M1,1 L13,7 L1,13 Z" fill="#ffffff" stroke="#475569" stroke-width="1.5"/></marker>
+<marker id="ds-light-hollow-triangle-start" viewBox="0 0 14 14" markerWidth="14" markerHeight="14" refX="1" refY="7" markerUnits="userSpaceOnUse" orient="auto"><g transform="translate(14 0) scale(-1 1)"><path class="ds-marker-hollow" d="M1,1 L13,7 L1,13 Z" fill="#ffffff" stroke="#475569" stroke-width="1.5"/></g></marker>
+<marker id="ds-light-filled-diamond" viewBox="0 0 18 12" markerWidth="18" markerHeight="12" refX="17" refY="6" markerUnits="userSpaceOnUse" orient="auto"><path class="ds-marker-solid" d="M1,6 L9,1 L17,6 L9,11 Z" fill="#475569" stroke="#475569" stroke-width="1.5"/></marker>
+<marker id="ds-light-filled-diamond-start" viewBox="0 0 18 12" markerWidth="18" markerHeight="12" refX="1" refY="6" markerUnits="userSpaceOnUse" orient="auto"><g transform="translate(18 0) scale(-1 1)"><path class="ds-marker-solid" d="M1,6 L9,1 L17,6 L9,11 Z" fill="#475569" stroke="#475569" stroke-width="1.5"/></g></marker>
+<marker id="ds-light-hollow-diamond" viewBox="0 0 18 12" markerWidth="18" markerHeight="12" refX="17" refY="6" markerUnits="userSpaceOnUse" orient="auto"><path class="ds-marker-hollow" d="M1,6 L9,1 L17,6 L9,11 Z" fill="#ffffff" stroke="#475569" stroke-width="1.5"/></marker>
+<marker id="ds-light-hollow-diamond-start" viewBox="0 0 18 12" markerWidth="18" markerHeight="12" refX="1" refY="6" markerUnits="userSpaceOnUse" orient="auto"><g transform="translate(18 0) scale(-1 1)"><path class="ds-marker-hollow" d="M1,6 L9,1 L17,6 L9,11 Z" fill="#ffffff" stroke="#475569" stroke-width="1.5"/></g></marker>
+</defs>
+<rect class="ds-background" width="1005" height="760" fill="#ffffff"/>
+<text class="ds-text ds-title" x="24" y="44" font-size="20" font-weight="600" fill="#1e293b">Tienda online – confirmar compra</text>
+<g class="ds-diagram" transform="translate(24 64)">
+<line class="ds-lifeline ds-line" data-for="cliente" x1="32" y1="74" x2="32" y2="598" stroke="#475569" stroke-width="1" stroke-dasharray="5 5"/>
+<line class="ds-lifeline ds-line" data-for="web" x1="203" y1="74" x2="203" y2="598" stroke="#475569" stroke-width="1" stroke-dasharray="5 5"/>
+<line class="ds-lifeline ds-line" data-for="api" x1="374.5" y1="74" x2="374.5" y2="598" stroke="#475569" stroke-width="1" stroke-dasharray="5 5"/>
+<line class="ds-lifeline ds-line" data-for="pagos" x1="547.5" y1="74" x2="547.5" y2="598" stroke="#475569" stroke-width="1" stroke-dasharray="5 5"/>
+<line class="ds-lifeline ds-line" data-for="banco" x1="720.5" y1="74" x2="720.5" y2="598" stroke="#475569" stroke-width="1" stroke-dasharray="5 5"/>
+<line class="ds-lifeline ds-line" data-for="base-de-datos" x1="892.5" y1="74" x2="892.5" y2="598" stroke="#475569" stroke-width="1" stroke-dasharray="5 5"/>
+<rect class="ds-activation" data-for="web" x="198" y="125" width="10" height="429" fill="#f8fafc" stroke="#475569" stroke-width="1"/>
+<rect class="ds-activation" data-for="api" x="369.5" y="164" width="10" height="351" fill="#f8fafc" stroke="#475569" stroke-width="1"/>
+<rect class="ds-activation" data-for="base-de-datos" x="887.5" y="203" width="10" height="39" fill="#f8fafc" stroke="#475569" stroke-width="1"/>
+<rect class="ds-activation" data-for="pagos" x="542.5" y="281" width="10" height="117" fill="#f8fafc" stroke="#475569" stroke-width="1"/>
+<rect class="ds-activation" data-for="banco" x="715.5" y="320" width="10" height="39" fill="#f8fafc" stroke="#475569" stroke-width="1"/>
+<rect class="ds-activation" data-for="base-de-datos" x="887.5" y="437" width="10" height="27" fill="#f8fafc" stroke="#475569" stroke-width="1"/>
+<rect class="ds-activation" data-for="base-de-datos" x="887.5" y="476" width="10" height="27" fill="#f8fafc" stroke="#475569" stroke-width="1"/>
+<g class="ds-relations">
+<g class="ds-relation" data-id="confirmar-compra" data-kind="sync">
+<path class="ds-line" d="M32,125 L198,125" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#ds-light-arrow)"/>
+</g>
+<g class="ds-relation" data-id="post-checkout" data-kind="sync">
+<path class="ds-line" d="M208,164 L369.5,164" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#ds-light-arrow)"/>
+</g>
+<g class="ds-relation" data-id="verificar-stock" data-kind="sync">
+<path class="ds-line" d="M379.5,203 L887.5,203" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#ds-light-arrow)"/>
+</g>
+<g class="ds-relation" data-id="stock-disponible" data-kind="reply">
+<path class="ds-line" d="M887.5,242 L379.5,242" fill="none" stroke="#475569" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#ds-light-open-arrow)"/>
+</g>
+<g class="ds-relation" data-id="solicitar-pago" data-kind="sync">
+<path class="ds-line" d="M379.5,281 L542.5,281" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#ds-light-arrow)"/>
+</g>
+<g class="ds-relation" data-id="autorizar-tarjeta" data-kind="sync">
+<path class="ds-line" d="M552.5,320 L715.5,320" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#ds-light-arrow)"/>
+</g>
+<g class="ds-relation" data-id="pago-aprobado" data-kind="reply">
+<path class="ds-line" d="M715.5,359 L552.5,359" fill="none" stroke="#475569" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#ds-light-open-arrow)"/>
+</g>
+<g class="ds-relation" data-id="confirmacion-pago" data-kind="reply">
+<path class="ds-line" d="M542.5,398 L379.5,398" fill="none" stroke="#475569" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#ds-light-open-arrow)"/>
+</g>
+<g class="ds-relation" data-id="crear-pedido" data-kind="sync">
+<path class="ds-line" d="M379.5,437 L887.5,437" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#ds-light-arrow)"/>
+</g>
+<g class="ds-relation" data-id="reducir-stock" data-kind="sync">
+<path class="ds-line" d="M379.5,476 L887.5,476" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#ds-light-arrow)"/>
+</g>
+<g class="ds-relation" data-id="pedido-creado" data-kind="reply">
+<path class="ds-line" d="M369.5,515 L208,515" fill="none" stroke="#475569" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#ds-light-open-arrow)"/>
+</g>
+<g class="ds-relation" data-id="confirmacion-pedido" data-kind="reply">
+<path class="ds-line" d="M198,554 L32,554" fill="none" stroke="#475569" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#ds-light-open-arrow)"/>
+</g>
+</g>
+<g class="ds-elements">
+<g class="ds-element ds-cat-4" data-id="cliente" data-kind="actor">
+<circle cx="32" cy="10" r="8" class="ds-shape" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/><line x1="32" y1="18" x2="32" y2="34" class="ds-shape" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/><line x1="18" y1="24" x2="46" y2="24" class="ds-shape" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/><line x1="32" y1="34" x2="21" y2="48" class="ds-shape" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/><line x1="32" y1="34" x2="43" y2="48" class="ds-shape" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<text class="ds-label" x="32" y="68.7" font-size="14" text-anchor="middle" fill="#1e293b">Cliente</text>
+</g>
+<g class="ds-element ds-cat-1" data-id="web" data-kind="participant">
+<rect x="139.5" y="30" width="127" height="44" rx="4" class="ds-shape" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+<text class="ds-label" x="203" y="56.9" font-size="14" text-anchor="middle" fill="#1e293b">Web Frontend</text>
+</g>
+<g class="ds-element ds-cat-1" data-id="api" data-kind="participant">
+<rect x="314.5" y="30" width="120" height="44" rx="4" class="ds-shape" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+<text class="ds-label" x="374.5" y="56.9" font-size="14" text-anchor="middle" fill="#1e293b">API Backend</text>
+</g>
+<g class="ds-element ds-cat-1" data-id="pagos" data-kind="participant">
+<rect x="482.5" y="30" width="130" height="44" rx="4" class="ds-shape" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+<text class="ds-label" x="547.5" y="56.9" font-size="14" text-anchor="middle" fill="#1e293b">Servicio Pagos</text>
+</g>
+<g class="ds-element ds-cat-1" data-id="banco" data-kind="participant">
+<rect x="660.5" y="30" width="120" height="44" rx="4" class="ds-shape" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+<text class="ds-label" x="720.5" y="56.9" font-size="14" text-anchor="middle" fill="#1e293b">Banco</text>
+</g>
+<g class="ds-element ds-cat-6" data-id="base-de-datos" data-kind="database">
+<path d="M828.5,17 L828.5,67 A64,7 0 0 0 956.5,67 L956.5,17 A64,7 0 0 0 828.5,17 Z" class="ds-shape" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/><ellipse cx="892.5" cy="17" rx="64" ry="7" class="ds-shape" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text class="ds-label" x="892.46" y="53.9" font-size="14" text-anchor="middle" fill="#1e293b">Base de Datos</text>
+</g>
+</g>
+<g class="ds-labels">
+<g class="ds-edge-label" data-for="confirmar-compra" data-position="center">
+<rect class="ds-background" x="59.5" y="102" width="111" height="21" rx="4" fill="#ffffff" fill-opacity="0.9"/>
+<text class="ds-text" x="115" y="116.7" font-size="12" text-anchor="middle" fill="#1e293b">Confirmar compra</text>
+</g>
+<g class="ds-edge-label" data-for="post-checkout" data-position="center">
+<rect class="ds-background" x="238.25" y="141" width="101" height="21" rx="4" fill="#ffffff" fill-opacity="0.9"/>
+<text class="ds-text" x="288.75" y="155.7" font-size="12" text-anchor="middle" fill="#1e293b">POST /checkout</text>
+</g>
+<g class="ds-edge-label" data-for="verificar-stock" data-position="center">
+<rect class="ds-background" x="588.5" y="180" width="90" height="21" rx="4" fill="#ffffff" fill-opacity="0.9"/>
+<text class="ds-text" x="633.5" y="194.7" font-size="12" text-anchor="middle" fill="#1e293b">Verificar stock</text>
+</g>
+<g class="ds-edge-label" data-for="stock-disponible" data-position="center">
+<rect class="ds-background" x="582.5" y="219" width="102" height="21" rx="4" fill="#ffffff" fill-opacity="0.9"/>
+<text class="ds-text" x="633.5" y="233.7" font-size="12" text-anchor="middle" fill="#1e293b">Stock disponible</text>
+</g>
+<g class="ds-edge-label" data-for="solicitar-pago" data-position="center">
+<rect class="ds-background" x="418" y="258" width="86" height="21" rx="4" fill="#ffffff" fill-opacity="0.9"/>
+<text class="ds-text" x="461" y="272.7" font-size="12" text-anchor="middle" fill="#1e293b">Solicitar pago</text>
+</g>
+<g class="ds-edge-label" data-for="autorizar-tarjeta" data-position="center">
+<rect class="ds-background" x="584" y="297" width="100" height="21" rx="4" fill="#ffffff" fill-opacity="0.9"/>
+<text class="ds-text" x="634" y="311.7" font-size="12" text-anchor="middle" fill="#1e293b">Autorizar tarjeta</text>
+</g>
+<g class="ds-edge-label" data-for="pago-aprobado" data-position="center">
+<rect class="ds-background" x="586.5" y="336" width="95" height="21" rx="4" fill="#ffffff" fill-opacity="0.9"/>
+<text class="ds-text" x="634" y="350.7" font-size="12" text-anchor="middle" fill="#1e293b">Pago aprobado</text>
+</g>
+<g class="ds-edge-label" data-for="confirmacion-pago" data-position="center">
+<rect class="ds-background" x="403" y="375" width="116" height="21" rx="4" fill="#ffffff" fill-opacity="0.9"/>
+<text class="ds-text" x="461" y="389.7" font-size="12" text-anchor="middle" fill="#1e293b">Confirmación pago</text>
+</g>
+<g class="ds-edge-label" data-for="crear-pedido" data-position="center">
+<rect class="ds-background" x="592.5" y="414" width="82" height="21" rx="4" fill="#ffffff" fill-opacity="0.9"/>
+<text class="ds-text" x="633.5" y="428.7" font-size="12" text-anchor="middle" fill="#1e293b">Crear pedido</text>
+</g>
+<g class="ds-edge-label" data-for="reducir-stock" data-position="center">
+<rect class="ds-background" x="590.5" y="453" width="86" height="21" rx="4" fill="#ffffff" fill-opacity="0.9"/>
+<text class="ds-text" x="633.5" y="467.7" font-size="12" text-anchor="middle" fill="#1e293b">Reducir stock</text>
+</g>
+<g class="ds-edge-label" data-for="pedido-creado" data-position="center">
+<rect class="ds-background" x="243.25" y="492" width="91" height="21" rx="4" fill="#ffffff" fill-opacity="0.9"/>
+<text class="ds-text" x="288.75" y="506.7" font-size="12" text-anchor="middle" fill="#1e293b">Pedido creado</text>
+</g>
+<g class="ds-edge-label" data-for="confirmacion-pedido" data-position="center">
+<rect class="ds-background" x="51.5" y="531" width="127" height="21" rx="4" fill="#ffffff" fill-opacity="0.9"/>
+<text class="ds-text" x="115" y="545.7" font-size="12" text-anchor="middle" fill="#1e293b">Confirmación pedido</text>
+</g>
+</g>
+<g class="ds-element ds-footer ds-cat-4" data-footer-for="cliente" data-kind="actor">
+<circle cx="32" cy="608" r="8" class="ds-shape" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/><line x1="32" y1="616" x2="32" y2="632" class="ds-shape" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/><line x1="18" y1="622" x2="46" y2="622" class="ds-shape" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/><line x1="32" y1="632" x2="21" y2="646" class="ds-shape" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/><line x1="32" y1="632" x2="43" y2="646" class="ds-shape" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<text class="ds-label" x="32" y="666.7" font-size="14" text-anchor="middle" fill="#1e293b">Cliente</text>
+</g>
+<g class="ds-element ds-footer ds-cat-1" data-footer-for="web" data-kind="participant">
+<rect x="139.5" y="598" width="127" height="44" rx="4" class="ds-shape" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+<text class="ds-label" x="203" y="624.9" font-size="14" text-anchor="middle" fill="#1e293b">Web Frontend</text>
+</g>
+<g class="ds-element ds-footer ds-cat-1" data-footer-for="api" data-kind="participant">
+<rect x="314.5" y="598" width="120" height="44" rx="4" class="ds-shape" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+<text class="ds-label" x="374.5" y="624.9" font-size="14" text-anchor="middle" fill="#1e293b">API Backend</text>
+</g>
+<g class="ds-element ds-footer ds-cat-1" data-footer-for="pagos" data-kind="participant">
+<rect x="482.5" y="598" width="130" height="44" rx="4" class="ds-shape" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+<text class="ds-label" x="547.5" y="624.9" font-size="14" text-anchor="middle" fill="#1e293b">Servicio Pagos</text>
+</g>
+<g class="ds-element ds-footer ds-cat-1" data-footer-for="banco" data-kind="participant">
+<rect x="660.5" y="598" width="120" height="44" rx="4" class="ds-shape" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+<text class="ds-label" x="720.5" y="624.9" font-size="14" text-anchor="middle" fill="#1e293b">Banco</text>
+</g>
+<g class="ds-element ds-footer ds-cat-6" data-footer-for="base-de-datos" data-kind="database">
+<path d="M828.5,605 L828.5,655 A64,7 0 0 0 956.5,655 L956.5,605 A64,7 0 0 0 828.5,605 Z" class="ds-shape" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/><ellipse cx="892.5" cy="605" rx="64" ry="7" class="ds-shape" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5"/>
+<text class="ds-label" x="892.46" y="641.9" font-size="14" text-anchor="middle" fill="#1e293b">Base de Datos</text>
+</g>
+</g>
+</svg>

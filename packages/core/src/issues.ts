@@ -12,6 +12,7 @@ export type IssueCode =
   | 'unknown-reference'
   | 'invalid-connection'
   | 'invalid-nesting'
+  | 'invalid-fragment'
   | 'stale-pin'
   | 'flow-structure'
   | 'invalid-operation';

@@ -604,3 +604,21 @@ fieldset.field legend {
   border-radius: var(--ds-radius-sm);
   background: var(--ds-color-background);
 }
+
+/* Sequence diagrams. */
+.ds-extras {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.ds-reorderable {
+  cursor: ns-resize;
+}
+
+.ds-reorder-guide {
+  height: 2px;
+}

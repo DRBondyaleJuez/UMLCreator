@@ -5,7 +5,14 @@
  */
 import { DIAGRAM_TYPES } from './diagramTypes.js';
 import { formatPath, type Issue } from './issues.js';
-import { DiagramDocumentSchema, type DiagramDocument, type FlowchartDocument } from './schema.js';
+import {
+  DiagramDocumentSchema,
+  type DiagramDocument,
+  type DiagramType,
+  type FlowchartDocument,
+  type Fragment,
+  type SequenceDocument,
+} from './schema.js';
 import { schemaIssues } from './schemaIssues.js';
 import { closest } from './suggest.js';
 
@@ -29,7 +36,7 @@ export function checkDocument(doc: DiagramDocument): Issue[] {
     ...checkRelations(doc),
     ...checkSteps(doc),
     ...checkPins(doc),
-    ...(doc.type === 'flowchart' ? checkFlowchart(doc) : []),
+    ...(TYPE_CHECKS[doc.type]?.(doc) ?? []),
   ];
   return [
     ...issues.filter((i) => i.severity === 'error'),
@@ -43,6 +50,7 @@ function checkDuplicateIds(doc: DiagramDocument): Issue[] {
   const items = [
     ...doc.elements.map((el, i) => ({ id: el.id, path: formatPath(['elements', i, 'id']) })),
     ...doc.relations.map((rel, i) => ({ id: rel.id, path: formatPath(['relations', i, 'id']) })),
+    ...fragmentsOf(doc).map((fr, i) => ({ id: fr.id, path: formatPath(['fragments', i, 'id']) })),
   ];
   for (const { id, path } of items) {
     const first = seen.get(id);
@@ -221,6 +229,86 @@ function checkPins(doc: DiagramDocument): Issue[] {
       message: `layout.pinned has a position for '${id}', which is not an element in this diagram.`,
       fix: `Remove the '${id}' entry from layout.pinned.`,
     }));
+}
+
+function fragmentsOf(doc: DiagramDocument): Fragment[] {
+  return doc.type === 'sequence' ? (doc.fragments ?? []) : [];
+}
+
+/** Rules that only one diagram type has. */
+const TYPE_CHECKS: Partial<Record<DiagramType, (doc: DiagramDocument) => Issue[]>> = {
+  flowchart: (doc) => checkFlowchart(doc as FlowchartDocument),
+  sequence: (doc) => checkFragments(doc as SequenceDocument),
+};
+
+/**
+ * A fragment covers the messages from `from` to `to`, in document order; its `else` sections start
+ * at messages inside that range, in order; and two fragments are either nested or apart.
+ */
+function checkFragments(doc: SequenceDocument): Issue[] {
+  const issues: Issue[] = [];
+  const order = new Map(doc.relations.map((rel, i) => [rel.id, i]));
+  const messageIds = [...order.keys()];
+  const ranges: { id: string; from: number; to: number; index: number }[] = [];
+  (doc.fragments ?? []).forEach((fragment, i) => {
+    let ok = true;
+    for (const end of ['from', 'to'] as const) {
+      if (order.has(fragment[end])) continue;
+      ok = false;
+      const match = closest(fragment[end], messageIds);
+      issues.push({
+        severity: 'error',
+        code: 'unknown-reference',
+        path: formatPath(['fragments', i, end]),
+        message: `fragment '${fragment.id}' ${end === 'from' ? 'starts' : 'ends'} at '${fragment[end]}', which is not a message.${mean(match)}`,
+        fix: match ? `Change '${end}' to '${match}'.` : `Use the id of a message (a relation).`,
+      });
+    }
+    if (!ok) return;
+    const from = order.get(fragment.from)!;
+    const to = order.get(fragment.to)!;
+    if (from > to) {
+      issues.push({
+        severity: 'error',
+        code: 'invalid-fragment',
+        path: formatPath(['fragments', i, 'to']),
+        message: `fragment '${fragment.id}' ends at '${fragment.to}', which comes before its first message '${fragment.from}'.`,
+        fix: "Swap 'from' and 'to'.",
+      });
+      return;
+    }
+    let previous = from;
+    (fragment.else ?? []).forEach((section, j) => {
+      const at = order.get(section.at);
+      if (at === undefined || at <= previous || at > to) {
+        issues.push({
+          severity: 'error',
+          code: 'invalid-fragment',
+          path: formatPath(['fragments', i, 'else', j, 'at']),
+          message: `section ${j + 2} of fragment '${fragment.id}' starts at '${section.at}', which must be a later message inside the fragment (after '${doc.relations[previous]!.id}', up to '${fragment.to}').`,
+          fix: 'Point `at` at the first message of that section.',
+        });
+      } else previous = at;
+    });
+    ranges.push({ id: fragment.id, from, to, index: i });
+  });
+  for (const a of ranges) {
+    for (const b of ranges) {
+      if (a.index >= b.index) continue;
+      const overlap = a.from <= b.to && b.from <= a.to;
+      const nested = (a.from <= b.from && b.to <= a.to) || (b.from <= a.from && a.to <= b.to);
+      const crosses = overlap && !nested;
+      if (!crosses) continue;
+      issues.push({
+        severity: 'error',
+        code: 'invalid-fragment',
+        path: formatPath(['fragments', b.index]),
+        message: `fragments '${a.id}' and '${b.id}' overlap without one containing the other.`,
+        fix: 'Make one fragment end before the other starts, or put one entirely inside the other.',
+      });
+    }
+  }
+  return issues;
 }
 
 function checkFlowchart(doc: FlowchartDocument): Issue[] {

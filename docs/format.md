@@ -145,6 +145,31 @@ Elements and relations may have a `technology` ("PostgreSQL", "HTTPS/JSON"), sho
 Relations: `dependency` (dashed arrow) and `connector` (solid arrow, e.g. a call). Lines connect
 elements, not groups; they may cross group borders.
 
+### `sequence`: messages between participants over time
+
+Elements are participants, drawn as columns in the order of the file: `participant` (box), `actor`
+(stick figure) or `database` (cylinder). Relations are messages, drawn as rows top to bottom in the
+order of the file: `sync` (a call: solid arrow; the receiver is busy until it replies), `async`
+(open arrow, nobody waits) and `reply` (dashed arrow). A message may go from a participant to
+itself (a loop). Change the order with `moveRelation` and `moveElement`, or by dragging in the
+studio.
+
+Sequence diagrams also have `fragments`, boxes around consecutive messages:
+
+```yaml
+fragments:
+  - id: resultado-pago
+    kind: alt # alt, opt, loop, par, break or critical
+    label: '[tarjeta autorizada]' # the guard of the first section
+    from: pago-aprobado # first message inside
+    to: mostrar-error # last message inside
+    else:
+      - { at: pago-rechazado, label: '[fondos insuficientes]' } # a new section starts here
+```
+
+Fragments may be nested, but two fragments may not overlap partly. Removing a message removes the
+fragments that refer to it.
+
 ## Style
 
 | Field    | Type    | Meaning                                                      |
@@ -211,5 +236,5 @@ operations such as:
 
 Available operations: `addElement`, `updateElement`, `removeElement`, `renameElement`,
 `addRelation`, `updateRelation`, `removeRelation`, `pin`, `unpin`, `setStyle`, `setLayout`,
-`setMeta`, `addStep`, `updateStep`, `removeStep`, and `replaceDocument` (the whole document at once, used when the file text is edited). In `changes`, `null` removes a field. A batch is
+`setMeta`, `addStep`, `updateStep`, `removeStep`, `moveElement` and `moveRelation` (change the order: participant columns and message rows in sequence diagrams), `addFragment`, `updateFragment`, `removeFragment` (sequence diagrams), and `replaceDocument` (the whole document at once, used when the file text is edited). In `changes`, `null` removes a field. A batch is
 all-or-nothing, and the result includes the inverse operations for undo.

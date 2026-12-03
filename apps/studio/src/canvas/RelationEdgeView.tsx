@@ -2,6 +2,7 @@ import { straightEdge, type Rect } from '@diagram/layout';
 import { renderRelationSvg } from '@diagram/render';
 import { useInternalNode, type EdgeProps, type InternalNode } from '@xyflow/react';
 import { memo } from 'react';
+import { useCanvasActions } from './canvasActions.js';
 import type { ElementNode, RelationEdge } from './flowModel.js';
 
 /** Where the node is now (it may be mid-drag) and whether that differs from the layout. */
@@ -25,9 +26,11 @@ export const RelationEdgeView = memo(function RelationEdgeView({
 }: EdgeProps<RelationEdge>) {
   const from = current(useInternalNode(source));
   const to = current(useInternalNode(target));
+  const { startReorder } = useCanvasActions();
   if (!data || !from || !to) return null;
 
   const { relation, doc, route, theme, issues, externallyEdited } = data;
+  const reorderable = doc.type === 'sequence';
   const edge = from.moved || to.moved ? straightEdge(route, from.rect, to.rect) : route;
   const drawn = renderRelationSvg(
     doc,
@@ -51,7 +54,9 @@ export const RelationEdgeView = memo(function RelationEdgeView({
         fill="none"
         stroke="transparent"
         strokeWidth={16}
-        className="react-flow__edge-interaction"
+        // In sequence diagrams the line can be dragged up or down; `nopan` stops the canvas panning.
+        className={`react-flow__edge-interaction${reorderable ? ' nopan ds-reorderable' : ''}`}
+        onPointerDown={reorderable ? (event) => startReorder(relation.id, event) : undefined}
       />
       <g dangerouslySetInnerHTML={{ __html: drawn.line + drawn.labels.join('') }} />
     </g>

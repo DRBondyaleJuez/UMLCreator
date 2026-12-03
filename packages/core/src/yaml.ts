@@ -36,6 +36,7 @@ const DOCUMENT_KEYS = [
   'description',
   'elements',
   'relations',
+  'fragments',
   'style',
   'layout',
   'steps',
@@ -70,9 +71,11 @@ const STYLE_KEYS = ['theme', 'legend'];
 const LAYOUT_KEYS = ['engine', 'direction', 'pinned'];
 const POINT_KEYS = ['x', 'y'];
 const STEP_KEYS = ['show', 'hide', 'highlight', 'note'];
+const FRAGMENT_KEYS = ['id', 'kind', 'label', 'from', 'to', 'else', 'description'];
+const FRAGMENT_SECTION_KEYS = ['at', 'label'];
 
 /** Top-level sections preceded by a blank line, for readability. */
-const SPACED_SECTIONS = new Set(['elements', 'relations', 'style', 'layout', 'steps']);
+const SPACED_SECTIONS = new Set(['elements', 'relations', 'fragments', 'style', 'layout', 'steps']);
 
 type Plain = Record<string, unknown>;
 
@@ -150,8 +153,14 @@ export function normalizeDiagram<T extends DiagramDocument>(doc: T): T {
     top.layout = layout;
   }
   top.steps = orderedList(src.steps, (step) => ordered(step, STEP_KEYS));
+  top.fragments = orderedList(src.fragments, (fragment) => {
+    const f = ordered(fragment, FRAGMENT_KEYS, ['else']);
+    f.else = orderedList(f.else, (section) => ordered(section, FRAGMENT_SECTION_KEYS));
+    if (f.else === undefined) delete f.else;
+    return f;
+  });
 
-  return ordered(top, DOCUMENT_KEYS, ['style', 'layout', 'steps']) as unknown as T;
+  return ordered(top, DOCUMENT_KEYS, ['fragments', 'style', 'layout', 'steps']) as unknown as T;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -199,6 +208,10 @@ export function writeDiagram(doc: DiagramDocument, options: WriteDiagramOptions 
     flow(['layout', 'pinned', id], false);
   (canonical.steps ?? []).forEach((_step, i) => {
     for (const key of ['show', 'hide', 'highlight']) flow(['steps', i, key], false);
+  });
+  const fragments = (canonical as { fragments?: { else?: unknown[] }[] }).fragments ?? [];
+  fragments.forEach((fragment, i) => {
+    (fragment.else ?? []).forEach((_section, j) => flow(['fragments', i, 'else', j], false));
   });
 
   visit(yamlDoc, {

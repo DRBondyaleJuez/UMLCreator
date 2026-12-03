@@ -2,6 +2,7 @@
  * Editing shortcuts (Ctrl means Cmd on macOS):
  *   Ctrl+Z undo · Ctrl+Shift+Z or Ctrl+Y redo · Delete/Backspace delete · Ctrl+D duplicate
  *   Ctrl+A select all · Alt+←/→/↑/↓ align the selection's left/right/top/bottom edges
+ *   (sequence diagrams: Alt+↑/↓ moves the selected message, Alt+←/→ the selected participant)
  */
 import type { Rect } from '@diagram/layout';
 import { alignOps, deleteOps, duplicateOps, type AlignEdge } from '../editing/arrange.js';
@@ -43,6 +44,24 @@ export function editShortcut(event: KeyboardEvent, rects: () => Record<string, R
   if (ctrl && key === 'a') {
     state.select([...doc.elements.map((e) => e.id), ...doc.relations.map((r) => r.id)]);
     return true;
+  }
+  // Sequence diagrams: Alt+↑/↓ moves the selected message, Alt+←/→ the selected participant.
+  if (event.altKey && doc.type === 'sequence' && selection.length === 1) {
+    const id = selection[0]!;
+    const step = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    const messages: { id: string }[] = doc.relations;
+    const participants: { id: string }[] = doc.elements;
+    const list = event.key === 'ArrowUp' || event.key === 'ArrowDown' ? messages : participants;
+    const index = list.findIndex((item) => item.id === id);
+    if (step !== undefined && index >= 0) {
+      const target = index + step;
+      if (target >= 0 && target < list.length) {
+        state.apply([
+          { op: list === messages ? 'moveRelation' : 'moveElement', id, index: target },
+        ]);
+      }
+      return true;
+    }
   }
   const edge = ALIGN_KEYS[event.key];
   if (event.altKey && edge) {

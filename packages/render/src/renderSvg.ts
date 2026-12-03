@@ -7,7 +7,7 @@
  * animations can find them by the same id as in the file.
  */
 import type { DiagramDocument, DiagramElement, DiagramType, Point } from '@diagram/core';
-import { layoutGraph, type LayoutResult, type Rect, type RoutedEdge } from '@diagram/layout';
+import { layoutDiagram, type LayoutResult, type Rect, type RoutedEdge } from '@diagram/layout';
 import {
   elementGeometry,
   labelFontSizes,
@@ -16,6 +16,7 @@ import {
   type ShapeGeometry,
 } from './geometry.js';
 import { legendEntries, renderLegend } from './legend.js';
+import { renderSequenceExtras } from './sequenceSvg.js';
 import {
   escapeXml,
   markerAttributes,
@@ -92,6 +93,7 @@ export function renderSvg(
     return node ? renderElementSvg(doc.type, element, node, theme) : '';
   });
 
+  const sequence = renderSequenceExtras(doc, layout, theme);
   const description = doc.description ? `<desc>${escapeXml(doc.description)}</desc>` : '';
   const titleText = showTitle
     ? textSvg(doc.title, {
@@ -115,9 +117,11 @@ export function renderSvg(
     `<rect class="ds-background" width="${width}" height="${height}" fill="${colors.background}"/>`,
     titleText,
     `<g class="ds-diagram" transform="translate(${num(dx)} ${num(dy)})">`,
+    sequence.back,
     `<g class="ds-relations">\n${lines.join('\n')}\n</g>`,
     `<g class="ds-elements">\n${elements.join('\n')}\n</g>`,
     `<g class="ds-labels">\n${labels.join('\n')}\n</g>`,
+    sequence.front,
     `</g>`,
     legend.svg,
     `</svg>`,
@@ -133,7 +137,7 @@ export async function renderDiagram(
   options: RenderOptions = {},
 ): Promise<string> {
   const theme = resolveTheme(doc, options.theme);
-  const layout = await layoutGraph(doc, measureDocument(doc, theme));
+  const layout = await layoutDiagram(doc, measureDocument(doc, theme));
   return renderSvg(doc, layout, { ...options, theme });
 }
 

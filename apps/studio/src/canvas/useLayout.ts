@@ -1,5 +1,5 @@
 import type { DiagramDocument } from '@diagram/core';
-import { layoutGraph, type LayoutResult } from '@diagram/layout';
+import { layoutDiagram, type LayoutResult } from '@diagram/layout';
 import { measureDocument, type Theme } from '@diagram/render';
 import { useEffect, useState } from 'react';
 
@@ -17,7 +17,7 @@ export function useLayout(
   useEffect(() => {
     if (!doc) return;
     let current = true;
-    layoutGraph(doc, measureDocument(doc, theme)).then(
+    layoutDiagram(doc, measureDocument(doc, theme)).then(
       (result) => {
         if (current) setLayout({ doc, result });
       },

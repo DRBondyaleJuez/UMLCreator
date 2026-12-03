@@ -268,6 +268,42 @@ export const ComponentDocumentSchema = documentSchema(
   {},
 );
 
+// Sequence -----------------------------------------------------------------------------------
+
+export const SEQUENCE_ELEMENT_KINDS = ['actor', 'participant', 'database'] as const;
+/** sync: a call (solid arrow); async: a message without waiting (open arrow); reply: dashed. */
+export const SEQUENCE_RELATION_KINDS = ['sync', 'async', 'reply'] as const;
+export const FRAGMENT_KINDS = ['alt', 'opt', 'loop', 'par', 'break', 'critical'] as const;
+
+/**
+ * A combined fragment: a labelled box around the messages from `from` to `to` (inclusive, in
+ * document order). `else` splits it into sections, each starting at a message: the "else" of an
+ * `alt`, the parallel branches of a `par`.
+ */
+export const FragmentSchema = z
+  .object({
+    id: IdSchema,
+    kind: z.enum(FRAGMENT_KINDS),
+    /** The guard or title of the first section, e.g. "[stock disponible]". */
+    label: z.string().optional(),
+    from: RefSchema,
+    to: RefSchema,
+    else: z.array(z.object({ at: RefSchema, label: z.string().optional() }).strict()).optional(),
+    description: z.string().optional(),
+  })
+  .strict();
+
+export const SequenceElementSchema = elementSchema(SEQUENCE_ELEMENT_KINDS, {});
+export const SequenceRelationSchema = relationSchema(SEQUENCE_RELATION_KINDS, {});
+export const SequenceDocumentSchema = documentSchema(
+  'sequence',
+  SequenceElementSchema,
+  SequenceRelationSchema,
+  {
+    fragments: z.array(FragmentSchema).optional(),
+  },
+);
+
 // ---------------------------------------------------------------------------------------------
 // The document
 // ---------------------------------------------------------------------------------------------
@@ -278,6 +314,7 @@ export const DiagramDocumentSchema = z.discriminatedUnion('type', [
   ClassDocumentSchema,
   UsecaseDocumentSchema,
   ComponentDocumentSchema,
+  SequenceDocumentSchema,
 ]);
 
 export type Point = z.infer<typeof PointSchema>;
@@ -293,6 +330,9 @@ export type FlowchartDocument = z.infer<typeof FlowchartDocumentSchema>;
 export type ClassElement = z.infer<typeof ClassElementSchema>;
 export type ClassRelation = z.infer<typeof ClassRelationSchema>;
 export type ClassDocument = z.infer<typeof ClassDocumentSchema>;
+
+export type Fragment = z.infer<typeof FragmentSchema>;
+export type SequenceDocument = z.infer<typeof SequenceDocumentSchema>;
 
 export type DiagramDocument = z.infer<typeof DiagramDocumentSchema>;
 export type DiagramType = DiagramDocument['type'];

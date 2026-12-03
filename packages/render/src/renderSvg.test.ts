@@ -186,3 +186,17 @@ describe('renderSvg details', () => {
     expect(svg).not.toContain('ds-legend');
   });
 });
+
+describe('sequence diagrams', () => {
+  it('draws lifelines, activation bars, fragments and footers, with unique ids', async () => {
+    const svg = await renderDiagram(example('sequence-pago-rechazado.diagram.yaml'));
+    expect(svg.match(/class="ds-lifeline/g)).toHaveLength(5);
+    expect(svg).toContain('class="ds-activation"');
+    expect(svg).toContain('data-id="resultado-pago" data-kind="alt"');
+    expect(svg).toContain('>[fondos insuficientes]</text>');
+    expect(svg.match(/data-footer-for=/g)).toHaveLength(5);
+    // Each participant's id appears once: the header; the footer is marked differently.
+    expect(svg.match(/data-id="banco"/g)).toHaveLength(1);
+    expect(svg).toContain('>¡Pago rechazado! Prueba otra tarjeta</text>');
+  });
+});

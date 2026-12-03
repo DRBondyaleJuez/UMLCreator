@@ -43,6 +43,13 @@ export const OperationSchema = z.discriminatedUnion('op', [
   z.object({ op: z.literal('addStep'), step: Item, index: Index.optional() }).strict(),
   z.object({ op: z.literal('updateStep'), index: Index, changes: Changes }).strict(),
   z.object({ op: z.literal('removeStep'), index: Index }).strict(),
+  /** Moves an element or relation to a position in its list (participant or message order). */
+  z.object({ op: z.literal('moveElement'), id: Id, index: Index }).strict(),
+  z.object({ op: z.literal('moveRelation'), id: Id, index: Index }).strict(),
+  /** Sequence diagrams: a fragment (alt, loop, opt, par...) around a range of messages. */
+  z.object({ op: z.literal('addFragment'), fragment: Item, index: Index.optional() }).strict(),
+  z.object({ op: z.literal('updateFragment'), id: Id, changes: Changes }).strict(),
+  z.object({ op: z.literal('removeFragment'), id: Id }).strict(),
   /** The whole document at once, e.g. after editing the file's text. Its inverse restores the old one. */
   z.object({ op: z.literal('replaceDocument'), document: Item }).strict(),
 ]);
@@ -175,6 +182,49 @@ function stepAt(doc: Working, index: number) {
 // ---------------------------------------------------------------------------------------------
 
 /** Apply one operation to `doc` in place and return the operations that undo it. */
+type FragmentPlain = Plain & { id: string; from: string; to: string; else?: { at: string }[] };
+
+/** The document's fragments list; only sequence diagrams have one. */
+function fragmentList(doc: Working): FragmentPlain[] {
+  if (doc.type !== 'sequence') {
+    throw new OpError({
+      message: `fragments are only for sequence diagrams; this is a ${doc.type} diagram.`,
+      fix: 'Use element and relation operations instead.',
+    });
+  }
+  const target = doc as Plain;
+  target.fragments ??= [];
+  return target.fragments as FragmentPlain[];
+}
+
+function findFragment(doc: Working, id: string): { index: number; fragment: FragmentPlain } {
+  const fragments = fragmentList(doc);
+  const index = fragments.findIndex((f) => f.id === id);
+  if (index < 0)
+    throw notFound(
+      'fragment',
+      id,
+      fragments.map((f) => f.id),
+    );
+  return { index, fragment: fragments[index]! };
+}
+
+/** Removes fragments that refer to removed messages; returns the operations that restore them. */
+function removeFragmentRefs(doc: Working, removed: Set<string>): Operation[] {
+  if (doc.type !== 'sequence') return [];
+  const fragments = ((doc as Plain).fragments ?? []) as FragmentPlain[];
+  const restore: Operation[] = [];
+  for (let i = 0; i < fragments.length; ) {
+    const f = fragments[i]!;
+    const refs = [f.from, f.to, ...(f.else ?? []).map((s) => s.at)];
+    if (refs.some((ref) => removed.has(ref))) {
+      restore.push({ op: 'addFragment', fragment: clone(f), index: i + restore.length });
+      fragments.splice(i, 1);
+    } else i++;
+  }
+  return restore;
+}
+
 function applyOne(doc: Working, op: Operation): Operation[] {
   const elements = doc.elements as Plain[] as (Plain & { id: string })[];
   const relations = doc.relations as Plain[] as (Plain & {
@@ -241,7 +291,11 @@ function applyOne(doc: Working, op: Operation): Operation[] {
           relations.splice(i, 1);
         } else i++;
       }
-      inverse.push(...restoreRelations, ...removeStepRefs(doc, removedIds));
+      inverse.push(
+        ...restoreRelations,
+        ...removeStepRefs(doc, removedIds),
+        ...removeFragmentRefs(doc, removedIds),
+      );
       // Elements inside a removed container stay, one level up.
       for (const child of elements) {
         if (child.parent !== op.id) continue;
@@ -317,7 +371,57 @@ function applyOne(doc: Working, op: Operation): Operation[] {
       return [
         { op: 'addRelation', relation: clone(relation), index },
         ...removeStepRefs(doc, new Set([op.id])),
+        ...removeFragmentRefs(doc, new Set([op.id])),
       ];
+    }
+
+    case 'moveElement': {
+      const { index, element } = findElement(op.id);
+      const target = Math.min(op.index, elements.length - 1);
+      elements.splice(index, 1);
+      elements.splice(target, 0, element);
+      return [{ op: 'moveElement', id: op.id, index }];
+    }
+
+    case 'moveRelation': {
+      const { index, relation } = findRelation(op.id);
+      const target = Math.min(op.index, relations.length - 1);
+      relations.splice(index, 1);
+      relations.splice(target, 0, relation);
+      return [{ op: 'moveRelation', id: op.id, index }];
+    }
+
+    case 'addFragment': {
+      const fragments = fragmentList(doc);
+      const fragment = clone(op.fragment);
+      if (typeof fragment.id !== 'string') {
+        throw new OpError(
+          { message: 'the new fragment needs an id.', fix: 'Add "id" to fragment.' },
+          'fragment',
+        );
+      }
+      insertAt(fragments, fragment as Plain & { id: string }, op.index);
+      return [{ op: 'removeFragment', id: fragment.id }];
+    }
+
+    case 'updateFragment': {
+      const fragment = findFragment(doc, op.id).fragment;
+      if ('id' in op.changes) {
+        throw new OpError(
+          {
+            message: "a fragment's id can't be changed.",
+            fix: 'Remove the fragment and add it again with the new id.',
+          },
+          'changes',
+        );
+      }
+      return [{ op: 'updateFragment', id: op.id, changes: applyChanges(fragment, op.changes) }];
+    }
+
+    case 'removeFragment': {
+      const { index, fragment } = findFragment(doc, op.id);
+      fragmentList(doc).splice(index, 1);
+      return [{ op: 'addFragment', fragment: clone(fragment), index }];
     }
 
     case 'pin': {

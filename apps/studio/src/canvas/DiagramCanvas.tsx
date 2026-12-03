@@ -1,10 +1,11 @@
-import type { DiagramElement } from '@diagram/core';
+import { DIAGRAM_TYPES, type DiagramElement } from '@diagram/core';
 import {
   elementGeometry,
   elementVisual,
   getTheme,
   markerDefs,
   relationVisual,
+  renderSequenceExtras,
 } from '@diagram/render';
 import {
   applyEdgeChanges,
@@ -183,6 +184,16 @@ function Canvas() {
     [],
   );
 
+  // Sequence diagrams: a message being dragged to a new row, and where it would go.
+  const [reorder, setReorder] = useState<{ id: string; y: number } | null>(null);
+  const family = viewDoc ? DIAGRAM_TYPES[viewDoc.type].layout : 'graph';
+  // Lifelines, activation bars, fragments and footers, drawn by the same code as exports.
+  const extras = useMemo(() => {
+    if (!viewDoc || !layout?.sequence) return '';
+    const { back, front } = renderSequenceExtras(viewDoc, layout, theme);
+    return back + front;
+  }, [viewDoc, layout, theme]);
+
   // Right-click menu on an element.
   const [menu, setMenu] = useState<{ id: string; x: number; y: number } | null>(null);
   const onEdgesChange: OnEdgesChange<RelationEdge> = useCallback(
@@ -198,7 +209,12 @@ function Canvas() {
     (ids?: ReadonlySet<string>, duration = 0) => {
       const current = layoutRef.current;
       if (!current) return;
-      const rects = Object.values(current.nodes).filter((n) => !ids || ids.has(n.id));
+      // The whole drawing: its bounds include lifelines, footers and labels, not just boxes.
+      if (!ids) {
+        void flow.fitBounds(current.bounds, { padding: 0.08, duration });
+        return;
+      }
+      const rects = Object.values(current.nodes).filter((n) => ids.has(n.id));
       if (rects.length === 0) return;
       const x = Math.min(...rects.map((r) => r.x));
       const y = Math.min(...rects.map((r) => r.y));
@@ -322,6 +338,30 @@ function Canvas() {
         if (name === null || !element || name.trim() === '' || name === element.name) return;
         apply([{ op: 'updateElement', id, changes: { name: name.trim() } }]);
       },
+      startReorder(id: string, event: React.PointerEvent) {
+        if (event.button !== 0) return;
+        const startY = event.clientY;
+        let dragging = false;
+        const flowY = (clientY: number) => flow.screenToFlowPosition({ x: 0, y: clientY }).y;
+        const onMove = (move: PointerEvent) => {
+          if (!dragging && Math.abs(move.clientY - startY) < 6) return;
+          dragging = true;
+          setReorder({ id, y: flowY(move.clientY) });
+        };
+        const onUp = (up: PointerEvent) => {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          setReorder(null);
+          const rows = layoutRef.current?.sequence?.rows;
+          if (!dragging || !rows) return;
+          const others = rows.filter((row) => row.id !== id);
+          const index = others.filter((row) => row.y < flowY(up.clientY)).length;
+          const from = rows.findIndex((row) => row.id === id);
+          if (index !== from) apply([{ op: 'moveRelation', id, index }]);
+        };
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+      },
       toggleCollapse(id: string) {
         setCollapsed((current) => {
           const next = new Set(current);
@@ -331,7 +371,7 @@ function Canvas() {
         });
       },
     }),
-    [apply],
+    [apply, flow],
   );
 
   const onSelectionChange = useCallback(({ nodes, edges }: OnSelectionChangeParams) => {
@@ -403,7 +443,8 @@ function Canvas() {
           nodeTypes={nodeTypes}
           edgeTypes={edgeTypes}
           onSelectionChange={onSelectionChange}
-          nodesDraggable
+          // In sequence diagrams position means order, so boxes don't move freely.
+          nodesDraggable={family === 'graph'}
           snapToGrid
           snapGrid={[8, 8]}
           onNodeDragStop={onNodeDragStop}
@@ -434,6 +475,17 @@ function Canvas() {
         >
           <Background variant={BackgroundVariant.Dots} gap={16} size={1} />
           <ViewportPortal>
+            {extras && (
+              <svg className="ds-extras" width="1" height="1" aria-hidden="true">
+                <g dangerouslySetInnerHTML={{ __html: extras }} />
+              </svg>
+            )}
+            {reorder && layout && (
+              <div
+                className="ds-guide ds-guide-y ds-reorder-guide"
+                style={{ top: reorder.y, left: layout.bounds.x, width: layout.bounds.width }}
+              />
+            )}
             {guides.map((guide, i) => (
               <div
                 key={i}
