@@ -24,16 +24,18 @@ component, deployment…), say so and use the closest type rather than forcing a
 
 All commands accept `--json`; use it, and read the output.
 
-| Command                                                     | Does                                                     |
-| ----------------------------------------------------------- | -------------------------------------------------------- |
-| `dstudio types --json`                                      | types, element kinds, relation kinds                     |
-| `dstudio schema <type>`                                     | JSON Schema of one type: every field                     |
-| `dstudio new <file> --type <type> --title "<title>" --json` | creates an empty diagram                                 |
-| `dstudio ops <file> --ops '<json array>' --json`            | applies operations, all or nothing; prints issues        |
-| `dstudio ops <file> --ops @ops.json --json`                 | same, operations read from a file (best for big batches) |
-| `dstudio describe <file> --json`                            | ids, kinds, names, relations and problems                |
-| `dstudio validate <file> --json`                            | problems only; exit code 1 when there are errors         |
-| `dstudio render <file> --format png --out <png>`            | draws the diagram so you can look at it                  |
+| Command                                                     | Does                                                        |
+| ----------------------------------------------------------- | ----------------------------------------------------------- |
+| `dstudio types --json`                                      | types, element kinds, relation kinds                        |
+| `dstudio schema <type>`                                     | JSON Schema of one type: every field                        |
+| `dstudio new <file> --type <type> --title "<title>" --json` | creates an empty diagram                                    |
+| `dstudio ops <file> --ops '<json array>' --json`            | applies operations, all or nothing; prints issues           |
+| `dstudio ops <file> --ops @ops.json --json`                 | same, operations read from a file (best for big batches)    |
+| `dstudio describe <file> --json`                            | ids, kinds, names, relations and problems                   |
+| `dstudio validate <file> --json`                            | problems only; exit code 1 when there are errors            |
+| `dstudio render <file> --format png --out <png>`            | draws the diagram so you can look at it                     |
+| `dstudio import mermaid <file> --json`                      | Mermaid (.mmd or .md) to .diagram.yaml; lists skipped lines |
+| `dstudio export <file> --format mermaid`                    | prints the diagram as Mermaid (for Markdown on GitHub)      |
 
 The file format is documented in `docs/format.md` of the Diagram Studio repo.
 

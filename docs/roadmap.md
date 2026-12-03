@@ -541,7 +541,7 @@ Timeline/Gantt (time axis to scale, milestones, dependencies) and mind maps (rad
 Prompt: the template, with a dedicated layout in packages/layout for each.
 **Commit:** `feat: add timeline and mind map diagrams`
 
-### [ ] 5.7 Mermaid import and export (moved up from 8.4)
+### [x] 5.7 Mermaid import and export (moved up from 8.4)
 
 The PDF draws in Mermaid and GitHub renders it natively, so this is the main interop target.
 **Done when:** the five Mermaid sources in docs/reference/uml-examples.md import to valid diagrams, and

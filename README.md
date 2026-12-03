@@ -48,6 +48,8 @@ pnpm dstudio schema class                              # JSON Schema of one type
 pnpm dstudio new docs/pagos.diagram.yaml --type class --title "Pagos"
 pnpm dstudio ops docs/pagos.diagram.yaml --ops '[{"op":"addElement","element":{"id":"pago","kind":"class","name":"Pago"}}]'
 pnpm dstudio describe docs/pagos.diagram.yaml --json   # ids, kinds, names, relations, problems
+pnpm dstudio import mermaid diagrama.mmd               # Mermaid in (flowchart, class, sequence)
+pnpm dstudio export docs/pagos.diagram.yaml --format mermaid   # and out
 ````
 
 For Claude Code and Claude Desktop there is also an MCP server: see [docs/mcp.md](docs/mcp.md).

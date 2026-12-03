@@ -8,7 +8,7 @@
  *   2  a file could not be read or written, or the command line was wrong
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, resolve } from 'node:path';
+import { dirname, relative, resolve } from 'node:path';
 import { readDiagram, type DiagramDocument, type Issue } from '@diagram/core';
 import { renderDiagram, THEME_NAMES, type ThemeName } from '@diagram/render';
 import { Command, CommanderError, InvalidArgumentError, Option } from 'commander';
@@ -22,6 +22,7 @@ import {
   parseOpsJson,
   schemaFor,
 } from './agent.js';
+import { exportMermaidFile, importMermaidFile, type ImportFlags } from './interop.js';
 import { svgToPng } from './png.js';
 import { installSkill } from './skill.js';
 import { startStudioServer } from './studioServer.js';
@@ -64,6 +65,11 @@ function reportError(io: CliIo, error: unknown, json: boolean | undefined): numb
     io.stderr(`error: ${error.message}\n    fix: ${error.fix}\n`);
   }
   return error.code === 'invalid-diagram' ? EXIT.diagramErrors : EXIT.failure;
+}
+
+/** A path as the user would type it: relative to where they are, with forward slashes. */
+function relativeTo(cwd: string, file: string): string {
+  return relative(cwd, file).replace(/\\/g, '/');
 }
 
 function printJson(io: CliIo, value: unknown): void {
@@ -386,6 +392,88 @@ export function createProgram(io: CliIo, setExit: (code: number) => void): Comma
           );
         }
         if (!result.ok) setExit(EXIT.diagramErrors);
+      } catch (error) {
+        setExit(reportError(io, error, flags.json));
+      }
+    });
+
+  const importCommand = program
+    .command('import')
+    .description('turn diagrams from other tools into *.diagram.yaml files');
+  importCommand
+    .command('mermaid')
+    .description('import a .mmd file, or every ```mermaid block of a Markdown file')
+    .argument('<file>', 'a .mmd or .md file')
+    .option('--out <path>', 'output file (one diagram) or folder (default: next to the input)')
+    .addOption(
+      new Option('--type <type>', 'import flowcharts as this type (default: guessed)').choices([
+        'flowchart',
+        'usecase',
+        'component',
+      ]),
+    )
+    .option('--title <title>', 'diagram title (default: the heading above the block)')
+    .option('--force', 'replace files that exist')
+    .option('--dry-run', 'check without writing files')
+    .option('--json', 'print machine-readable JSON')
+    .action(async (file: string, flags: ImportFlags & { json?: boolean }) => {
+      try {
+        const results = await importMermaidFile(resolve(io.cwd, file), {
+          ...flags,
+          ...(flags.out ? { out: resolve(io.cwd, flags.out) } : {}),
+        });
+        const shown = results.map((r) => ({ ...r, file: relativeTo(io.cwd, r.file) }));
+        const ok = results.every((r) => r.ok);
+        if (flags.json) printJson(io, { ok, files: shown });
+        else {
+          for (const r of shown) {
+            for (const issue of r.issues)
+              io.stderr(formatIssue(r.source.replace(/:\d+$/, ''), issue));
+            if (!r.ok) io.stderr(`${r.source}: not imported\n`);
+            else {
+              const what = `${r.type}, ${plural(r.elements!, 'element')}, ${plural(r.relations!, 'relation')}`;
+              io.stdout(
+                r.written ? `Created ${r.file} (${what})\n` : `OK (dry run): ${r.file} (${what})\n`,
+              );
+            }
+          }
+        }
+        if (!ok) setExit(EXIT.diagramErrors);
+      } catch (error) {
+        setExit(reportError(io, error, flags.json));
+      }
+    });
+
+  program
+    .command('export')
+    .description("write a diagram in another tool's format")
+    .argument('<file>', 'a *.diagram.yaml file')
+    .addOption(
+      new Option('--format <format>', 'output format').choices(['mermaid']).makeOptionMandatory(),
+    )
+    .option('--out <file>', 'write to this file (default: print it)')
+    .option('--json', 'print machine-readable JSON')
+    .action(async (file: string, flags: { format: 'mermaid'; out?: string; json?: boolean }) => {
+      try {
+        const { text, issues } = await exportMermaidFile(resolve(io.cwd, file));
+        if (text !== undefined && flags.out) {
+          const out = resolve(io.cwd, flags.out);
+          await mkdir(dirname(out), { recursive: true });
+          await writeFile(out, text, 'utf8');
+        }
+        if (flags.json) {
+          printJson(io, {
+            ok: text !== undefined,
+            file,
+            format: flags.format,
+            ...(flags.out ? { out: flags.out } : { text }),
+            issues,
+          });
+        } else {
+          for (const issue of issues) io.stderr(formatIssue(file, issue));
+          if (text !== undefined) io.stdout(flags.out ? `Wrote ${flags.out}\n` : text);
+        }
+        if (text === undefined) setExit(EXIT.diagramErrors);
       } catch (error) {
         setExit(reportError(io, error, flags.json));
       }

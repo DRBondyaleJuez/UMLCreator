@@ -150,3 +150,61 @@ describe('dstudio', () => {
     expect((await run(['--version'])).stdout.trim()).toBe('0.1.0');
   });
 });
+
+describe('dstudio import mermaid / export --format mermaid', () => {
+  it('imports every Mermaid block of a Markdown file, named after its heading', async () => {
+    const dir = tempDir();
+    const { code, stdout } = await run([
+      'import',
+      'mermaid',
+      'docs/reference/uml-examples.md',
+      '--out',
+      dir,
+    ]);
+    expect(code).toBe(EXIT.ok);
+    expect(stdout.match(/^Created /gm)).toHaveLength(5);
+    const yaml = readFileSync(join(dir, 'sequence-checkout.diagram.yaml'), 'utf8');
+    expect(yaml).toContain('type: sequence');
+    expect(yaml).toContain('Confirmación pago');
+  });
+
+  it('reports skipped syntax with file:line and still writes the diagram', async () => {
+    const dir = tempDir();
+    writeFileSync(
+      join(dir, 'flujo.mmd'),
+      'flowchart TD\n  A[Inicio] --> B[Fin]\n  style A fill:#f00\n',
+    );
+    const { code, stderr } = await run(['import', 'mermaid', 'flujo.mmd'], dir);
+    expect(code).toBe(EXIT.ok);
+    expect(stderr).toContain('flujo.mmd:3: warning [unsupported-syntax]');
+    expect(existsSync(join(dir, 'flujo.diagram.yaml'))).toBe(true);
+  });
+
+  it('exits 1 and writes nothing for a diagram kind it cannot import', async () => {
+    const dir = tempDir();
+    writeFileSync(join(dir, 'tarta.mmd'), 'pie title Ventas\n  "A" : 1\n');
+    const { code, stdout } = await run(['import', 'mermaid', 'tarta.mmd', '--json'], dir);
+    expect(code).toBe(EXIT.diagramErrors);
+    expect(JSON.parse(stdout).files[0]).toMatchObject({ ok: false, written: false });
+    expect(existsSync(join(dir, 'tarta.diagram.yaml'))).toBe(false);
+  });
+
+  it('exports a class diagram as Mermaid text', async () => {
+    const { code, stdout } = await run(['export', CLASS, '--format', 'mermaid']);
+    expect(code).toBe(EXIT.ok);
+    expect(stdout.startsWith('classDiagram\n')).toBe(true);
+    expect(stdout).toContain('*--');
+  });
+
+  it('refuses types Mermaid export does not cover', async () => {
+    const { code, stdout } = await run([
+      'export',
+      'examples/er-tienda.diagram.yaml',
+      '--format',
+      'mermaid',
+      '--json',
+    ]);
+    expect(code).toBe(EXIT.diagramErrors);
+    expect(JSON.parse(stdout).issues[0].code).toBe('unsupported-syntax');
+  });
+});

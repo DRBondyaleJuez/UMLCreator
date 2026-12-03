@@ -275,6 +275,32 @@ One `root` and any number of `topic`s; each topic's `parent` is the root or anot
 makes the tree. The root's topics are split left and right; deeper topics go further out.
 Relations: `link`, an optional dashed cross-link between any two topics.
 
+## Mermaid
+
+[Mermaid](https://mermaid.js.org) is the text diagram language GitHub renders in Markdown. Import
+turns Mermaid into normal `*.diagram.yaml` files; export goes the other way.
+
+```sh
+pnpm dstudio import mermaid docs/reference/uml-examples.md --out docs/diagrams   # every block, named after its heading
+pnpm dstudio import mermaid flujo.mmd --type component                           # one diagram, next to the input
+pnpm dstudio export examples/sequence-checkout.diagram.yaml --format mermaid     # prints Mermaid text
+```
+
+| Mermaid               | Becomes                                                                                                                                                                                                                                                                                                                                                |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `flowchart` / `graph` | `flowchart` without subgraphs; `decision` for `{...}`, `io` for `[/.../]`, `start`/`end` for rounded nodes with no arrow in/out. With subgraphs: `usecase` when rounded `([...])` nodes sit outside them (actors), otherwise `component` (`[(...)]` is a database, a subgraph named "Extern..." holds external systems). `--type` overrides the guess. |
+| `classDiagram`        | `class`: members, `<<interface>>`/`<<abstract>>`/`<<enumeration>>`, relations with multiplicities and labels. `+String id` becomes `+id: String`.                                                                                                                                                                                                      |
+| `sequenceDiagram`     | `sequence`: `participant`/`actor` (`as` gives the name), `->>` call, `-->>` reply, `-)` async, and `alt`/`opt`/`loop`/`par`/`break`/`critical` fragments with `else` sections.                                                                                                                                                                         |
+
+Ids come from labels: "Añadir al carrito" becomes `anadir-al-carrito`, `ItemPedido` becomes
+`item-pedido`, and a repeat gets `-2`. Anything not understood (notes, styling, other diagram
+kinds) is reported as an `unsupported-syntax` issue with its line, never dropped silently. A
+diagram kind that can't be imported at all is an error, and no file is written.
+
+Export writes `class` and `sequence` diagrams in their own Mermaid syntax, and `flowchart`,
+`usecase`, `component`, `package`, `deployment`, `activity` and `state` as a flowchart, with
+containers as subgraphs. Other types are refused with an issue; export them as SVG or PNG.
+
 ## Style
 
 | Field    | Type    | Meaning                                                      |

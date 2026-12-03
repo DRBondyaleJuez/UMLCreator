@@ -9,3 +9,5 @@ export type { ApplyOpsOptions, ApplyOpsResult, Operation, OperationName } from '
 export { normalizeDiagram, readDiagram, writeDiagram } from './yaml.js';
 export type { ReadDiagramResult, WriteDiagramOptions } from './yaml.js';
 export { C4_BOUNDARY_KIND, c4View, c4Zoomable } from './c4.js';
+export { exportMermaid, importMermaid, mermaidBlocks } from './mermaid.js';
+export type { MermaidImport, MermaidImportOptions } from './mermaid.js';

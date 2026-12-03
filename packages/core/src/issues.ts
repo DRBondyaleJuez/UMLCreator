@@ -15,6 +15,7 @@ export type IssueCode =
   | 'invalid-fragment'
   | 'invalid-timeline'
   | 'invalid-tree'
+  | 'unsupported-syntax'
   | 'stale-pin'
   | 'flow-structure'
   | 'invalid-operation';
