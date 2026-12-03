@@ -67,6 +67,25 @@ describe('layoutGraph', () => {
     expect(right.nodes.paso!.x).toBeGreaterThan(right.nodes.inicio!.x);
   });
 
+  it('keeps lines flowing one way when targets are listed before their sources (no loop)', async () => {
+    // Like package dependencies listed alphabetically: `cli` uses `core`, which comes later,
+    // and `server` uses `cli`, which comes earlier. Nothing loops, so every line points right.
+    const result = await layoutGraphInput({
+      direction: 'right',
+      nodes: ['cli', 'core', 'layout', 'server'].map((id) => ({ id, ...box })),
+      edges: [
+        { id: 'cli-core', from: 'cli', to: 'core' },
+        { id: 'cli-layout', from: 'cli', to: 'layout' },
+        { id: 'layout-core', from: 'layout', to: 'core' },
+        { id: 'server-cli', from: 'server', to: 'cli' },
+        { id: 'server-core', from: 'server', to: 'core' },
+      ],
+    });
+    for (const edge of Object.values(result.edges)) {
+      expect(result.nodes[edge.to]!.x).toBeGreaterThan(result.nodes[edge.from]!.x);
+    }
+  });
+
   it('routes every line from border to border with right-angle bends', async () => {
     const result = await layoutGraph(chain, sizes);
     for (const edge of Object.values(result.edges)) {

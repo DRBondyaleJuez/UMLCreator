@@ -116,9 +116,10 @@ function rootOptions(direction: LayoutDirection): LayoutOptions {
     'elk.hierarchyHandling': 'INCLUDE_CHILDREN',
     // Keep the order of the file where the algorithm has a free choice: predictable layouts.
     'elk.layered.considerModelOrder.strategy': 'NODES_AND_EDGES',
-    // In a loop, the line that goes back to an earlier element of the file is the one drawn
-    // against the flow ("No" back to an earlier step), not the forward line.
-    'elk.layered.cycleBreaking.strategy': 'MODEL_ORDER',
+    // Only real loops are broken, and in a loop the line that goes back to an earlier element of
+    // the file is drawn against the flow ("No" back to an earlier step). Plain MODEL_ORDER would
+    // also reverse loop-free lines that point to earlier elements (dependencies listed first).
+    'elk.layered.cycleBreaking.strategy': 'GREEDY_MODEL_ORDER',
     'elk.spacing.nodeNode': String(s.nodeNode),
     'elk.layered.spacing.nodeNodeBetweenLayers': String(s.betweenLayers),
     'elk.spacing.edgeNode': String(s.edgeNode),
