@@ -11,6 +11,8 @@ import { DIAGRAM_TYPES, type DiagramDocument, type Point } from '@diagram/core';
 import type { ElkExtendedEdge, ElkLabel, ElkNode, LayoutOptions } from 'elkjs/lib/elk-api.js';
 import { elk } from './elk.js';
 import { layoutLanes } from './lanes.js';
+import { layoutMindmap, type MindmapLayout } from './mindmap.js';
+import { layoutTimeline, type TimelineLayout } from './timeline.js';
 import { layoutSequence, type SequenceLayout } from './sequence.js';
 
 export type LayoutDirection = 'down' | 'right' | 'up' | 'left';
@@ -87,6 +89,10 @@ export interface LayoutResult {
   edges: Record<string, RoutedEdge>;
   /** Sequence diagrams only: lifelines, activation bars, fragments, footers. */
   sequence?: SequenceLayout;
+  /** Timelines only: the calendar axis, ticks and rows. */
+  timeline?: TimelineLayout;
+  /** Mind maps only: the tree's branches. */
+  mindmap?: MindmapLayout;
 }
 
 const ELK_DIRECTION: Record<LayoutDirection, string> = {
@@ -149,6 +155,10 @@ export async function layoutDiagram(
       return layoutSequence(doc, sizes);
     case 'lanes':
       return layoutLanes(doc, sizes);
+    case 'timeline':
+      return layoutTimeline(doc, sizes);
+    case 'mindmap':
+      return layoutMindmap(doc, sizes);
     default:
       return layoutGraph(doc, sizes);
   }

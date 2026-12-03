@@ -58,21 +58,7 @@
 <rect class="ds-background" width="524" height="932" fill="#0f172a"/>
 <text class="ds-text ds-title" x="24" y="44" font-size="20" font-weight="600" fill="#f1f5f9">Tienda online – paquetes</text>
 <g class="ds-diagram" transform="translate(24 64)">
-<g class="ds-relations">
-<g class="ds-relation" data-id="web-usa-servicios" data-kind="dependency">
-<path class="ds-line" d="M256,503 L256,528" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#ds-dark-open-arrow)"/>
-</g>
-<g class="ds-relation" data-id="servicios-usa-dominio" data-kind="dependency">
-<path class="ds-line" d="M32,668 L32,678 L265.17,678 L265.17,688" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#ds-dark-open-arrow)"/>
-</g>
-<g class="ds-relation" data-id="infraestructura-importa-dominio" data-kind="import">
-<path class="ds-line" d="M362.5,154 L362.5,688" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#ds-dark-open-arrow)"/>
-</g>
-<g class="ds-relation" data-id="banco-implementa-pasarela" data-kind="dependency">
-<path class="ds-line" d="M352.5,86 L352.5,179 L349.5,179 L349.5,264 L148.5,264 L148.5,513 L246,513 L246,578" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#ds-dark-open-arrow)"/>
-</g>
-</g>
-<g class="ds-elements">
+<g class="ds-containers">
 <g class="ds-element ds-cat-8" data-id="tienda" data-kind="package">
 <rect x="0" y="313" width="90" height="14" class="ds-shape" fill="#334155" stroke="#cbd5e1" stroke-width="1.5" fill-opacity="0.35"/><rect x="0" y="327" width="475.83" height="517" class="ds-shape" fill="#334155" stroke="#cbd5e1" stroke-width="1.5" fill-opacity="0.35"/>
 <text class="ds-label" x="12" y="349.9" font-size="14" font-weight="600" fill="#f1f5f9">tienda</text>
@@ -93,6 +79,22 @@
 <rect x="167.83" y="688" width="90" height="14" class="ds-shape" fill="#334155" stroke="#cbd5e1" stroke-width="1.5" fill-opacity="0.35"/><rect x="167.83" y="702" width="292" height="126" class="ds-shape" fill="#334155" stroke="#cbd5e1" stroke-width="1.5" fill-opacity="0.35"/>
 <text class="ds-label" x="179.83" y="724.9" font-size="14" font-weight="600" fill="#f1f5f9">dominio</text>
 </g>
+</g>
+<g class="ds-relations">
+<g class="ds-relation" data-id="web-usa-servicios" data-kind="dependency">
+<path class="ds-line" d="M256,503 L256,528" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#ds-dark-open-arrow)"/>
+</g>
+<g class="ds-relation" data-id="servicios-usa-dominio" data-kind="dependency">
+<path class="ds-line" d="M32,668 L32,678 L265.17,678 L265.17,688" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#ds-dark-open-arrow)"/>
+</g>
+<g class="ds-relation" data-id="infraestructura-importa-dominio" data-kind="import">
+<path class="ds-line" d="M362.5,154 L362.5,688" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#ds-dark-open-arrow)"/>
+</g>
+<g class="ds-relation" data-id="banco-implementa-pasarela" data-kind="dependency">
+<path class="ds-line" d="M352.5,86 L352.5,179 L349.5,179 L349.5,264 L148.5,264 L148.5,513 L246,513 L246,578" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#ds-dark-open-arrow)"/>
+</g>
+</g>
+<g class="ds-elements">
 <g class="ds-element ds-cat-1" data-id="controlador-pedidos" data-kind="class">
 <rect x="175.5" y="413" width="161" height="36" rx="4" class="ds-shape" fill="#1e3a8a" stroke="#93c5fd" stroke-width="1.5"/>
 <text class="ds-label" x="256" y="435.7" font-size="14" font-weight="600" text-anchor="middle" fill="#f1f5f9">ControladorPedidos</text>

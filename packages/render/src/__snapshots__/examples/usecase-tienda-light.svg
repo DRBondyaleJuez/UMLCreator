@@ -58,6 +58,12 @@
 <rect class="ds-background" width="455" height="552" fill="#ffffff"/>
 <text class="ds-text ds-title" x="24" y="44" font-size="20" font-weight="600" fill="#1e293b">Sistema Tienda Online – casos de uso</text>
 <g class="ds-diagram" transform="translate(24 64)">
+<g class="ds-containers">
+<g class="ds-element ds-cat-8" data-id="tienda" data-kind="system">
+<rect x="170" y="0" width="237" height="464" rx="8" class="ds-shape" fill="#e2e8f0" stroke="#475569" stroke-width="1.5" fill-opacity="0.35"/>
+<text class="ds-label" x="182" y="22.9" font-size="14" font-weight="600" fill="#1e293b">Sistema Tienda Online</text>
+</g>
+</g>
 <g class="ds-relations">
 <g class="ds-relation" data-id="cliente-buscar-producto" data-kind="association">
 <path class="ds-line" d="M101,62 L186,62" fill="none" stroke="#475569" stroke-width="1.5" />
@@ -79,10 +85,6 @@
 </g>
 </g>
 <g class="ds-elements">
-<g class="ds-element ds-cat-8" data-id="tienda" data-kind="system">
-<rect x="170" y="0" width="237" height="464" rx="8" class="ds-shape" fill="#e2e8f0" stroke="#475569" stroke-width="1.5" fill-opacity="0.35"/>
-<text class="ds-label" x="182" y="22.9" font-size="14" font-weight="600" fill="#1e293b">Sistema Tienda Online</text>
-</g>
 <g class="ds-element ds-cat-4" data-id="cliente" data-kind="actor">
 <circle cx="69" cy="57.2" r="8" class="ds-shape" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/><line x1="69" y1="65.2" x2="69" y2="81.2" class="ds-shape" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/><line x1="55" y1="71.2" x2="83" y2="71.2" class="ds-shape" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/><line x1="69" y1="81.2" x2="58" y2="95.2" class="ds-shape" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/><line x1="69" y1="81.2" x2="80" y2="95.2" class="ds-shape" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
 <text class="ds-label" x="69" y="115.9" font-size="14" text-anchor="middle" fill="#1e293b">Cliente</text>

@@ -13,6 +13,8 @@ export type IssueCode =
   | 'invalid-connection'
   | 'invalid-nesting'
   | 'invalid-fragment'
+  | 'invalid-timeline'
+  | 'invalid-tree'
   | 'stale-pin'
   | 'flow-structure'
   | 'invalid-operation';

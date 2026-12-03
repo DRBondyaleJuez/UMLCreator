@@ -58,6 +58,9 @@
 <rect class="ds-background" width="423" height="879" fill="#0f172a"/>
 <text class="ds-text ds-title" x="24" y="44" font-size="20" font-weight="600" fill="#f1f5f9">Un pedido concreto</text>
 <g class="ds-diagram" transform="translate(24 64)">
+<g class="ds-containers">
+
+</g>
 <g class="ds-relations">
 <g class="ds-relation" data-id="ana-realiza" data-kind="link">
 <path class="ds-line" d="M114.83,82 L114.83,231" fill="none" stroke="#94a3b8" stroke-width="1.5" />

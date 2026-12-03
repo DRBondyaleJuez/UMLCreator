@@ -1,0 +1,94 @@
+# The plan for building the online shop, as a timeline with sections, milestones and dependencies.
+
+$schema: ../packages/core/schema/v1.json
+version: 1
+id: proyecto-plan
+type: timeline
+title: Proyecto tienda online – plan
+description: Las fases del proyecto, sus tareas y los hitos, de enero a abril.
+
+elements:
+  - id: diseno
+    kind: section
+    name: Diseño
+  - id: desarrollo
+    kind: section
+    name: Desarrollo
+  - id: lanzamiento
+    kind: section
+    name: Lanzamiento
+  - id: requisitos
+    kind: task
+    name: Requisitos
+    parent: diseno
+    start: 2027-01-11
+    end: 2027-01-22
+    progress: 100
+  - id: prototipo
+    kind: task
+    name: Prototipo de la web
+    parent: diseno
+    start: 2027-01-18
+    end: 2027-02-05
+    progress: 60
+  - id: diseno-aprobado
+    kind: milestone
+    name: Diseño aprobado
+    parent: diseno
+    start: 2027-02-05
+  - id: catalogo
+    kind: task
+    name: Catálogo y búsqueda
+    parent: desarrollo
+    start: 2027-02-08
+    end: 2027-03-05
+    progress: 20
+  - id: carrito
+    kind: task
+    name: Carrito y pagos
+    parent: desarrollo
+    start: 2027-02-22
+    end: 2027-03-26
+  - id: devoluciones
+    kind: task
+    name: Devoluciones
+    parent: desarrollo
+    start: 2027-03-15
+    end: 2027-04-02
+  - id: pruebas
+    kind: task
+    name: Pruebas con clientes
+    parent: lanzamiento
+    start: 2027-04-05
+    end: 2027-04-16
+  - id: salida
+    kind: milestone
+    name: Salida a producción
+    parent: lanzamiento
+    start: 2027-04-19
+
+relations:
+  - id: requisitos-prototipo
+    kind: dependency
+    from: requisitos
+    to: prototipo
+  - id: aprobado-catalogo
+    kind: dependency
+    from: diseno-aprobado
+    to: catalogo
+  - id: catalogo-carrito
+    kind: dependency
+    from: catalogo
+    to: carrito
+  - id: carrito-pruebas
+    kind: dependency
+    from: carrito
+    to: pruebas
+  - id: devoluciones-pruebas
+    kind: dependency
+    from: devoluciones
+    to: pruebas
+  - id: pruebas-salida
+    kind: dependency
+    from: pruebas
+    to: salida

@@ -58,18 +58,7 @@
 <rect class="ds-background" width="1373" height="417" fill="#0f172a"/>
 <text class="ds-text ds-title" x="24" y="44" font-size="20" font-weight="600" fill="#f1f5f9">Tienda online – despliegue</text>
 <g class="ds-diagram" transform="translate(24 64)">
-<g class="ds-relations">
-<g class="ds-relation" data-id="movil-api" data-kind="communication">
-<path class="ds-line" d="M186,261 L695,261 L695,219.67 L705,219.67" fill="none" stroke="#94a3b8" stroke-width="1.5" />
-</g>
-<g class="ds-relation" data-id="web-api" data-kind="communication">
-<path class="ds-line" d="M616,157 L705,157" fill="none" stroke="#94a3b8" stroke-width="1.5" />
-</g>
-<g class="ds-relation" data-id="api-bd" data-kind="communication">
-<path class="ds-line" d="M929,188.33 L1152,188.33" fill="none" stroke="#94a3b8" stroke-width="1.5" />
-</g>
-</g>
-<g class="ds-elements">
+<g class="ds-containers">
 <g class="ds-element ds-cat-4" data-id="movil" data-kind="device">
 <polygon points="0,203 10,193 186,193 176,203" class="ds-shape" fill="#4c1d95" stroke="#c4b5fd" stroke-width="1.5" fill-opacity="0.35"/><polygon points="176,203 186,193 186,319 176,329" class="ds-shape" fill="#4c1d95" stroke="#c4b5fd" stroke-width="1.5" fill-opacity="0.35"/><rect x="0" y="203" width="176" height="126" class="ds-shape" fill="#4c1d95" stroke="#c4b5fd" stroke-width="1.5" fill-opacity="0.35"/>
 <text class="ds-label" x="12" y="223.8" font-size="12" fill="#f1f5f9">«device»</text>
@@ -102,6 +91,19 @@
 <text class="ds-label" x="733" y="161.13" font-size="12" fill="#f1f5f9">«executionEnvironment»</text>
 <text class="ds-label" x="733" y="180.03" font-size="14" font-weight="600" fill="#f1f5f9">Node.js 22</text>
 </g>
+</g>
+<g class="ds-relations">
+<g class="ds-relation" data-id="movil-api" data-kind="communication">
+<path class="ds-line" d="M186,261 L695,261 L695,219.67 L705,219.67" fill="none" stroke="#94a3b8" stroke-width="1.5" />
+</g>
+<g class="ds-relation" data-id="web-api" data-kind="communication">
+<path class="ds-line" d="M616,157 L705,157" fill="none" stroke="#94a3b8" stroke-width="1.5" />
+</g>
+<g class="ds-relation" data-id="api-bd" data-kind="communication">
+<path class="ds-line" d="M929,188.33 L1152,188.33" fill="none" stroke="#94a3b8" stroke-width="1.5" />
+</g>
+</g>
+<g class="ds-elements">
 <g class="ds-element ds-cat-1" data-id="app-movil" data-kind="artifact">
 <polygon points="16,256 124,256 136,268 136,313 16,313" class="ds-shape" fill="#1e3a8a" stroke="#93c5fd" stroke-width="1.5"/><path d="M124,256 V268 H136" fill="none" class="ds-shape"  stroke="#93c5fd" stroke-width="1.5"/>
 <text class="ds-label" x="76" y="278.9" font-size="12" text-anchor="middle" fill="#f1f5f9">«artifact»</text>

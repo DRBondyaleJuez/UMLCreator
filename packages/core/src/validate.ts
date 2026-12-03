@@ -11,7 +11,9 @@ import {
   type DiagramType,
   type FlowchartDocument,
   type Fragment,
+  type MindmapDocument,
   type SequenceDocument,
+  type TimelineDocument,
 } from './schema.js';
 import { schemaIssues } from './schemaIssues.js';
 import { closest } from './suggest.js';
@@ -239,7 +241,97 @@ function fragmentsOf(doc: DiagramDocument): Fragment[] {
 const TYPE_CHECKS: Partial<Record<DiagramType, (doc: DiagramDocument) => Issue[]>> = {
   flowchart: (doc) => checkFlowchart(doc as FlowchartDocument),
   sequence: (doc) => checkFragments(doc as SequenceDocument),
+  timeline: (doc) => checkTimeline(doc as TimelineDocument),
+  mindmap: (doc) => checkMindmap(doc as MindmapDocument),
 };
+
+/** Tasks span start..end; milestones are one date; sections hold rows. */
+function checkTimeline(doc: TimelineDocument): Issue[] {
+  const issues: Issue[] = [];
+  doc.elements.forEach((el, i) => {
+    const path = (field: string) => formatPath(['elements', i, field]);
+    if (el.kind === 'task') {
+      for (const field of ['start', 'end'] as const) {
+        if (el[field]) continue;
+        issues.push({
+          severity: 'error',
+          code: 'invalid-timeline',
+          path: path(field),
+          message: `task '${el.id}' has no ${field} date, so it can't be placed on the timeline.`,
+          fix: `Add ${field}: YYYY-MM-DD.`,
+        });
+      }
+      if (el.start && el.end && el.end < el.start) {
+        issues.push({
+          severity: 'error',
+          code: 'invalid-timeline',
+          path: path('end'),
+          message: `task '${el.id}' ends (${el.end}) before it starts (${el.start}).`,
+          fix: 'Swap the dates.',
+        });
+      }
+    }
+    if (el.kind === 'milestone' && !el.start) {
+      issues.push({
+        severity: 'error',
+        code: 'invalid-timeline',
+        path: path('start'),
+        message: `milestone '${el.id}' has no date.`,
+        fix: 'Add start: YYYY-MM-DD (a milestone is a single day).',
+      });
+    }
+    if (el.kind === 'section' && (el.start || el.end)) {
+      issues.push({
+        severity: 'warning',
+        code: 'invalid-timeline',
+        path: path('start'),
+        message: `section '${el.id}' has dates; a section takes its span from its tasks.`,
+        fix: 'Remove start and end from the section.',
+      });
+    }
+  });
+  return issues;
+}
+
+/** One root; every topic hangs from something. */
+function checkMindmap(doc: MindmapDocument): Issue[] {
+  const issues: Issue[] = [];
+  const roots = doc.elements.map((el, i) => ({ el, i })).filter(({ el }) => el.kind === 'root');
+  // An empty map is fine (just created); once it has topics, it needs its one root.
+  if (roots.length !== 1 && doc.elements.length > 0) {
+    issues.push({
+      severity: 'error',
+      code: 'invalid-tree',
+      path: roots[1] ? formatPath(['elements', roots[1].i, 'kind']) : '$',
+      message: `a mind map has exactly one root; this one has ${roots.length}.`,
+      fix:
+        roots.length === 0
+          ? "Make the central idea kind 'root'."
+          : "Make the others kind 'topic' with a parent.",
+    });
+  }
+  doc.elements.forEach((el, i) => {
+    if (el.kind === 'root' && el.parent) {
+      issues.push({
+        severity: 'error',
+        code: 'invalid-tree',
+        path: formatPath(['elements', i, 'parent']),
+        message: `the root '${el.id}' can't have a parent; it is the centre.`,
+        fix: 'Remove `parent`.',
+      });
+    }
+    if (el.kind === 'topic' && !el.parent) {
+      issues.push({
+        severity: 'error',
+        code: 'invalid-tree',
+        path: formatPath(['elements', i]),
+        message: `topic '${el.id}' has no parent, so it isn't connected to the map.`,
+        fix: `Set parent to the root${roots[0] ? ` ('${roots[0].el.id}')` : ''} or another topic.`,
+      });
+    }
+  });
+  return issues;
+}
 
 /**
  * A fragment covers the messages from `from` to `to`, in document order; its `else` sections start

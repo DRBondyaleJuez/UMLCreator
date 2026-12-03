@@ -58,6 +58,12 @@
 <rect class="ds-background" width="2379" height="283" fill="#ffffff"/>
 <text class="ds-text ds-title" x="24" y="44" font-size="20" font-weight="600" fill="#1e293b">Estados de un pedido</text>
 <g class="ds-diagram" transform="translate(24 64)">
+<g class="ds-containers">
+<g class="ds-element ds-cat-6" data-id="preparacion" data-kind="composite">
+<rect x="982" y="0" width="504" height="99" rx="8" class="ds-shape" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5" fill-opacity="0.35"/>
+<text class="ds-label" x="994" y="22.9" font-size="14" font-weight="600" fill="#1e293b">En preparación</text>
+</g>
+</g>
 <g class="ds-relations">
 <g class="ds-relation" data-id="t1" data-kind="transition">
 <path class="ds-line" d="M24,161 L232,161" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#ds-light-arrow)"/>
@@ -94,10 +100,6 @@
 </g>
 </g>
 <g class="ds-elements">
-<g class="ds-element ds-cat-6" data-id="preparacion" data-kind="composite">
-<rect x="982" y="0" width="504" height="99" rx="8" class="ds-shape" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.5" fill-opacity="0.35"/>
-<text class="ds-label" x="994" y="22.9" font-size="14" font-weight="600" fill="#1e293b">En preparación</text>
-</g>
 <g class="ds-element ds-cat-8" data-id="inicio" data-kind="initial">
 <circle cx="12" cy="161" r="12" class="ds-shape" fill="#475569" stroke="#475569" stroke-width="1.5"/>
 </g>

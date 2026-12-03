@@ -58,6 +58,9 @@
 <rect class="ds-background" width="796" height="392" fill="#ffffff"/>
 <text class="ds-text ds-title" x="24" y="44" font-size="20" font-weight="600" fill="#1e293b">Tienda online – base de datos</text>
 <g class="ds-diagram" transform="translate(24 64)">
+<g class="ds-containers">
+
+</g>
 <g class="ds-relations">
 <g class="ds-relation" data-id="cliente-hace-pedidos" data-kind="relationship">
 <path class="ds-line" d="M120,66 L296,66" fill="none" stroke="#475569" stroke-width="1.5" marker-start="url(#ds-light-er-one-start)" marker-end="url(#ds-light-er-zero-many)"/>

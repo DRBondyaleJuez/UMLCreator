@@ -425,6 +425,42 @@ export const C4ElementSchema = elementSchema(C4_ELEMENT_KINDS, technology);
 export const C4RelationSchema = relationSchema(C4_RELATION_KINDS, technology);
 export const C4DocumentSchema = documentSchema('c4', C4ElementSchema, C4RelationSchema, {});
 
+/** ISO calendar date, e.g. 2026-12-03. */
+export const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const DateSchema = z.string().regex(DATE_PATTERN, { message: 'must be a date like 2026-12-03' });
+
+// Timeline -----------------------------------------------------------------------------------
+
+export const TIMELINE_ELEMENT_KINDS = ['task', 'milestone', 'section'] as const;
+export const TIMELINE_RELATION_KINDS = ['dependency'] as const;
+export const TimelineElementSchema = elementSchema(TIMELINE_ELEMENT_KINDS, {
+  start: DateSchema.optional(),
+  end: DateSchema.optional(),
+  /** Percent done, 0 to 100. */
+  progress: z.number().min(0).max(100).optional(),
+});
+export const TimelineRelationSchema = relationSchema(TIMELINE_RELATION_KINDS, {});
+export const TimelineDocumentSchema = documentSchema(
+  'timeline',
+  TimelineElementSchema,
+  TimelineRelationSchema,
+  {},
+);
+
+// Mind map -----------------------------------------------------------------------------------
+
+export const MINDMAP_ELEMENT_KINDS = ['root', 'topic'] as const;
+/** Mind map branches come from `parent`; relations are extra cross-links. */
+export const MINDMAP_RELATION_KINDS = ['link'] as const;
+export const MindmapElementSchema = elementSchema(MINDMAP_ELEMENT_KINDS, {});
+export const MindmapRelationSchema = relationSchema(MINDMAP_RELATION_KINDS, {});
+export const MindmapDocumentSchema = documentSchema(
+  'mindmap',
+  MindmapElementSchema,
+  MindmapRelationSchema,
+  {},
+);
+
 // ---------------------------------------------------------------------------------------------
 // The document
 // ---------------------------------------------------------------------------------------------
@@ -443,6 +479,8 @@ export const DiagramDocumentSchema = z.discriminatedUnion('type', [
   ObjectDocumentSchema,
   ErDocumentSchema,
   C4DocumentSchema,
+  TimelineDocumentSchema,
+  MindmapDocumentSchema,
 ]);
 
 export type Point = z.infer<typeof PointSchema>;
@@ -461,6 +499,8 @@ export type ClassDocument = z.infer<typeof ClassDocumentSchema>;
 
 export type Fragment = z.infer<typeof FragmentSchema>;
 export type Cardinality = (typeof CARDINALITIES)[number];
+export type TimelineDocument = z.infer<typeof TimelineDocumentSchema>;
+export type MindmapDocument = z.infer<typeof MindmapDocumentSchema>;
 export type SequenceDocument = z.infer<typeof SequenceDocumentSchema>;
 
 export type DiagramDocument = z.infer<typeof DiagramDocumentSchema>;

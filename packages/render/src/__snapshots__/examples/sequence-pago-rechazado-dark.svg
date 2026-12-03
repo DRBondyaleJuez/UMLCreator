@@ -58,6 +58,9 @@
 <rect class="ds-background" width="919" height="826" fill="#0f172a"/>
 <text class="ds-text ds-title" x="24" y="44" font-size="20" font-weight="600" fill="#f1f5f9">Tienda online – pago aprobado o rechazado</text>
 <g class="ds-diagram" transform="translate(24 64)">
+<g class="ds-containers">
+
+</g>
 <g class="ds-fragment" data-id="resultado-pago" data-kind="alt">
 <rect class="ds-fragment-frame" x="12" y="250" width="818.5" height="380" fill="none" stroke="#64748b" stroke-width="1.5"/>
 <path class="ds-fragment-tab" d="M12,250 H47 V267 L41,273 H12 Z" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>

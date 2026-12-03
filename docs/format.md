@@ -257,6 +257,24 @@ the boxes it shows. Render a level with `dstudio render <file> --view <system or
 without `--view` you get the top level. In the studio, double-click a system or container to zoom
 in, and use the breadcrumb to go back out.
 
+### `timeline`: a plan over time (Gantt)
+
+| Element kind | Drawn as                    | Fields                                                                |
+| ------------ | --------------------------- | --------------------------------------------------------------------- |
+| `task`       | a bar from `start` to `end` | `start`, `end` (dates like `2027-01-11`), optional `progress` (0–100) |
+| `milestone`  | a diamond on its date       | `start`                                                               |
+| `section`    | a band with its tasks       | **container**; no dates                                               |
+
+Relations: `dependency`, an arrow from the end of one item to the start of the next. The calendar
+is drawn to scale (weeks for short plans, months for long ones), with task names in a column on
+the left. Rows follow the order of the file.
+
+### `mindmap`: ideas around one centre
+
+One `root` and any number of `topic`s; each topic's `parent` is the root or another topic, which
+makes the tree. The root's topics are split left and right; deeper topics go further out.
+Relations: `link`, an optional dashed cross-link between any two topics.
+
 ## Style
 
 | Field    | Type    | Meaning                                                      |

@@ -23,3 +23,7 @@ export type {
   Size,
 } from './layout.js';
 export { LANE_SPACING, layoutLanes } from './lanes.js';
+export { dayNumber, layoutTimeline, TIMELINE_SPACING } from './timeline.js';
+export type { TimelineLayout } from './timeline.js';
+export { layoutMindmap, MINDMAP_SPACING } from './mindmap.js';
+export type { MindmapLayout } from './mindmap.js';

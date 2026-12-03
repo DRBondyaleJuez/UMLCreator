@@ -58,6 +58,24 @@
 <rect class="ds-background" width="1089" height="722" fill="#0f172a"/>
 <text class="ds-text ds-title" x="24" y="44" font-size="20" font-weight="600" fill="#f1f5f9">Tienda online – arquitectura</text>
 <g class="ds-diagram" transform="translate(24 64)">
+<g class="ds-containers">
+<g class="ds-element ds-cat-8" data-id="frontend" data-kind="group">
+<rect x="34.17" y="0" width="312" height="140" rx="8" class="ds-shape" fill="#334155" stroke="#cbd5e1" stroke-width="1.5" fill-opacity="0.35"/>
+<text class="ds-label" x="46.17" y="22.9" font-size="14" font-weight="600" fill="#f1f5f9">Frontend</text>
+</g>
+<g class="ds-element ds-cat-8" data-id="backend" data-kind="group">
+<rect x="0" y="214" width="801" height="206" rx="8" class="ds-shape" fill="#334155" stroke="#cbd5e1" stroke-width="1.5" fill-opacity="0.35"/>
+<text class="ds-label" x="12" y="236.9" font-size="14" font-weight="600" fill="#f1f5f9">Backend Services</text>
+</g>
+<g class="ds-element ds-cat-8" data-id="externos" data-kind="group">
+<rect x="16" y="494" width="296" height="140" rx="8" class="ds-shape" fill="#334155" stroke="#cbd5e1" stroke-width="1.5" fill-opacity="0.35"/>
+<text class="ds-label" x="28" y="516.9" font-size="14" font-weight="600" fill="#f1f5f9">Externos</text>
+</g>
+<g class="ds-element ds-cat-8" data-id="datos" data-kind="group">
+<rect x="562.5" y="494" width="295" height="140" rx="8" class="ds-shape" fill="#334155" stroke="#cbd5e1" stroke-width="1.5" fill-opacity="0.35"/>
+<text class="ds-label" x="574.5" y="516.9" font-size="14" font-weight="600" fill="#f1f5f9">Datos</text>
+</g>
+</g>
 <g class="ds-relations">
 <g class="ds-relation" data-id="web-gateway" data-kind="connector">
 <path class="ds-line" d="M265.17,88 L265.17,165 L161.5,165 L161.5,250" fill="none" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#ds-dark-arrow)"/>
@@ -97,22 +115,6 @@
 </g>
 </g>
 <g class="ds-elements">
-<g class="ds-element ds-cat-8" data-id="frontend" data-kind="group">
-<rect x="34.17" y="0" width="312" height="140" rx="8" class="ds-shape" fill="#334155" stroke="#cbd5e1" stroke-width="1.5" fill-opacity="0.35"/>
-<text class="ds-label" x="46.17" y="22.9" font-size="14" font-weight="600" fill="#f1f5f9">Frontend</text>
-</g>
-<g class="ds-element ds-cat-8" data-id="backend" data-kind="group">
-<rect x="0" y="214" width="801" height="206" rx="8" class="ds-shape" fill="#334155" stroke="#cbd5e1" stroke-width="1.5" fill-opacity="0.35"/>
-<text class="ds-label" x="12" y="236.9" font-size="14" font-weight="600" fill="#f1f5f9">Backend Services</text>
-</g>
-<g class="ds-element ds-cat-8" data-id="externos" data-kind="group">
-<rect x="16" y="494" width="296" height="140" rx="8" class="ds-shape" fill="#334155" stroke="#cbd5e1" stroke-width="1.5" fill-opacity="0.35"/>
-<text class="ds-label" x="28" y="516.9" font-size="14" font-weight="600" fill="#f1f5f9">Externos</text>
-</g>
-<g class="ds-element ds-cat-8" data-id="datos" data-kind="group">
-<rect x="562.5" y="494" width="295" height="140" rx="8" class="ds-shape" fill="#334155" stroke="#cbd5e1" stroke-width="1.5" fill-opacity="0.35"/>
-<text class="ds-label" x="574.5" y="516.9" font-size="14" font-weight="600" fill="#f1f5f9">Datos</text>
-</g>
 <g class="ds-element ds-cat-1" data-id="web" data-kind="component">
 <rect x="200.17" y="36" width="130" height="52" rx="4" class="ds-shape" fill="#1e3a8a" stroke="#93c5fd" stroke-width="1.5"/><rect x="308.17" y="44" width="14" height="16" class="ds-shape" fill="#1e3a8a" stroke="#93c5fd" stroke-width="1.5"/><rect x="304.17" y="47" width="8" height="4" class="ds-shape" fill="#1e3a8a" stroke="#93c5fd" stroke-width="1.5"/><rect x="304.17" y="53" width="8" height="4" class="ds-shape" fill="#1e3a8a" stroke="#93c5fd" stroke-width="1.5"/>
 <text class="ds-label" x="254.17" y="66.9" font-size="14" text-anchor="middle" fill="#f1f5f9">Web App</text>

@@ -11,7 +11,7 @@ import {
   getTheme,
   markerDefs,
   relationVisual,
-  renderSequenceExtras,
+  renderLayoutExtras,
 } from '@diagram/render';
 import {
   applyEdgeChanges,
@@ -241,8 +241,8 @@ function Canvas() {
   const family = viewDoc ? DIAGRAM_TYPES[viewDoc.type].layout : 'graph';
   // Lifelines, activation bars, fragments and footers, drawn by the same code as exports.
   const extras = useMemo(() => {
-    if (!viewDoc || !layout?.sequence) return '';
-    const { back, front } = renderSequenceExtras(viewDoc, layout, theme);
+    if (!viewDoc || !layout || (!layout.sequence && !layout.timeline && !layout.mindmap)) return '';
+    const { back, front } = renderLayoutExtras(viewDoc, layout, theme);
     return back + front;
   }, [viewDoc, layout, theme]);
 

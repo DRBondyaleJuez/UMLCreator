@@ -26,7 +26,9 @@ export type Shape =
   | 'folder'
   | 'node3d'
   | 'document'
-  | 'person';
+  | 'person'
+  | 'gantt'
+  | 'band';
 
 /** Line-end symbols. Each points along the line, with its tip on the element's border. */
 export type Marker =
@@ -106,7 +108,7 @@ const element = (
   label,
   dashedBorder: false,
   italicName: false,
-  container: shape === 'frame' || shape === 'lane' || shape === 'folder' || shape === 'node3d',
+  container: ['frame', 'lane', 'folder', 'node3d', 'band'].includes(shape),
   underlineName: false,
   singleCompartment: false,
   showDescription: false,
@@ -215,6 +217,16 @@ export const ELEMENT_VISUALS: Record<DiagramType, Record<string, ElementVisual>>
     // Only in views: the box you zoomed into, drawn around its contents.
     boundary: element('frame', 7, 'Boundary', { dashedBorder: true }),
   },
+  timeline: {
+    task: element('gantt', 0, 'Task'),
+    milestone: element('choice', 4, 'Milestone'),
+    section: element('band', 7, 'Section'),
+  },
+  mindmap: {
+    root: element('ellipse', 0, 'Central idea'),
+    // Topics are containers in the data (they hold subtopics) but are drawn as pills.
+    topic: element('pill', 5, 'Topic', { container: false }),
+  },
 };
 
 export const RELATION_VISUALS: Record<DiagramType, Record<string, RelationVisual>> = {
@@ -266,6 +278,12 @@ export const RELATION_VISUALS: Record<DiagramType, Record<string, RelationVisual
   },
   c4: {
     uses: relation('Uses', 'open-arrow', { dashed: true }),
+  },
+  timeline: {
+    dependency: relation('Dependency', 'arrow'),
+  },
+  mindmap: {
+    link: relation('Cross-link', 'open-arrow', { dashed: true }),
   },
 };
 

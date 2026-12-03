@@ -58,6 +58,9 @@
 <rect class="ds-background" width="568" height="650" fill="#ffffff"/>
 <text class="ds-text ds-title" x="24" y="44" font-size="20" font-weight="600" fill="#1e293b">Tienda online – arquitectura C4</text>
 <g class="ds-diagram" transform="translate(24 64)">
+<g class="ds-containers">
+
+</g>
 <g class="ds-relations">
 <g class="ds-relation" data-id="cliente-usa-web" data-kind="uses">
 <path class="ds-line" d="M124,100 L124,205 L311.83,205 L311.83,249" fill="none" stroke="#475569" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#ds-light-open-arrow)"/>

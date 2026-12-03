@@ -196,6 +196,11 @@ export function shapeSvg(shape: Shape, box: Box, paint: ShapePaint): string {
         `<rect x="${num(x)}" y="${num(y + d)}" width="${num(w - d)}" height="${num(h - d)}" ${common}/>`
       );
     }
+    case 'gantt':
+      return rect(Math.min(6, h / 2));
+    case 'band':
+      // A timeline section: a full-width band behind its rows.
+      return rect(0);
     case 'person': {
       // C4 person: a round head over a rounded body.
       const head = 26;

@@ -533,7 +533,7 @@ ER with crow's-foot notation; C4 context, container and component views as zoom 
 Prompt: the template, with `[type]` = er, then c4; add double-click drill-down between C4 levels.
 **Commit:** `feat: add ER and C4 diagrams with drill-down`
 
-### [ ] 5.6 Timeline and mind map diagrams
+### [x] 5.6 Timeline and mind map diagrams
 
 Timeline/Gantt (time axis to scale, milestones, dependencies) and mind maps (radial or left-right tree), each with its own layout.
 **Done when:** a project timeline and a mind map render and stay readable when zoomed out.

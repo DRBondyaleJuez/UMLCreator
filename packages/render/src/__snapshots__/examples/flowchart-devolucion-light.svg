@@ -58,6 +58,9 @@
 <rect class="ds-background" width="2691" height="260" fill="#ffffff"/>
 <text class="ds-text ds-title" x="24" y="44" font-size="20" font-weight="600" fill="#1e293b">Proceso de devolución</text>
 <g class="ds-diagram" transform="translate(24 64)">
+<g class="ds-containers">
+
+</g>
 <g class="ds-relations">
 <g class="ds-relation" data-id="f1" data-kind="flow">
 <path class="ds-line" d="M184,136 L248,136" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#ds-light-arrow)"/>

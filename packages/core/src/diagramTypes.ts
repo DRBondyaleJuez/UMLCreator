@@ -66,6 +66,16 @@ import {
   C4DocumentSchema,
   C4ElementSchema,
   C4RelationSchema,
+  TIMELINE_ELEMENT_KINDS,
+  TIMELINE_RELATION_KINDS,
+  TimelineDocumentSchema,
+  TimelineElementSchema,
+  TimelineRelationSchema,
+  MINDMAP_ELEMENT_KINDS,
+  MINDMAP_RELATION_KINDS,
+  MindmapDocumentSchema,
+  MindmapElementSchema,
+  MindmapRelationSchema,
   type DiagramType,
 } from './schema.js';
 
@@ -429,6 +439,43 @@ export const DIAGRAM_TYPES: Record<DiagramType, DiagramTypeInfo> = {
     elementSchema: C4ElementSchema,
     relationSchema: C4RelationSchema,
     checkParent: c4Parent,
+  },
+  timeline: {
+    ...graphDefaults,
+    type: 'timeline',
+    label: 'Timeline',
+    description:
+      'A plan over time (Gantt): tasks with start and end dates, milestones, sections and dependencies.',
+    elementKinds: TIMELINE_ELEMENT_KINDS,
+    relationKinds: TIMELINE_RELATION_KINDS,
+    containerKinds: ['section'],
+    layout: 'timeline',
+    defaultDirection: 'right',
+    documentSchema: TimelineDocumentSchema,
+    elementSchema: TimelineElementSchema,
+    relationSchema: TimelineRelationSchema,
+    checkParent: (kind) =>
+      kind === 'section'
+        ? {
+            message: 'sections are rows of the timeline, not inside each other.',
+            fix: 'Remove `parent`.',
+          }
+        : null,
+  },
+  mindmap: {
+    ...graphDefaults,
+    type: 'mindmap',
+    label: 'Mind map',
+    description: 'Ideas branching from one central topic; the tree comes from `parent`.',
+    elementKinds: MINDMAP_ELEMENT_KINDS,
+    relationKinds: MINDMAP_RELATION_KINDS,
+    containerKinds: ['root', 'topic'],
+    containersConnect: true,
+    layout: 'mindmap',
+    defaultDirection: 'right',
+    documentSchema: MindmapDocumentSchema,
+    elementSchema: MindmapElementSchema,
+    relationSchema: MindmapRelationSchema,
   },
 };
 

@@ -189,6 +189,12 @@ function shapeGeometry(
       height = Math.max(textHeight + 2 * padY, 52);
       textBox = { x: 0, y: 0, width: width - 22, height };
       break;
+    case 'gantt':
+      // The bar's length comes from its dates; this width is for the names column.
+      width = Math.ceil(textWidth + 2 * padX);
+      height = 20;
+      showText = false;
+      break;
     case 'person': {
       // A head above a rounded body; the text goes in the body.
       const head = 26;
@@ -230,7 +236,8 @@ function shapeGeometry(
     case 'frame':
     case 'lane':
     case 'folder':
-    case 'node3d': {
+    case 'node3d':
+    case 'band': {
       // A container: its title strip; the layout makes it big enough for what's inside.
       // Packages have a tab above the title, nodes a 3D top.
       const offset = containerOffset(shape);

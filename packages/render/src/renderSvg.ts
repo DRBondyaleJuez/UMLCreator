@@ -23,7 +23,7 @@ import {
   type ShapeGeometry,
 } from './geometry.js';
 import { legendEntries, renderLegend } from './legend.js';
-import { renderSequenceExtras } from './sequenceSvg.js';
+import { renderLayoutExtras } from './extrasSvg.js';
 import {
   escapeXml,
   markerAttributes,
@@ -97,12 +97,17 @@ export function renderSvg(
   }
 
   // Containers first, outermost first, so what is inside them is drawn on top.
-  const elements = drawingOrder(doc).map((element) => {
+  // Containers first, outermost first, behind the lines; then the lines; then the other boxes.
+  const ordered = drawingOrder(doc);
+  const draw = (element: DiagramElement) => {
     const node = nodesById[element.id];
     return node ? renderElementSvg(doc.type, element, node, theme) : '';
-  });
+  };
+  const isContainer = (element: DiagramElement) => elementVisual(doc.type, element.kind).container;
+  const containers = ordered.filter(isContainer).map(draw);
+  const elements = ordered.filter((e) => !isContainer(e)).map(draw);
 
-  const sequence = renderSequenceExtras(doc, layout, theme);
+  const sequence = renderLayoutExtras(doc, layout, theme);
   const description = doc.description ? `<desc>${escapeXml(doc.description)}</desc>` : '';
   const titleText = showTitle
     ? textSvg(doc.title, {
@@ -126,6 +131,7 @@ export function renderSvg(
     `<rect class="ds-background" width="${width}" height="${height}" fill="${colors.background}"/>`,
     titleText,
     `<g class="ds-diagram" transform="translate(${num(dx)} ${num(dy)})">`,
+    `<g class="ds-containers">\n${containers.join('\n')}\n</g>`,
     sequence.back,
     `<g class="ds-relations">\n${lines.join('\n')}\n</g>`,
     `<g class="ds-elements">\n${elements.join('\n')}\n</g>`,
