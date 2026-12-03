@@ -451,7 +451,7 @@ In packages/mcp-server, build an MCP server with the official TypeScript SDK ove
 
 **Commit:** `feat(mcp): add stdio MCP server exposing diagram tools`
 
-### [ ] 4.4 Live reload in the studio
+### [x] 4.4 Live reload in the studio
 
 **Done when:** a CLI or MCP edit shows in the studio within 1 second, with changed items briefly highlighted.
 

@@ -35,11 +35,11 @@ function NameEditor({ id, name }: { id: string; name: string }) {
  * `memo` skips re-rendering a node whose data didn't change, which keeps big diagrams fast.
  */
 export const ElementNodeView = memo(function ElementNodeView({ data }: NodeProps<ElementNode>) {
-  const { width, height, markup, element, issues, editing } = data;
+  const { width, height, markup, element, issues, editing, externallyEdited } = data;
   const errors = issues.filter((i) => i.severity === 'error').length;
   return (
     <div
-      className="ds-node"
+      className={`ds-node${externallyEdited ? ' agent-edited' : ''}`}
       style={{ width, height }}
       data-id={element.id}
       title={element.description}
@@ -59,6 +59,7 @@ export const ElementNodeView = memo(function ElementNodeView({ data }: NodeProps
           {issues.length}
         </span>
       )}
+      {externallyEdited && <span className="ds-agent-badge">edited by agent</span>}
       {editing && <NameEditor id={element.id} name={element.name} />}
       {SIDES.map((side) => (
         <Handle key={side} id={side} type="source" position={side} className="ds-handle" />

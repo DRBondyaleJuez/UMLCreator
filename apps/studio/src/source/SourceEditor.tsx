@@ -164,7 +164,13 @@ export function SourceEditor() {
       const text = state.text();
       // A change made elsewhere (canvas, inspector, undo, another file): show it, unless the
       // change came from this editor or you are in the middle of typing.
-      if (!fromEditor && text !== synced && (state.path !== previous.path || !view.hasFocus)) {
+      const external =
+        state.externalEdits !== previous.externalEdits && state.externalEdits.length > 0;
+      if (
+        !fromEditor &&
+        text !== synced &&
+        (state.path !== previous.path || !view.hasFocus || external)
+      ) {
         clearTimeout(timer);
         synced = text;
         replacing = true;

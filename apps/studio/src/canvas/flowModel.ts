@@ -24,6 +24,8 @@ export interface ElementNodeData extends Record<string, unknown> {
   issues: Issue[];
   /** True while its name is being edited on the canvas. */
   editing: boolean;
+  /** Just changed on disk by someone else (an agent); highlighted for a moment. */
+  externallyEdited: boolean;
 }
 
 export interface RelationEdgeData extends Record<string, unknown> {
@@ -33,6 +35,7 @@ export interface RelationEdgeData extends Record<string, unknown> {
   route: RoutedEdge;
   theme: Theme;
   issues: Issue[];
+  externallyEdited: boolean;
 }
 
 /** What else the canvas shows besides the diagram itself. */
@@ -41,6 +44,8 @@ export interface CanvasState {
   issues: ReadonlyMap<string, Issue[]>;
   /** Id of the element whose name is being edited, if any. */
   editing?: string | null;
+  /** Ids changed on disk by someone else, to highlight. */
+  externalEdits?: ReadonlySet<string>;
 }
 
 export type ElementNode = Node<ElementNodeData, 'element'>;
@@ -50,7 +55,7 @@ export function buildNodes(
   doc: DiagramDocument,
   layout: LayoutResult,
   theme: Theme,
-  { selection, issues, editing = null }: CanvasState,
+  { selection, issues, editing = null, externalEdits = new Set() }: CanvasState,
 ): ElementNode[] {
   return doc.elements.flatMap((element): ElementNode[] => {
     const box = layout.nodes[element.id];
@@ -81,6 +86,7 @@ export function buildNodes(
           pinned: pin !== undefined,
           issues: issues.get(element.id) ?? [],
           editing: editing === element.id,
+          externallyEdited: externalEdits.has(element.id),
         },
       },
     ];
@@ -91,7 +97,7 @@ export function buildEdges(
   doc: DiagramDocument,
   layout: LayoutResult,
   theme: Theme,
-  { selection, issues }: CanvasState,
+  { selection, issues, externalEdits = new Set() }: CanvasState,
 ): RelationEdge[] {
   return doc.relations.flatMap((relation): RelationEdge[] => {
     const route = layout.edges[relation.id];
@@ -103,7 +109,14 @@ export function buildEdges(
         source: relation.from,
         target: relation.to,
         selected: selection.has(relation.id),
-        data: { relation, doc, route, theme, issues: issues.get(relation.id) ?? [] },
+        data: {
+          relation,
+          doc,
+          route,
+          theme,
+          issues: issues.get(relation.id) ?? [],
+          externallyEdited: externalEdits.has(relation.id),
+        },
       },
     ];
   });

@@ -77,13 +77,15 @@ function Canvas() {
   // drag positions in them). They are rebuilt from the document whenever it or its layout changes.
   const issues = useStudio((s) => s.issues);
   const [editing, setEditing] = useState<string | null>(null);
+  const externalEdits = useStudio((s) => s.externalEdits);
   const canvasState = useMemo(
     () => ({
       selection: new Set(selection),
       issues: doc ? issuesByItem(doc, issues) : new Map(),
       editing,
+      externalEdits: new Set(externalEdits),
     }),
-    [doc, selection, issues, editing],
+    [doc, selection, issues, editing, externalEdits],
   );
   const [nodes, setNodes] = useState<ElementNode[]>([]);
   const [edges, setEdges] = useState<RelationEdge[]>([]);

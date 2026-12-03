@@ -33,6 +33,13 @@ pnpm dstudio render examples/class-tienda-pedidos.diagram.yaml             # wri
 pnpm dstudio render examples/flowchart-devolucion.diagram.yaml --out proceso.png --theme dark
 pnpm dstudio render --help                             # every option
 ```n
+To edit a folder of diagrams in the studio with **live reload** (changes made by the CLI, an agent or a
+text editor appear on the canvas within a second), build once and run:
+
+```sh
+pnpm build
+pnpm dstudio studio docs/diagrams      # then open http://127.0.0.1:4321
+```n
 Commands for agents (and scripts) that change diagrams without writing YAML:
 
 ```sh

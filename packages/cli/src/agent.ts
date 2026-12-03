@@ -213,7 +213,8 @@ export async function createDiagram(
 export function parseOpsJson(text: string): unknown[] {
   let value: unknown;
   try {
-    value = JSON.parse(text);
+    // Windows tools (PowerShell's Set-Content, Notepad) often start UTF-8 files with a BOM.
+    value = JSON.parse(text.charCodeAt(0) === 0xfeff ? text.slice(1) : text);
   } catch (error) {
     throw new AgentError(
       `The operations are not valid JSON (${error instanceof Error ? error.message : String(error)}).`,

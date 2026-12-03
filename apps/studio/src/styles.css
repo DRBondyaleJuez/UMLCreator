@@ -540,3 +540,53 @@ fieldset.field legend {
   font-size: var(--ds-font-size-sm);
   margin-left: var(--ds-space-md);
 }
+
+/* Live reload. */
+.conflict-banner {
+  position: absolute;
+  top: var(--ds-space-sm);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  gap: var(--ds-space-sm);
+  align-items: center;
+  padding: var(--ds-space-sm) var(--ds-space-md);
+  background: var(--ds-color-surface);
+  border: 1px solid var(--ds-status-warning);
+  border-radius: var(--ds-radius-md);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.15);
+  font-size: var(--ds-font-size-sm);
+}
+
+@keyframes ds-agent-flash {
+  from {
+    box-shadow: 0 0 0 6px var(--ds-status-success);
+  }
+  to {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+.ds-node.agent-edited {
+  border-radius: var(--ds-radius-sm);
+  animation: ds-agent-flash 2s ease-out;
+}
+
+.ds-agent-badge {
+  position: absolute;
+  top: -20px;
+  left: 0;
+  white-space: nowrap;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 8px;
+  color: #ffffff;
+  background: var(--ds-status-success);
+}
+
+.ds-edge.agent-edited .ds-line {
+  stroke: var(--ds-status-success);
+  stroke-width: 2.5;
+}

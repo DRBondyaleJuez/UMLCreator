@@ -22,3 +22,5 @@ export type {
 } from './agent.js';
 export { dstudioCommand, installSkill, SKILL_NAME, skillSourcePath } from './skill.js';
 export type { InstallResult } from './skill.js';
+export { startStudioServer, STUDIO_DIST } from './studioServer.js';
+export type { StudioServer, StudioServerOptions, WorkspaceEvent } from './studioServer.js';

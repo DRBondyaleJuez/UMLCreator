@@ -21,7 +21,8 @@ import {
 } from '@diagram/core';
 import { useStore } from 'zustand';
 import { createStore } from 'zustand/vanilla';
-import type { WorkspaceBackend } from './workspace/backend.js';
+import { changedIds } from './editing/diff.js';
+import type { WorkspaceBackend, WorkspaceEvent } from './workspace/backend.js';
 
 export interface LoadFailure {
   path: string;
@@ -54,6 +55,10 @@ export interface StudioState {
   selection: string[];
   /** Problems in source text that could not be applied; null when the text is in sync. */
   sourceIssues: Issue[] | null;
+  /** The open file changed on disk while you had unsaved edits: which version to keep? */
+  conflict: { path: string; text: string } | null;
+  /** Ids just changed on disk by someone else (an agent); highlighted for a moment. */
+  externalEdits: string[];
   /** Inverse batches; the last one undoes the most recent change. */
   undoStack: Operation[][];
   redoStack: Operation[][];
@@ -69,6 +74,8 @@ export interface StudioState {
    * operation, so it can be undone); invalid text leaves the canvas as it was and is reported.
    */
   applyText(text: string): { applied: boolean; issues: Issue[] };
+  /** Answer a conflict: load the version on disk, or keep yours (saving will overwrite it). */
+  resolveConflict(choice: 'theirs' | 'mine'): void;
   select(ids: string[]): void;
   save(): Promise<void>;
   setAutosave(on: boolean): void;
@@ -90,6 +97,8 @@ const empty = {
   message: null,
   selection: [],
   sourceIssues: null,
+  conflict: null,
+  externalEdits: [],
   undoStack: [],
   redoStack: [],
 } satisfies Partial<StudioState>;
@@ -100,17 +109,85 @@ const HISTORY_LIMIT = 200;
 export interface StudioStoreOptions {
   /** Milliseconds between the last change and an automatic save. */
   autosaveDelay?: number;
+  /** How long items changed on disk stay highlighted. */
+  highlightMs?: number;
 }
 
-export function createStudioStore({ autosaveDelay = 1000 }: StudioStoreOptions = {}) {
+export function createStudioStore({
+  autosaveDelay = 1000,
+  highlightMs = 2000,
+}: StudioStoreOptions = {}) {
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let highlightTimer: ReturnType<typeof setTimeout> | undefined;
+  let stopWatching: (() => void) | undefined;
 
   return createStore<StudioState>()((set, get) => {
     const scheduleAutosave = () => {
       clearTimeout(timer);
-      const { autosave, backend, dirty } = get();
-      if (!autosave || !dirty || !backend?.canWriteInPlace) return;
+      const { autosave, backend, dirty, conflict } = get();
+      // Never autosave over a version on disk you haven't chosen to replace.
+      if (!autosave || !dirty || conflict || !backend?.canWriteInPlace) return;
       timer = setTimeout(() => void get().save(), autosaveDelay);
+    };
+
+    /** Shows the version on disk: one undoable step, saved state, changed items highlighted. */
+    const loadExternal = (path: string, text: string) => {
+      const result = readDiagram(text);
+      const { doc, undoStack } = get();
+      if (!result.ok || !result.doc || !doc) {
+        set({
+          message: `${path} changed on disk but can't be read; showing the last valid version.`,
+        });
+        return;
+      }
+      const applied = applyOps(doc, [{ op: 'replaceDocument', document: result.doc }], {
+        allowNewErrors: true,
+      });
+      if (!applied.ok) return;
+      const canonical = writeDiagram(result.doc, { leadingComment: result.leadingComment });
+      const edited = changedIds(doc, result.doc);
+      set({
+        doc: applied.doc,
+        leadingComment: result.leadingComment,
+        issues: validateDiagram(applied.doc),
+        savedText: canonical,
+        dirty: false,
+        saveState: 'saved',
+        conflict: null,
+        sourceIssues: null,
+        undoStack: [...undoStack, applied.inverseOps].slice(-HISTORY_LIMIT),
+        redoStack: [],
+        externalEdits: edited,
+        message: `${path} was changed on disk${edited.length ? `: ${edited.length} items updated` : ''}.`,
+      });
+      clearTimeout(highlightTimer);
+      highlightTimer = setTimeout(() => set({ externalEdits: [] }), highlightMs);
+    };
+
+    const onWorkspaceEvent = async (event: WorkspaceEvent) => {
+      const state = get();
+      if (event.type !== 'changed') {
+        const files = await state.backend?.list();
+        if (files) set({ files });
+        return;
+      }
+      if (event.path !== state.path) return;
+      const result = readDiagram(event.text);
+      const theirs = result.doc
+        ? writeDiagram(result.doc, { leadingComment: result.leadingComment })
+        : event.text;
+      // Our own save coming back, or the same content: nothing to do.
+      if (theirs === state.savedText || theirs === state.text()) return;
+      if (!state.doc && result.ok) {
+        await state.openFile(event.path);
+        return;
+      }
+      if (state.dirty) {
+        clearTimeout(timer);
+        set({ conflict: { path: event.path, text: event.text } });
+        return;
+      }
+      loadExternal(event.path, event.text);
     };
 
     /** Installs a new document after a successful batch and records its undo/redo. */
@@ -144,6 +221,8 @@ export function createStudioStore({ autosaveDelay = 1000 }: StudioStoreOptions =
 
       async openWorkspace(backend) {
         clearTimeout(timer);
+        stopWatching?.();
+        stopWatching = backend.watch?.((event) => void onWorkspaceEvent(event));
         const files = await backend.list();
         set({
           ...empty,
@@ -166,6 +245,8 @@ export function createStudioStore({ autosaveDelay = 1000 }: StudioStoreOptions =
           redoStack: [],
           dirty: false,
           sourceIssues: null,
+          conflict: null,
+          externalEdits: [],
         };
         if (!result.ok || !result.doc) {
           set({
@@ -277,6 +358,27 @@ export function createStudioStore({ autosaveDelay = 1000 }: StudioStoreOptions =
           return { applied: false, issues: applied?.issues ?? result.issues };
         }
         return { applied: true, issues: result.issues };
+      },
+
+      resolveConflict(choice) {
+        const { conflict } = get();
+        if (!conflict) return;
+        if (choice === 'theirs') {
+          loadExternal(conflict.path, conflict.text);
+          return;
+        }
+        // Keep yours: the disk version becomes the "saved" baseline, so yours counts as unsaved
+        // and the next save (or autosave) replaces it.
+        const result = readDiagram(conflict.text);
+        set({
+          conflict: null,
+          savedText: result.doc
+            ? writeDiagram(result.doc, { leadingComment: result.leadingComment })
+            : conflict.text,
+          dirty: true,
+          saveState: 'unsaved',
+        });
+        scheduleAutosave();
       },
 
       select(ids) {

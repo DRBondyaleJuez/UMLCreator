@@ -123,6 +123,10 @@ describe('agent commands', () => {
       '[{"op":"addElement","element":{"id":"inicio","kind":"start","name":"Inicio"}}]',
     );
     expect((await run(['ops', 'f.diagram.yaml', '--ops', '@ops.json'], dir)).code).toBe(EXIT.ok);
+    // A file written by PowerShell starts with a byte-order mark; that must work too.
+    const bom = String.fromCharCode(0xfeff);
+    writeFileSync(join(dir, 'bom.json'), `${bom}[{"op":"setMeta","changes":{"title":"Con BOM"}}]`);
+    expect((await run(['ops', 'f.diagram.yaml', '--ops', '@bom.json'], dir)).code).toBe(EXIT.ok);
     const stdin = '[{"op":"addElement","element":{"id":"fin","kind":"end","name":"Fin"}}]';
     expect((await run(['ops', 'f.diagram.yaml', '--ops', '@-'], dir, stdin)).code).toBe(EXIT.ok);
     const doc = readDiagram(readFileSync(join(dir, 'f.diagram.yaml'), 'utf8')).doc!;

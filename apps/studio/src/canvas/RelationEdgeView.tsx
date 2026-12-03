@@ -27,7 +27,7 @@ export const RelationEdgeView = memo(function RelationEdgeView({
   const to = current(useInternalNode(target));
   if (!data || !from || !to) return null;
 
-  const { relation, doc, route, theme, issues } = data;
+  const { relation, doc, route, theme, issues, externallyEdited } = data;
   const edge = from.moved || to.moved ? straightEdge(route, from.rect, to.rect) : route;
   const drawn = renderRelationSvg(
     doc,
@@ -41,7 +41,7 @@ export const RelationEdgeView = memo(function RelationEdgeView({
 
   return (
     <g
-      className={`ds-edge${issues.some((i) => i.severity === 'error') ? ' has-error' : issues.length ? ' has-warning' : ''}`}
+      className={`ds-edge${issues.some((i) => i.severity === 'error') ? ' has-error' : issues.length ? ' has-warning' : ''}${externallyEdited ? ' agent-edited' : ''}`}
       data-id={relation.id}
     >
       {issues.length > 0 && <title>{issues.map((i) => i.message).join('\n')}</title>}

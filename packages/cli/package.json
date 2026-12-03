@@ -22,6 +22,11 @@
     "@diagram/render": "workspace:*",
     "@expo-google-fonts/inter": "0.2.3",
     "@resvg/resvg-js": "2.6.2",
-    "commander": "12.1.0"
+    "chokidar": "3.6.0",
+    "commander": "12.1.0",
+    "ws": "8.18.0"
+  },
+  "devDependencies": {
+    "@types/ws": "8.5.13"
   }
 }

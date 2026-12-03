@@ -24,6 +24,7 @@ import {
 } from './agent.js';
 import { svgToPng } from './png.js';
 import { installSkill } from './skill.js';
+import { startStudioServer } from './studioServer.js';
 
 export interface CliIo {
   /** Directory relative paths are resolved against. */
@@ -384,6 +385,25 @@ export function createProgram(io: CliIo, setExit: (code: number) => void): Comma
         if (!result.ok) setExit(EXIT.diagramErrors);
       } catch (error) {
         setExit(reportError(io, error, flags.json));
+      }
+    });
+
+  program
+    .command('studio')
+    .description('open the studio on a folder, with live reload of changes made on disk')
+    .argument('[folder]', 'folder with *.diagram.yaml files', '.')
+    .option('--port <n>', 'port to listen on', (value) => Number(value), 4321)
+    .action(async (folder: string, flags: { port: number }) => {
+      try {
+        const server = await startStudioServer({ root: resolve(io.cwd, folder), port: flags.port });
+        io.stdout(
+          `Diagram Studio is running at ${server.url}\nWatching ${resolve(io.cwd, folder)} for changes. Press Ctrl+C to stop.\n`,
+        );
+      } catch (error) {
+        io.stderr(
+          `Could not start the studio: ${error instanceof Error ? error.message : String(error)}\n    fix: choose another port with --port, or stop the program using ${flags.port}.\n`,
+        );
+        setExit(EXIT.failure);
       }
     });
 

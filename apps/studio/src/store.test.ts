@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createStudioStore } from './store.js';
-import { memoryBackend } from './workspace/backend.js';
+import { memoryBackend, type WorkspaceEvent } from './workspace/backend.js';
 
 const tienda = readFileSync(
   new URL('../../../examples/class-tienda-pedidos.diagram.yaml', import.meta.url),
@@ -251,5 +251,104 @@ describe('source text', () => {
     const reformatted = store.getState().text().replace('direction: right', 'direction:   right');
     store.getState().applyText(reformatted);
     expect(store.getState().undoStack).toEqual([]);
+  });
+});
+
+describe('live reload', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  /** A workspace whose files can change "on disk", like the dstudio server reports. */
+  function watched() {
+    const writes: string[] = [];
+    const backend = memoryBackend(
+      'Servidor',
+      { 'a.diagram.yaml': proceso },
+      {
+        onWrite: (_path, text) => writes.push(text),
+      },
+    );
+    let emit: (event: WorkspaceEvent) => void = () => undefined;
+    backend.watch = (listener) => {
+      emit = listener;
+      return () => undefined;
+    };
+    const store = createStudioStore({ highlightMs: 2000 });
+    const changeOnDisk = async (text: string) => {
+      await backend.write('a.diagram.yaml', text);
+      writes.pop(); // not the studio's own save
+      emit({ type: 'changed', path: 'a.diagram.yaml', text });
+      await Promise.resolve();
+    };
+    return { store, backend, writes, changeOnDisk, emit: (event: WorkspaceEvent) => emit(event) };
+  }
+
+  it('shows a change made on disk and highlights what changed for two seconds', async () => {
+    vi.useFakeTimers();
+    const { store, backend, changeOnDisk } = watched();
+    await store.getState().openWorkspace(backend);
+    await changeOnDisk(proceso.replace('name: Procesar reembolso', 'name: Reembolsar'));
+    expect(store.getState().doc?.elements.find((e) => e.id === 'reembolso')?.name).toBe(
+      'Reembolsar',
+    );
+    expect(store.getState()).toMatchObject({ dirty: false, externalEdits: ['reembolso'] });
+    await vi.advanceTimersByTimeAsync(2100);
+    expect(store.getState().externalEdits).toEqual([]);
+    // The agent's change can be undone like any other.
+    store.getState().undo();
+    expect(store.getState().doc?.elements.find((e) => e.id === 'reembolso')?.name).toBe(
+      'Procesar reembolso',
+    );
+  });
+
+  it('ignores its own save coming back from the watcher', async () => {
+    const { store, backend, emit } = watched();
+    await store.getState().openWorkspace(backend);
+    store.getState().apply([{ op: 'setMeta', changes: { title: 'Mío' } }]);
+    await store.getState().save();
+    emit({ type: 'changed', path: 'a.diagram.yaml', text: store.getState().text() });
+    await Promise.resolve();
+    expect(store.getState()).toMatchObject({
+      conflict: null,
+      externalEdits: [],
+      undoStack: [expect.anything()],
+    });
+  });
+
+  it('asks instead of overwriting unsaved edits, and never autosaves over the disk version', async () => {
+    vi.useFakeTimers();
+    const { store, backend, writes, changeOnDisk } = watched();
+    await store.getState().openWorkspace(backend);
+    store.getState().apply([{ op: 'setMeta', changes: { title: 'Mío' } }]);
+    await changeOnDisk(proceso.replace('title: Proceso de devolución', 'title: Suyo'));
+    expect(store.getState().conflict?.path).toBe('a.diagram.yaml');
+    expect(store.getState().doc?.title).toBe('Mío');
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(writes).toEqual([]); // autosave waited for the answer
+
+    store.getState().resolveConflict('mine');
+    expect(store.getState()).toMatchObject({ conflict: null, dirty: true });
+    await vi.advanceTimersByTimeAsync(1100);
+    expect(writes.at(-1)).toContain('title: Mío');
+  });
+
+  it('loads their version when asked', async () => {
+    const { store, backend, changeOnDisk } = watched();
+    await store.getState().openWorkspace(backend);
+    store.getState().apply([{ op: 'setMeta', changes: { title: 'Mío' } }]);
+    await changeOnDisk(proceso.replace('title: Proceso de devolución', 'title: Suyo'));
+    store.getState().resolveConflict('theirs');
+    expect(store.getState()).toMatchObject({ conflict: null, dirty: false });
+    expect(store.getState().doc?.title).toBe('Suyo');
+  });
+
+  it('updates the file list when diagrams are added on disk', async () => {
+    const { store, backend, emit } = watched();
+    await store.getState().openWorkspace(backend);
+    await backend.write('nuevo.diagram.yaml', proceso);
+    emit({ type: 'added', path: 'nuevo.diagram.yaml' });
+    await new Promise((done) => setTimeout(done, 0));
+    expect(store.getState().files).toEqual(['a.diagram.yaml', 'nuevo.diagram.yaml']);
   });
 });

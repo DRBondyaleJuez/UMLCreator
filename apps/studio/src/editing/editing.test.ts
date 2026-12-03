@@ -8,6 +8,7 @@ import {
   newRelationOps,
   uniqueId,
 } from './create.js';
+import { changedIds } from './diff.js';
 import {
   displayValue,
   elementFields,
@@ -117,5 +118,21 @@ describe('creating on the canvas', () => {
     const byItem = issuesByItem(broken, validateDiagram(broken));
     expect(byItem.get('pedido')?.[0]?.code).toBe('duplicate-id');
     expect(byItem.get('fantasma')?.[0]?.code).toBe('stale-pin');
+  });
+});
+
+describe('changedIds', () => {
+  it('lists new and modified elements and relations', () => {
+    const after = {
+      ...tienda,
+      elements: tienda.elements.map((e) => (e.id === 'pedido' ? { ...e, name: 'Orden' } : e)),
+      relations: [
+        ...tienda.relations,
+        { id: 'nueva', kind: 'dependency' as const, from: 'pedido', to: 'producto' },
+      ],
+    };
+    expect(changedIds(tienda, after)).toEqual(['pedido', 'nueva']);
+    expect(changedIds(tienda, tienda)).toEqual([]);
+    expect(changedIds(null, tienda)).toHaveLength(7);
   });
 });

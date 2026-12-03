@@ -13,7 +13,18 @@ export interface WorkspaceBackend {
   list(): Promise<string[]>;
   read(path: string): Promise<string>;
   write(path: string, text: string): Promise<void>;
+  /**
+   * Calls `listener` when files change outside the studio (an agent, the CLI, a text editor).
+   * Returns a function that stops watching. Only the `dstudio studio` server can do this.
+   */
+  watch?(listener: (event: WorkspaceEvent) => void): () => void;
 }
+
+/** A change on disk, as pushed by the `dstudio studio` server. */
+export type WorkspaceEvent =
+  | { type: 'changed'; path: string; text: string }
+  | { type: 'added'; path: string }
+  | { type: 'removed'; path: string };
 
 export const DIAGRAM_FILE = /\.diagram\.ya?ml$/i;
 
