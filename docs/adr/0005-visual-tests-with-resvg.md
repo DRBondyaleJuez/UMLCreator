@@ -36,4 +36,4 @@ using the embedded Inter font and no system fonts.
 - Tests run in about a second, offline, identically on Windows and Linux.
 - Images show what resvg draws, which is what PNG exports contain. Browser-specific differences
   (CSS variables, fallback fonts) are not covered until phase 3 adds browser tests.
-- `pnpm test -u` updates both kinds of snapshot; CONTRIBUTING.md explains when to use it.
+- `pnpm test:update` updates both kinds of snapshot; CONTRIBUTING.md explains when to use it.

@@ -339,6 +339,59 @@ export const StateDocumentSchema = documentSchema(
   {},
 );
 
+// Package ------------------------------------------------------------------------------------
+
+export const PACKAGE_ELEMENT_KINDS = ['package', 'class', 'interface'] as const;
+export const PACKAGE_RELATION_KINDS = ['dependency', 'import'] as const;
+export const PackageElementSchema = elementSchema(PACKAGE_ELEMENT_KINDS, {
+  stereotype: z.string().optional(),
+});
+export const PackageRelationSchema = relationSchema(PACKAGE_RELATION_KINDS, {});
+export const PackageDocumentSchema = documentSchema(
+  'package',
+  PackageElementSchema,
+  PackageRelationSchema,
+  {},
+);
+
+// Deployment ---------------------------------------------------------------------------------
+
+export const DEPLOYMENT_ELEMENT_KINDS = [
+  'node',
+  'device',
+  'environment',
+  'artifact',
+  'database',
+] as const;
+export const DEPLOYMENT_RELATION_KINDS = ['communication', 'dependency'] as const;
+export const DeploymentElementSchema = elementSchema(DEPLOYMENT_ELEMENT_KINDS, {
+  stereotype: z.string().optional(),
+  ...technology,
+});
+export const DeploymentRelationSchema = relationSchema(DEPLOYMENT_RELATION_KINDS, technology);
+export const DeploymentDocumentSchema = documentSchema(
+  'deployment',
+  DeploymentElementSchema,
+  DeploymentRelationSchema,
+  {},
+);
+
+// Object -------------------------------------------------------------------------------------
+
+export const OBJECT_ELEMENT_KINDS = ['object'] as const;
+export const OBJECT_RELATION_KINDS = ['link'] as const;
+export const ObjectElementSchema = elementSchema(OBJECT_ELEMENT_KINDS, {
+  /** Slot values, one per line: "total = 25.50". */
+  attributes: z.array(z.string()).optional(),
+});
+export const ObjectRelationSchema = relationSchema(OBJECT_RELATION_KINDS, {});
+export const ObjectDocumentSchema = documentSchema(
+  'object',
+  ObjectElementSchema,
+  ObjectRelationSchema,
+  {},
+);
+
 // ---------------------------------------------------------------------------------------------
 // The document
 // ---------------------------------------------------------------------------------------------
@@ -352,6 +405,9 @@ export const DiagramDocumentSchema = z.discriminatedUnion('type', [
   SequenceDocumentSchema,
   ActivityDocumentSchema,
   StateDocumentSchema,
+  PackageDocumentSchema,
+  DeploymentDocumentSchema,
+  ObjectDocumentSchema,
 ]);
 
 export type Point = z.infer<typeof PointSchema>;

@@ -34,7 +34,7 @@ Every file in `examples/` is rendered in the light and the dark theme.
      snapshots, look at the new images, and commit them with the code change.
 
 ```sh
-pnpm test -u
+pnpm test:update
 git diff --stat packages/render/src/__snapshots__/
 ```
 

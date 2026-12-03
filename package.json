@@ -12,6 +12,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:update": "vitest run -u",
     "bench": "vitest bench --run",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

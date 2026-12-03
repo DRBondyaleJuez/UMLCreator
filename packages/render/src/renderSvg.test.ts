@@ -200,3 +200,25 @@ describe('sequence diagrams', () => {
     expect(svg).toContain('>¡Pago rechazado! Prueba otra tarjeta</text>');
   });
 });
+
+describe('structure diagrams', () => {
+  it('underlines object names and shows only their slots', async () => {
+    const svg = await renderDiagram(example('object-pedido.diagram.yaml'));
+    expect(svg).toContain('text-decoration="underline"');
+    expect(svg).toContain('>pedido1042 : Pedido</text>');
+    // Header plus one compartment: a single separator line per object.
+    const ana = svg.slice(
+      svg.indexOf('data-id="ana"'),
+      svg.indexOf('</g>', svg.indexOf('data-id="ana"')),
+    );
+    expect(ana.match(/ds-separator/g)).toHaveLength(1);
+  });
+
+  it('draws packages as folders and nodes in 3D, with technology on lines', async () => {
+    const packages = await renderDiagram(example('package-tienda.diagram.yaml'));
+    expect(packages).toContain('>«import»</text>');
+    const deployment = await renderDiagram(example('deployment-tienda.diagram.yaml'));
+    expect(deployment).toContain('>[HTTPS]</text>');
+    expect(deployment).toContain('>«executionEnvironment»</text>');
+  });
+});

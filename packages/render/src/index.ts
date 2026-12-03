@@ -9,6 +9,7 @@ export {
   labelFontSizes,
   MAX_LABEL_WIDTH,
   measureDocument,
+  relationCenterText,
   relationLabelSizes,
   wrapText,
 } from './geometry.js';

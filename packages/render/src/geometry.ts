@@ -11,6 +11,7 @@ import type {
   DiagramType,
 } from '@diagram/core';
 import type { LabelSize, LayoutSizes, Size } from '@diagram/layout';
+import { FOLDER_TAB, NODE_DEPTH } from './svg.js';
 import { measureLines, measureText, type FontWeight } from './text.js';
 import type { Theme } from './theme.js';
 import { elementVisual, relationVisual, type ElementVisual, type Shape } from './visual.js';
@@ -56,6 +57,7 @@ export interface ClassGeometry extends Size {
   stereotype?: string;
   name: string;
   italicName: boolean;
+  underlineName: boolean;
   headerHeight: number;
   /** Attributes, then methods. Empty when the class lists neither. */
   sections: ClassSection[];
@@ -87,6 +89,13 @@ export function wrapText(
   }
   lines.push(current);
   return lines;
+}
+
+/** Extra room above a container's title: a package's tab, a node's 3D top. */
+export function containerOffset(shape: Shape): number {
+  if (shape === 'folder') return FOLDER_TAB;
+  if (shape === 'node3d') return NODE_DEPTH;
+  return 0;
 }
 
 /** Height of the title strip at the top of a container. */
@@ -163,6 +172,11 @@ function shapeGeometry(
       height = Math.max(textHeight + 2 * padY, 52);
       textBox = { x: 0, y: 0, width: width - 22, height };
       break;
+    case 'document':
+      // Room on the right for the folded corner.
+      width = Math.max(textWidth + 2 * padX + 12, 120);
+      height = Math.max(textHeight + 2 * padY, 52);
+      break;
     case 'rounded':
       width = Math.max(textWidth + 2 * padX, 110);
       height = Math.max(textHeight + 2 * padY, minHeight);
@@ -189,13 +203,17 @@ function shapeGeometry(
       showText = false;
       break;
     case 'frame':
-    case 'lane': {
+    case 'lane':
+    case 'folder':
+    case 'node3d': {
       // A container: its title strip; the layout makes it big enough for what's inside.
-      const title = containerTitleHeight(theme);
+      // Packages have a tab above the title, nodes a 3D top.
+      const offset = containerOffset(shape);
+      const title = containerTitleHeight(theme) + smallHeight(above) + smallHeight(below);
       // Room on the right of the title for the studio's collapse button.
       width = Math.max(textWidth + 2 * theme.space.md + 28, 140);
-      height = title + theme.space.xl;
-      textBox = { x: theme.space.md, y: 0, width: width - 2 * theme.space.md, height: title };
+      height = offset + title + theme.space.xl;
+      textBox = { x: theme.space.md, y: offset, width: width - 2 * theme.space.md, height: title };
       align = 'top-left';
       break;
     }
@@ -238,8 +256,8 @@ function shapeGeometry(
   };
 }
 
-function classGeometry(element: ClassElement, theme: Theme): ClassGeometry {
-  const visual = elementVisual('class', element.kind);
+function classGeometry(type: DiagramType, element: ClassElement, theme: Theme): ClassGeometry {
+  const visual = elementVisual(type, element.kind);
   const padding = theme.space.md;
   const nameSize = theme.font.size.md;
   const stereotypeSize = theme.font.size.sm;
@@ -261,7 +279,8 @@ function classGeometry(element: ClassElement, theme: Theme): ClassGeometry {
   const sections: ClassSection[] = [];
   if (attributes.length > 0 || methods.length > 0) {
     let top = headerHeight;
-    for (const lines of [attributes, methods]) {
+    // Objects (underlined names) have slot values but no methods: one compartment only.
+    for (const lines of visual.underlineName ? [attributes] : [attributes, methods]) {
       const height =
         lines.length > 0 ? lines.length * memberLineHeight + 2 * sectionPadY : emptySection;
       sections.push({ top, height, lines: [...lines] });
@@ -281,6 +300,7 @@ function classGeometry(element: ClassElement, theme: Theme): ClassGeometry {
     ...(stereotype ? { stereotype } : {}),
     name: element.name,
     italicName: visual.italicName,
+    underlineName: visual.underlineName,
     headerHeight,
     sections,
     padding,
@@ -300,8 +320,25 @@ export function elementGeometry(
 ): ElementGeometry {
   const visual = elementVisual(type, element.kind);
   // Only class diagrams use class boxes, so the element is a class element here.
-  if (visual.shape === 'class-box') return classGeometry(element as ClassElement, theme);
+  if (visual.shape === 'class-box') return classGeometry(type, element as ClassElement, theme);
   return shapeGeometry(visual.shape, element, visual, theme);
+}
+
+/**
+ * The text in the middle of a line: its label (or the kind's implied one, like «include»), with
+ * its technology in brackets when it has one ("consulta [JDBC]").
+ */
+export function relationCenterText(
+  type: DiagramType,
+  relation: DiagramRelation,
+): string | undefined {
+  const label = relation.label ?? relationVisual(type, relation.kind).impliedLabel;
+  const technology =
+    'technology' in relation && typeof relation.technology === 'string'
+      ? `[${relation.technology}]`
+      : undefined;
+  const text = [label, technology].filter(Boolean).join(' ');
+  return text || undefined;
 }
 
 /** Font sizes for line labels: the middle label, and multiplicities at the ends. */
@@ -327,8 +364,7 @@ export function relationLabelSizes(
       width: Math.ceil(measureText(text, { size }) + 2 * pad),
       height: Math.ceil(size * theme.font.lineHeight + pad),
     });
-  const center =
-    relation.label ?? (type ? relationVisual(type, relation.kind).impliedLabel : undefined);
+  const center = type ? relationCenterText(type, relation) : relation.label;
   if (center) add('center', center, fonts.center, 4);
   if ('multiplicity' in relation && relation.multiplicity) {
     if (relation.multiplicity.from) add('tail', relation.multiplicity.from, fonts.end, 3);
@@ -341,8 +377,14 @@ export function relationLabelSizes(
 export function measureDocument(doc: DiagramDocument, theme: Theme): LayoutSizes {
   const elements: Record<string, Size> = {};
   for (const element of doc.elements) {
-    const { width, height } = elementGeometry(doc.type, element, theme);
-    elements[element.id] = { width, height };
+    const geometry = elementGeometry(doc.type, element, theme);
+    const { width, height } = geometry;
+    // Containers: the elements inside start below the title (and tab, or 3D top).
+    const paddingTop =
+      geometry.kind === 'shape' && geometry.align === 'top-left'
+        ? Math.ceil(geometry.textBox.y + geometry.textBox.height)
+        : undefined;
+    elements[element.id] = paddingTop ? { width, height, paddingTop } : { width, height };
   }
   const labels: Record<string, LabelSize[]> = {};
   for (const relation of doc.relations) {

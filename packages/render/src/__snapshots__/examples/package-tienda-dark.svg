@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="ds-root" width="524" height="932" viewBox="0 0 524 932" font-family="Inter, &apos;Segoe UI&apos;, system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" data-diagram-id="tienda-paquetes" data-diagram-type="package" data-theme="dark" role="img" aria-labelledby="ds-title">
+<title id="ds-title">Tienda online – paquetes</title><desc>Cómo se organiza el código de la tienda y qué paquete depende de cuál.</desc>
+<style>@supports (color: var(--ds-x)) {
+.ds-root text{font-family:var(--ds-font-family, Inter, 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif)}
+.ds-background{fill:var(--ds-color-background, #0f172a)}
+.ds-panel{fill:var(--ds-color-surface, #1e293b);stroke:var(--ds-color-border, #64748b)}
+.ds-text{fill:var(--ds-color-text, #f1f5f9)}
+.ds-muted{fill:var(--ds-color-text-muted, #cbd5e1)}
+.ds-line{stroke:var(--ds-color-line, #94a3b8)}
+.ds-marker-solid{fill:var(--ds-color-line, #94a3b8);stroke:var(--ds-color-line, #94a3b8)}
+.ds-marker-open{stroke:var(--ds-color-line, #94a3b8)}
+.ds-marker-hollow{fill:var(--ds-color-background, #0f172a);stroke:var(--ds-color-line, #94a3b8)}
+.ds-cat-1 .ds-shape{fill:var(--ds-cat-1-fill, #1e3a8a);stroke:var(--ds-cat-1-stroke, #93c5fd)}
+.ds-cat-1 .ds-separator{stroke:var(--ds-cat-1-stroke, #93c5fd)}
+.ds-cat-1 .ds-label{fill:var(--ds-cat-1-text, #f1f5f9)}
+.ds-cat-2 .ds-shape{fill:var(--ds-cat-2-fill, #14532d);stroke:var(--ds-cat-2-stroke, #86efac)}
+.ds-cat-2 .ds-separator{stroke:var(--ds-cat-2-stroke, #86efac)}
+.ds-cat-2 .ds-label{fill:var(--ds-cat-2-text, #f1f5f9)}
+.ds-cat-3 .ds-shape{fill:var(--ds-cat-3-fill, #78350f);stroke:var(--ds-cat-3-stroke, #fcd34d)}
+.ds-cat-3 .ds-separator{stroke:var(--ds-cat-3-stroke, #fcd34d)}
+.ds-cat-3 .ds-label{fill:var(--ds-cat-3-text, #f1f5f9)}
+.ds-cat-4 .ds-shape{fill:var(--ds-cat-4-fill, #4c1d95);stroke:var(--ds-cat-4-stroke, #c4b5fd)}
+.ds-cat-4 .ds-separator{stroke:var(--ds-cat-4-stroke, #c4b5fd)}
+.ds-cat-4 .ds-label{fill:var(--ds-cat-4-text, #f1f5f9)}
+.ds-cat-5 .ds-shape{fill:var(--ds-cat-5-fill, #881337);stroke:var(--ds-cat-5-stroke, #fda4af)}
+.ds-cat-5 .ds-separator{stroke:var(--ds-cat-5-stroke, #fda4af)}
+.ds-cat-5 .ds-label{fill:var(--ds-cat-5-text, #f1f5f9)}
+.ds-cat-6 .ds-shape{fill:var(--ds-cat-6-fill, #134e4a);stroke:var(--ds-cat-6-stroke, #5eead4)}
+.ds-cat-6 .ds-separator{stroke:var(--ds-cat-6-stroke, #5eead4)}
+.ds-cat-6 .ds-label{fill:var(--ds-cat-6-text, #f1f5f9)}
+.ds-cat-7 .ds-shape{fill:var(--ds-cat-7-fill, #7c2d12);stroke:var(--ds-cat-7-stroke, #fdba74)}
+.ds-cat-7 .ds-separator{stroke:var(--ds-cat-7-stroke, #fdba74)}
+.ds-cat-7 .ds-label{fill:var(--ds-cat-7-text, #f1f5f9)}
+.ds-cat-8 .ds-shape{fill:var(--ds-cat-8-fill, #334155);stroke:var(--ds-cat-8-stroke, #cbd5e1)}
+.ds-cat-8 .ds-separator{stroke:var(--ds-cat-8-stroke, #cbd5e1)}
+.ds-cat-8 .ds-label{fill:var(--ds-cat-8-text, #f1f5f9)}
+}</style>
+<defs>
+<marker id="ds-dark-arrow" viewBox="0 0 10 10" markerWidth="10" markerHeight="10" refX="10" refY="5" markerUnits="userSpaceOnUse" orient="auto"><path class="ds-marker-solid" d="M0,0 L10,5 L0,10 Z" fill="#94a3b8"/></marker>
+<marker id="ds-dark-arrow-start" viewBox="0 0 10 10" markerWidth="10" markerHeight="10" refX="0" refY="5" markerUnits="userSpaceOnUse" orient="auto"><g transform="translate(10 0) scale(-1 1)"><path class="ds-marker-solid" d="M0,0 L10,5 L0,10 Z" fill="#94a3b8"/></g></marker>
+<marker id="ds-dark-open-arrow" viewBox="0 0 11 10" markerWidth="11" markerHeight="10" refX="10" refY="5" markerUnits="userSpaceOnUse" orient="auto"><path class="ds-marker-open" d="M1,1 L10,5 L1,9" fill="none" stroke="#94a3b8" stroke-width="1.5"/></marker>
+<marker id="ds-dark-open-arrow-start" viewBox="0 0 11 10" markerWidth="11" markerHeight="10" refX="1" refY="5" markerUnits="userSpaceOnUse" orient="auto"><g transform="translate(11 0) scale(-1 1)"><path class="ds-marker-open" d="M1,1 L10,5 L1,9" fill="none" stroke="#94a3b8" stroke-width="1.5"/></g></marker>
+<marker id="ds-dark-hollow-triangle" viewBox="0 0 14 14" markerWidth="14" markerHeight="14" refX="13" refY="7" markerUnits="userSpaceOnUse" orient="auto"><path class="ds-marker-hollow" d="M1,1 L13,7 L1,13 Z" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5"/></marker>
+<marker id="ds-dark-hollow-triangle-start" viewBox="0 0 14 14" markerWidth="14" markerHeight="14" refX="1" refY="7" markerUnits="userSpaceOnUse" orient="auto"><g transform="translate(14 0) scale(-1 1)"><path class="ds-marker-hollow" d="M1,1 L13,7 L1,13 Z" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5"/></g></marker>
+<marker id="ds-dark-filled-diamond" viewBox="0 0 18 12" markerWidth="18" markerHeight="12" refX="17" refY="6" markerUnits="userSpaceOnUse" orient="auto"><path class="ds-marker-solid" d="M1,6 L9,1 L17,6 L9,11 Z" fill="#94a3b8" stroke="#94a3b8" stroke-width="1.5"/></marker>
+<marker id="ds-dark-filled-diamond-start" viewBox="0 0 18 12" markerWidth="18" markerHeight="12" refX="1" refY="6" markerUnits="userSpaceOnUse" orient="auto"><g transform="translate(18 0) scale(-1 1)"><path class="ds-marker-solid" d="M1,6 L9,1 L17,6 L9,11 Z" fill="#94a3b8" stroke="#94a3b8" stroke-width="1.5"/></g></marker>
+<marker id="ds-dark-hollow-diamond" viewBox="0 0 18 12" markerWidth="18" markerHeight="12" refX="17" refY="6" markerUnits="userSpaceOnUse" orient="auto"><path class="ds-marker-hollow" d="M1,6 L9,1 L17,6 L9,11 Z" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5"/></marker>
+<marker id="ds-dark-hollow-diamond-start" viewBox="0 0 18 12" markerWidth="18" markerHeight="12" refX="1" refY="6" markerUnits="userSpaceOnUse" orient="auto"><g transform="translate(18 0) scale(-1 1)"><path class="ds-marker-hollow" d="M1,6 L9,1 L17,6 L9,11 Z" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5"/></g></marker>
+</defs>
+<rect class="ds-background" width="524" height="932" fill="#0f172a"/>
+<text class="ds-text ds-title" x="24" y="44" font-size="20" font-weight="600" fill="#f1f5f9">Tienda online – paquetes</text>
+<g class="ds-diagram" transform="translate(24 64)">
+<g class="ds-relations">
+<g class="ds-relation" data-id="web-usa-servicios" data-kind="dependency">
+<path class="ds-line" d="M256,503 L256,528" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#ds-dark-open-arrow)"/>
+</g>
+<g class="ds-relation" data-id="servicios-usa-dominio" data-kind="dependency">
+<path class="ds-line" d="M32,668 L32,678 L265.17,678 L265.17,688" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#ds-dark-open-arrow)"/>
+</g>
+<g class="ds-relation" data-id="infraestructura-importa-dominio" data-kind="import">
+<path class="ds-line" d="M362.5,154 L362.5,688" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#ds-dark-open-arrow)"/>
+</g>
+<g class="ds-relation" data-id="banco-implementa-pasarela" data-kind="dependency">
+<path class="ds-line" d="M352.5,86 L352.5,179 L349.5,179 L349.5,264 L148.5,264 L148.5,513 L246,513 L246,578" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#ds-dark-open-arrow)"/>
+</g>
+</g>
+<g class="ds-elements">
+<g class="ds-element ds-cat-8" data-id="tienda" data-kind="package">
+<rect x="0" y="313" width="90" height="14" class="ds-shape" fill="#334155" stroke="#cbd5e1" stroke-width="1.5" fill-opacity="0.35"/><rect x="0" y="327" width="475.83" height="517" class="ds-shape" fill="#334155" stroke="#cbd5e1" stroke-width="1.5" fill-opacity="0.35"/>
+<text class="ds-label" x="12" y="349.9" font-size="14" font-weight="600" fill="#f1f5f9">tienda</text>
+</g>
+<g class="ds-element ds-cat-8" data-id="infraestructura" data-kind="package">
+<rect x="99.5" y="0" width="90" height="14" class="ds-shape" fill="#334155" stroke="#cbd5e1" stroke-width="1.5" fill-opacity="0.35"/><rect x="99.5" y="14" width="329" height="140" class="ds-shape" fill="#334155" stroke="#cbd5e1" stroke-width="1.5" fill-opacity="0.35"/>
+<text class="ds-label" x="111.5" y="36.9" font-size="14" font-weight="600" fill="#f1f5f9">infraestructura</text>
+</g>
+<g class="ds-element ds-cat-8" data-id="web" data-kind="package">
+<rect x="159.5" y="363" width="77.2" height="14" class="ds-shape" fill="#334155" stroke="#cbd5e1" stroke-width="1.5" fill-opacity="0.35"/><rect x="159.5" y="377" width="193" height="126" class="ds-shape" fill="#334155" stroke="#cbd5e1" stroke-width="1.5" fill-opacity="0.35"/>
+<text class="ds-label" x="171.5" y="399.9" font-size="14" font-weight="600" fill="#f1f5f9">web</text>
+</g>
+<g class="ds-element ds-cat-8" data-id="servicios" data-kind="package">
+<rect x="16" y="528" width="90" height="14" class="ds-shape" fill="#334155" stroke="#cbd5e1" stroke-width="1.5" fill-opacity="0.35"/><rect x="16" y="542" width="306" height="126" class="ds-shape" fill="#334155" stroke="#cbd5e1" stroke-width="1.5" fill-opacity="0.35"/>
+<text class="ds-label" x="28" y="564.9" font-size="14" font-weight="600" fill="#f1f5f9">servicios</text>
+</g>
+<g class="ds-element ds-cat-8" data-id="dominio" data-kind="package">
+<rect x="167.83" y="688" width="90" height="14" class="ds-shape" fill="#334155" stroke="#cbd5e1" stroke-width="1.5" fill-opacity="0.35"/><rect x="167.83" y="702" width="292" height="126" class="ds-shape" fill="#334155" stroke="#cbd5e1" stroke-width="1.5" fill-opacity="0.35"/>
+<text class="ds-label" x="179.83" y="724.9" font-size="14" font-weight="600" fill="#f1f5f9">dominio</text>
+</g>
+<g class="ds-element ds-cat-1" data-id="controlador-pedidos" data-kind="class">
+<rect x="175.5" y="413" width="161" height="36" rx="4" class="ds-shape" fill="#1e3a8a" stroke="#93c5fd" stroke-width="1.5"/>
+<text class="ds-label" x="256" y="435.7" font-size="14" font-weight="600" text-anchor="middle" fill="#f1f5f9">ControladorPedidos</text>
+</g>
+<g class="ds-element ds-cat-1" data-id="servicio-pedidos" data-kind="class">
+<rect x="32" y="586.5" width="134" height="36" rx="4" class="ds-shape" fill="#1e3a8a" stroke="#93c5fd" stroke-width="1.5"/>
+<text class="ds-label" x="99" y="609.2" font-size="14" font-weight="600" text-anchor="middle" fill="#f1f5f9">ServicioPedidos</text>
+</g>
+<g class="ds-element ds-cat-4" data-id="pasarela-pago" data-kind="interface">
+<rect x="186" y="578" width="120" height="53" rx="4" class="ds-shape" fill="#4c1d95" stroke="#c4b5fd" stroke-width="1.5"/>
+<text class="ds-label" x="246" y="598.6" font-size="12" text-anchor="middle" fill="#f1f5f9">«interface»</text>
+<text class="ds-label" x="246" y="617.5" font-size="14" font-weight="600" text-anchor="middle" fill="#f1f5f9">PasarelaPago</text>
+</g>
+<g class="ds-element ds-cat-1" data-id="pedido" data-kind="class">
+<rect x="183.83" y="738" width="120" height="36" rx="4" class="ds-shape" fill="#1e3a8a" stroke="#93c5fd" stroke-width="1.5"/>
+<text class="ds-label" x="243.83" y="760.7" font-size="14" font-weight="600" text-anchor="middle" fill="#f1f5f9">Pedido</text>
+</g>
+<g class="ds-element ds-cat-1" data-id="producto" data-kind="class">
+<rect x="323.83" y="738" width="120" height="36" rx="4" class="ds-shape" fill="#1e3a8a" stroke="#93c5fd" stroke-width="1.5"/>
+<text class="ds-label" x="383.83" y="760.7" font-size="14" font-weight="600" text-anchor="middle" fill="#f1f5f9">Producto</text>
+</g>
+<g class="ds-element ds-cat-1" data-id="repositorio-pedidos" data-kind="class">
+<rect x="115.5" y="50" width="157" height="36" rx="4" class="ds-shape" fill="#1e3a8a" stroke="#93c5fd" stroke-width="1.5"/>
+<text class="ds-label" x="194" y="72.7" font-size="14" font-weight="600" text-anchor="middle" fill="#f1f5f9">RepositorioPedidos</text>
+</g>
+<g class="ds-element ds-cat-1" data-id="cliente-banco" data-kind="class">
+<rect x="292.5" y="50" width="120" height="36" rx="4" class="ds-shape" fill="#1e3a8a" stroke="#93c5fd" stroke-width="1.5"/>
+<text class="ds-label" x="352.5" y="72.7" font-size="14" font-weight="600" text-anchor="middle" fill="#f1f5f9">ClienteBanco</text>
+</g>
+</g>
+<g class="ds-labels">
+<g class="ds-edge-label" data-for="infraestructura-importa-dominio" data-position="center">
+<rect class="ds-background" x="367.5" y="223" width="58" height="21" rx="4" fill="#0f172a" fill-opacity="0.9"/>
+<text class="ds-text" x="396.5" y="237.7" font-size="12" text-anchor="middle" fill="#f1f5f9">«import»</text>
+</g>
+<g class="ds-edge-label" data-for="banco-implementa-pasarela" data-position="center">
+<rect class="ds-background" x="271.5" y="223" width="74" height="21" rx="4" fill="#0f172a" fill-opacity="0.9"/>
+<text class="ds-text" x="308.5" y="237.7" font-size="12" text-anchor="middle" fill="#f1f5f9">implementa</text>
+</g>
+</g>
+</g>
+</svg>

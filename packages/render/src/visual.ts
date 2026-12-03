@@ -22,7 +22,10 @@ export type Shape =
   | 'bullseye'
   | 'bar'
   | 'choice'
-  | 'lane';
+  | 'lane'
+  | 'folder'
+  | 'node3d'
+  | 'document';
 
 /** Line-end symbols. Each points along the line, with its tip on the element's border. */
 export type Marker =
@@ -52,6 +55,8 @@ export interface ElementVisual {
   italicName: boolean;
   /** A container (group, system boundary...): drawn behind the elements inside it. */
   container: boolean;
+  /** UML underlines the names of objects (instances), e.g. "pedido1 : Pedido". */
+  underlineName: boolean;
   /** Name in the legend. */
   label: string;
 }
@@ -78,7 +83,8 @@ const element = (
   label,
   dashedBorder: false,
   italicName: false,
-  container: shape === 'frame' || shape === 'lane',
+  container: shape === 'frame' || shape === 'lane' || shape === 'folder' || shape === 'node3d',
+  underlineName: false,
   ...extra,
 });
 
@@ -141,6 +147,24 @@ export const ELEMENT_VISUALS: Record<DiagramType, Record<string, ElementVisual>>
     composite: element('frame', 5, 'Composite state'),
     choice: element('choice', 2, 'Choice'),
   },
+  package: {
+    package: element('folder', 7, 'Package'),
+    class: element('class-box', 0, 'Class'),
+    interface: element('class-box', 3, 'Interface', { impliedStereotype: 'interface' }),
+  },
+  deployment: {
+    node: element('node3d', 7, 'Node'),
+    device: element('node3d', 3, 'Device', { impliedStereotype: 'device' }),
+    environment: element('frame', 5, 'Execution environment', {
+      dashedBorder: true,
+      impliedStereotype: 'executionEnvironment',
+    }),
+    artifact: element('document', 0, 'Artifact', { impliedStereotype: 'artifact' }),
+    database: element('cylinder', 5, 'Database'),
+  },
+  object: {
+    object: element('class-box', 0, 'Object', { underlineName: true }),
+  },
 };
 
 export const RELATION_VISUALS: Record<DiagramType, Record<string, RelationVisual>> = {
@@ -175,6 +199,17 @@ export const RELATION_VISUALS: Record<DiagramType, Record<string, RelationVisual
   },
   state: {
     transition: relation('Transition', 'arrow'),
+  },
+  package: {
+    dependency: relation('Dependency', 'open-arrow', { dashed: true }),
+    import: relation('Import', 'open-arrow', { dashed: true, impliedLabel: '«import»' }),
+  },
+  deployment: {
+    communication: relation('Communication', 'none'),
+    dependency: relation('Dependency', 'open-arrow', { dashed: true }),
+  },
+  object: {
+    link: relation('Link', 'none'),
   },
 };
 

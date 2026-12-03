@@ -1,0 +1,69 @@
+# Where each part of the online shop runs, and how the machines talk.
+
+$schema: ../packages/core/schema/v1.json
+version: 1
+id: tienda-despliegue
+type: deployment
+title: Tienda online – despliegue
+description: Dónde se ejecuta cada parte de la tienda y cómo se comunican.
+
+elements:
+  - id: movil
+    kind: device
+    name: Teléfono del cliente
+  - id: app-movil
+    kind: artifact
+    name: tienda.apk
+    parent: movil
+  - id: nube
+    kind: node
+    name: Clúster Kubernetes
+    technology: AWS EKS
+  - id: pod-web
+    kind: node
+    name: Pod web
+    parent: nube
+  - id: nginx
+    kind: environment
+    name: nginx
+    parent: pod-web
+  - id: web-estatica
+    kind: artifact
+    name: web-app.zip
+    parent: nginx
+  - id: pod-api
+    kind: node
+    name: Pod API
+    parent: nube
+  - id: node-runtime
+    kind: environment
+    name: Node.js 22
+    parent: pod-api
+  - id: api
+    kind: artifact
+    name: api.js
+    parent: node-runtime
+  - id: servidor-bd
+    kind: node
+    name: Servidor de datos
+  - id: postgres
+    kind: database
+    name: PostgreSQL
+    parent: servidor-bd
+
+relations:
+  - id: movil-api
+    kind: communication
+    from: movil
+    to: pod-api
+    technology: HTTPS
+  - id: web-api
+    kind: communication
+    from: pod-web
+    to: pod-api
+    technology: HTTP
+  - id: api-bd
+    kind: communication
+    from: pod-api
+    to: servidor-bd
+    technology: TCP 5432

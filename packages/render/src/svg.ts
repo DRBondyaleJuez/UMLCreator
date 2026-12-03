@@ -51,6 +51,10 @@ export function parallelogramSkew(box: Pick<Box, 'width' | 'height'>): number {
 
 /** Height of a swimlane's name band; matches containerTitleHeight for the default theme. */
 export const LANE_HEADER = 36;
+/** Height of a package's tab. */
+export const FOLDER_TAB = 14;
+/** Depth of a deployment node's 3D top and side. */
+export const NODE_DEPTH = 10;
 
 /** One SVG element drawing `shape` in `box`. */
 export function shapeSvg(shape: Shape, box: Box, paint: ShapePaint): string {
@@ -173,6 +177,37 @@ export function shapeSvg(shape: Shape, box: Box, paint: ShapePaint): string {
       return (
         `<circle cx="${num(x + w / 2)}" cy="${num(y + h / 2)}" r="${num(r)}" ${common}/>` +
         `<circle cx="${num(x + w / 2)}" cy="${num(y + h / 2)}" r="${num(r - 5)}" ${solid}/>`
+      );
+    }
+    case 'folder': {
+      // A UML package: a tab on the top left, then the body.
+      const tab = Math.min(w * 0.4, 90);
+      return (
+        `<rect x="${num(x)}" y="${num(y)}" width="${num(tab)}" height="${FOLDER_TAB}" ${common}/>` +
+        `<rect x="${num(x)}" y="${num(y + FOLDER_TAB)}" width="${num(w)}" height="${num(h - FOLDER_TAB)}" ${common}/>`
+      );
+    }
+    case 'node3d': {
+      // A deployment node: a box seen slightly from above and the right.
+      const d = NODE_DEPTH;
+      return (
+        `<polygon points="${num(x)},${num(y + d)} ${num(x + d)},${num(y)} ${num(x + w)},${num(y)} ${num(x + w - d)},${num(y + d)}" ${common}/>` +
+        `<polygon points="${num(x + w - d)},${num(y + d)} ${num(x + w)},${num(y)} ${num(x + w)},${num(y + h - d)} ${num(x + w - d)},${num(y + h)}" ${common}/>` +
+        `<rect x="${num(x)}" y="${num(y + d)}" width="${num(w - d)}" height="${num(h - d)}" ${common}/>`
+      );
+    }
+    case 'document': {
+      // An artifact: a page with its top right corner folded.
+      const f = 12;
+      return (
+        polygon([
+          [x, y],
+          [x + w - f, y],
+          [x + w, y + f],
+          [x + w, y + h],
+          [x, y + h],
+        ]) +
+        `<path d="M${num(x + w - f)},${num(y)} V${num(y + f)} H${num(x + w)}" fill="none" ${common.replace(/fill="[^"]*"/, '')}/>`
       );
     }
     case 'bar': {
@@ -304,6 +339,7 @@ export interface TextOptions {
   className?: string;
   weight?: number;
   italic?: boolean;
+  underline?: boolean;
   anchor?: 'start' | 'middle' | 'end';
 }
 
@@ -316,6 +352,7 @@ export function textSvg(content: string, options: TextOptions): string {
     `font-size="${num(options.size)}"`,
     options.weight && options.weight !== 400 ? `font-weight="${options.weight}"` : '',
     options.italic ? 'font-style="italic"' : '',
+    options.underline ? 'text-decoration="underline"' : '',
     options.anchor && options.anchor !== 'start' ? `text-anchor="${options.anchor}"` : '',
     `fill="${options.fill}"`,
   ]

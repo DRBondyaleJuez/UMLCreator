@@ -8,7 +8,7 @@
  *    committed PNG, with a small tolerance for anti-aliasing differences between machines. This
  *    catches what a text diff can't show, like a box drawn on top of a label.
  *
- * To accept a change on purpose: `pnpm test -u` (see CONTRIBUTING.md).
+ * To accept a change on purpose: `pnpm test:update` (see CONTRIBUTING.md).
  */
 import { mkdirSync, readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -61,7 +61,7 @@ function compareImage(name: string, actualPng: Buffer): void {
   }
   if (!existsSync(baselineUrl)) {
     throw new Error(
-      `No baseline image ${fileURLToPath(baselineUrl)}. Run \`pnpm test -u\` locally and commit it.`,
+      `No baseline image ${fileURLToPath(baselineUrl)}. Run \`pnpm test:update\` locally and commit it.`,
     );
   }
   const expected = PNG.sync.read(readFileSync(baselineUrl));

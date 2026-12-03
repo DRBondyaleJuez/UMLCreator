@@ -198,6 +198,30 @@ appear left to right in the order of the file. Without lanes it is laid out like
 Relations: `transition`, labelled with the event (`pago aprobado`, `cancelar / reembolsar`).
 Transitions may start or end at a composite state.
 
+### `package`: how code is organised
+
+`package` (folder; **container**, and packages may contain packages), `class` and `interface`
+(boxes with just a name). Relations: `dependency` (dashed arrow) and `import` (dashed arrow
+labelled «import»). Lines may start or end at packages.
+
+### `deployment`: where software runs
+
+| Element kind  | Drawn as                  | Notes                                                        |
+| ------------- | ------------------------- | ------------------------------------------------------------ |
+| `node`        | 3D box                    | **container**: a server, VM, cluster or pod                  |
+| `device`      | 3D box, «device»          | **container**: a phone, laptop, sensor                       |
+| `environment` | dashed frame              | **container**: a runtime inside a node (JVM, Node.js, nginx) |
+| `artifact`    | page with a folded corner | something deployed: a file, package, image                   |
+| `database`    | cylinder                  |                                                              |
+
+Elements may have a `stereotype` and a `technology`. Relations: `communication` (plain line, put
+the protocol in `technology`: `HTTPS`) and `dependency`. Lines may connect nodes.
+
+### `object`: a snapshot of concrete objects
+
+`object` boxes with an underlined name (`pedido1042 : Pedido`) and slot values in `attributes`
+(`total = 59.90`). Relations: `link` (plain line, optional label).
+
 ## Style
 
 | Field    | Type    | Meaning                                                      |

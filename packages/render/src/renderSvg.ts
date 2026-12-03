@@ -13,6 +13,7 @@ import {
   labelFontSizes,
   measureDocument,
   type ClassGeometry,
+  relationCenterText,
   type ShapeGeometry,
 } from './geometry.js';
 import { legendEntries, renderLegend } from './legend.js';
@@ -300,6 +301,7 @@ function classBoxContents(
       size: g.nameSize,
       weight: theme.font.weight.bold,
       italic: g.italicName,
+      underline: g.underlineName,
       fill: family.text,
       anchor: 'middle',
       className: 'ds-label',
@@ -335,7 +337,7 @@ function edgeLabels(
 ): string[] {
   const fonts = labelFontSizes(theme);
   const texts: Record<string, string | undefined> = {
-    center: relation.label ?? relationVisual(type, relation.kind).impliedLabel,
+    center: relationCenterText(type, relation),
     tail: 'multiplicity' in relation ? relation.multiplicity?.from : undefined,
     head: 'multiplicity' in relation ? relation.multiplicity?.to : undefined,
   };

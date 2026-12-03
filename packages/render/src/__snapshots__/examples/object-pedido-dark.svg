@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="ds-root" width="423" height="879" viewBox="0 0 423 879" font-family="Inter, &apos;Segoe UI&apos;, system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" data-diagram-id="pedido-objetos" data-diagram-type="object" data-theme="dark" role="img" aria-labelledby="ds-title">
+<title id="ds-title">Un pedido concreto</title><desc>Los objetos de un pedido real en un momento dado: quién lo hizo y qué contiene.</desc>
+<style>@supports (color: var(--ds-x)) {
+.ds-root text{font-family:var(--ds-font-family, Inter, 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif)}
+.ds-background{fill:var(--ds-color-background, #0f172a)}
+.ds-panel{fill:var(--ds-color-surface, #1e293b);stroke:var(--ds-color-border, #64748b)}
+.ds-text{fill:var(--ds-color-text, #f1f5f9)}
+.ds-muted{fill:var(--ds-color-text-muted, #cbd5e1)}
+.ds-line{stroke:var(--ds-color-line, #94a3b8)}
+.ds-marker-solid{fill:var(--ds-color-line, #94a3b8);stroke:var(--ds-color-line, #94a3b8)}
+.ds-marker-open{stroke:var(--ds-color-line, #94a3b8)}
+.ds-marker-hollow{fill:var(--ds-color-background, #0f172a);stroke:var(--ds-color-line, #94a3b8)}
+.ds-cat-1 .ds-shape{fill:var(--ds-cat-1-fill, #1e3a8a);stroke:var(--ds-cat-1-stroke, #93c5fd)}
+.ds-cat-1 .ds-separator{stroke:var(--ds-cat-1-stroke, #93c5fd)}
+.ds-cat-1 .ds-label{fill:var(--ds-cat-1-text, #f1f5f9)}
+.ds-cat-2 .ds-shape{fill:var(--ds-cat-2-fill, #14532d);stroke:var(--ds-cat-2-stroke, #86efac)}
+.ds-cat-2 .ds-separator{stroke:var(--ds-cat-2-stroke, #86efac)}
+.ds-cat-2 .ds-label{fill:var(--ds-cat-2-text, #f1f5f9)}
+.ds-cat-3 .ds-shape{fill:var(--ds-cat-3-fill, #78350f);stroke:var(--ds-cat-3-stroke, #fcd34d)}
+.ds-cat-3 .ds-separator{stroke:var(--ds-cat-3-stroke, #fcd34d)}
+.ds-cat-3 .ds-label{fill:var(--ds-cat-3-text, #f1f5f9)}
+.ds-cat-4 .ds-shape{fill:var(--ds-cat-4-fill, #4c1d95);stroke:var(--ds-cat-4-stroke, #c4b5fd)}
+.ds-cat-4 .ds-separator{stroke:var(--ds-cat-4-stroke, #c4b5fd)}
+.ds-cat-4 .ds-label{fill:var(--ds-cat-4-text, #f1f5f9)}
+.ds-cat-5 .ds-shape{fill:var(--ds-cat-5-fill, #881337);stroke:var(--ds-cat-5-stroke, #fda4af)}
+.ds-cat-5 .ds-separator{stroke:var(--ds-cat-5-stroke, #fda4af)}
+.ds-cat-5 .ds-label{fill:var(--ds-cat-5-text, #f1f5f9)}
+.ds-cat-6 .ds-shape{fill:var(--ds-cat-6-fill, #134e4a);stroke:var(--ds-cat-6-stroke, #5eead4)}
+.ds-cat-6 .ds-separator{stroke:var(--ds-cat-6-stroke, #5eead4)}
+.ds-cat-6 .ds-label{fill:var(--ds-cat-6-text, #f1f5f9)}
+.ds-cat-7 .ds-shape{fill:var(--ds-cat-7-fill, #7c2d12);stroke:var(--ds-cat-7-stroke, #fdba74)}
+.ds-cat-7 .ds-separator{stroke:var(--ds-cat-7-stroke, #fdba74)}
+.ds-cat-7 .ds-label{fill:var(--ds-cat-7-text, #f1f5f9)}
+.ds-cat-8 .ds-shape{fill:var(--ds-cat-8-fill, #334155);stroke:var(--ds-cat-8-stroke, #cbd5e1)}
+.ds-cat-8 .ds-separator{stroke:var(--ds-cat-8-stroke, #cbd5e1)}
+.ds-cat-8 .ds-label{fill:var(--ds-cat-8-text, #f1f5f9)}
+}</style>
+<defs>
+<marker id="ds-dark-arrow" viewBox="0 0 10 10" markerWidth="10" markerHeight="10" refX="10" refY="5" markerUnits="userSpaceOnUse" orient="auto"><path class="ds-marker-solid" d="M0,0 L10,5 L0,10 Z" fill="#94a3b8"/></marker>
+<marker id="ds-dark-arrow-start" viewBox="0 0 10 10" markerWidth="10" markerHeight="10" refX="0" refY="5" markerUnits="userSpaceOnUse" orient="auto"><g transform="translate(10 0) scale(-1 1)"><path class="ds-marker-solid" d="M0,0 L10,5 L0,10 Z" fill="#94a3b8"/></g></marker>
+<marker id="ds-dark-open-arrow" viewBox="0 0 11 10" markerWidth="11" markerHeight="10" refX="10" refY="5" markerUnits="userSpaceOnUse" orient="auto"><path class="ds-marker-open" d="M1,1 L10,5 L1,9" fill="none" stroke="#94a3b8" stroke-width="1.5"/></marker>
+<marker id="ds-dark-open-arrow-start" viewBox="0 0 11 10" markerWidth="11" markerHeight="10" refX="1" refY="5" markerUnits="userSpaceOnUse" orient="auto"><g transform="translate(11 0) scale(-1 1)"><path class="ds-marker-open" d="M1,1 L10,5 L1,9" fill="none" stroke="#94a3b8" stroke-width="1.5"/></g></marker>
+<marker id="ds-dark-hollow-triangle" viewBox="0 0 14 14" markerWidth="14" markerHeight="14" refX="13" refY="7" markerUnits="userSpaceOnUse" orient="auto"><path class="ds-marker-hollow" d="M1,1 L13,7 L1,13 Z" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5"/></marker>
+<marker id="ds-dark-hollow-triangle-start" viewBox="0 0 14 14" markerWidth="14" markerHeight="14" refX="1" refY="7" markerUnits="userSpaceOnUse" orient="auto"><g transform="translate(14 0) scale(-1 1)"><path class="ds-marker-hollow" d="M1,1 L13,7 L1,13 Z" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5"/></g></marker>
+<marker id="ds-dark-filled-diamond" viewBox="0 0 18 12" markerWidth="18" markerHeight="12" refX="17" refY="6" markerUnits="userSpaceOnUse" orient="auto"><path class="ds-marker-solid" d="M1,6 L9,1 L17,6 L9,11 Z" fill="#94a3b8" stroke="#94a3b8" stroke-width="1.5"/></marker>
+<marker id="ds-dark-filled-diamond-start" viewBox="0 0 18 12" markerWidth="18" markerHeight="12" refX="1" refY="6" markerUnits="userSpaceOnUse" orient="auto"><g transform="translate(18 0) scale(-1 1)"><path class="ds-marker-solid" d="M1,6 L9,1 L17,6 L9,11 Z" fill="#94a3b8" stroke="#94a3b8" stroke-width="1.5"/></g></marker>
+<marker id="ds-dark-hollow-diamond" viewBox="0 0 18 12" markerWidth="18" markerHeight="12" refX="17" refY="6" markerUnits="userSpaceOnUse" orient="auto"><path class="ds-marker-hollow" d="M1,6 L9,1 L17,6 L9,11 Z" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5"/></marker>
+<marker id="ds-dark-hollow-diamond-start" viewBox="0 0 18 12" markerWidth="18" markerHeight="12" refX="1" refY="6" markerUnits="userSpaceOnUse" orient="auto"><g transform="translate(18 0) scale(-1 1)"><path class="ds-marker-hollow" d="M1,6 L9,1 L17,6 L9,11 Z" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5"/></g></marker>
+</defs>
+<rect class="ds-background" width="423" height="879" fill="#0f172a"/>
+<text class="ds-text ds-title" x="24" y="44" font-size="20" font-weight="600" fill="#f1f5f9">Un pedido concreto</text>
+<g class="ds-diagram" transform="translate(24 64)">
+<g class="ds-relations">
+<g class="ds-relation" data-id="ana-realiza" data-kind="link">
+<path class="ds-line" d="M114.83,82 L114.83,231" fill="none" stroke="#94a3b8" stroke-width="1.5" />
+</g>
+<g class="ds-relation" data-id="contiene-1" data-kind="link">
+<path class="ds-line" d="M87.5,329 L87.5,478" fill="none" stroke="#94a3b8" stroke-width="1.5" />
+</g>
+<g class="ds-relation" data-id="contiene-2" data-kind="link">
+<path class="ds-line" d="M142.17,329 L142.17,349 L295,349 L295,478" fill="none" stroke="#94a3b8" stroke-width="1.5" />
+</g>
+<g class="ds-relation" data-id="incluye-taza" data-kind="link">
+<path class="ds-line" d="M87.5,560 L87.5,709" fill="none" stroke="#94a3b8" stroke-width="1.5" />
+</g>
+<g class="ds-relation" data-id="incluye-camiseta" data-kind="link">
+<path class="ds-line" d="M295,560 L295,709" fill="none" stroke="#94a3b8" stroke-width="1.5" />
+</g>
+</g>
+<g class="ds-elements">
+<g class="ds-element ds-cat-1" data-id="ana" data-kind="object">
+<rect x="21.83" y="0" width="186" height="82" rx="4" class="ds-shape" fill="#1e3a8a" stroke="#93c5fd" stroke-width="1.5"/>
+<text class="ds-label" x="114.83" y="22.7" font-size="14" font-weight="600" text-decoration="underline" text-anchor="middle" fill="#f1f5f9">ana : Cliente</text>
+<line class="ds-separator" x1="21.83" y1="35.6" x2="207.83" y2="35.6" stroke="#93c5fd" stroke-width="1"/>
+<text class="ds-label" x="33.83" y="54.2" font-size="12" fill="#f1f5f9">nombre = &quot;Ana López&quot;</text>
+<text class="ds-label" x="33.83" y="71" font-size="12" fill="#f1f5f9">email = &quot;ana@example.com&quot;</text>
+</g>
+<g class="ds-element ds-cat-1" data-id="pedido-1042" data-kind="object">
+<rect x="32.83" y="231" width="164" height="98" rx="4" class="ds-shape" fill="#1e3a8a" stroke="#93c5fd" stroke-width="1.5"/>
+<text class="ds-label" x="114.83" y="253.7" font-size="14" font-weight="600" text-decoration="underline" text-anchor="middle" fill="#f1f5f9">pedido1042 : Pedido</text>
+<line class="ds-separator" x1="32.83" y1="266.6" x2="196.83" y2="266.6" stroke="#93c5fd" stroke-width="1"/>
+<text class="ds-label" x="44.83" y="285.2" font-size="12" fill="#f1f5f9">fecha = 2026-12-03</text>
+<text class="ds-label" x="44.83" y="302" font-size="12" fill="#f1f5f9">total = 59.90</text>
+<text class="ds-label" x="44.83" y="318.8" font-size="12" fill="#f1f5f9">estado = &quot;pagado&quot;</text>
+</g>
+<g class="ds-element ds-cat-1" data-id="item-1" data-kind="object">
+<rect x="12.5" y="478" width="150" height="82" rx="4" class="ds-shape" fill="#1e3a8a" stroke="#93c5fd" stroke-width="1.5"/>
+<text class="ds-label" x="87.5" y="500.7" font-size="14" font-weight="600" text-decoration="underline" text-anchor="middle" fill="#f1f5f9">item1 : ItemPedido</text>
+<line class="ds-separator" x1="12.5" y1="513.6" x2="162.5" y2="513.6" stroke="#93c5fd" stroke-width="1"/>
+<text class="ds-label" x="24.5" y="532.2" font-size="12" fill="#f1f5f9">cantidad = 2</text>
+<text class="ds-label" x="24.5" y="549" font-size="12" fill="#f1f5f9">precioUnitario = 19.95</text>
+</g>
+<g class="ds-element ds-cat-1" data-id="item-2" data-kind="object">
+<rect x="219" y="478" width="152" height="82" rx="4" class="ds-shape" fill="#1e3a8a" stroke="#93c5fd" stroke-width="1.5"/>
+<text class="ds-label" x="295" y="500.7" font-size="14" font-weight="600" text-decoration="underline" text-anchor="middle" fill="#f1f5f9">item2 : ItemPedido</text>
+<line class="ds-separator" x1="219" y1="513.6" x2="371" y2="513.6" stroke="#93c5fd" stroke-width="1"/>
+<text class="ds-label" x="231" y="532.2" font-size="12" fill="#f1f5f9">cantidad = 1</text>
+<text class="ds-label" x="231" y="549" font-size="12" fill="#f1f5f9">precioUnitario = 20.00</text>
+</g>
+<g class="ds-element ds-cat-1" data-id="taza" data-kind="object">
+<rect x="0" y="709" width="175" height="82" rx="4" class="ds-shape" fill="#1e3a8a" stroke="#93c5fd" stroke-width="1.5"/>
+<text class="ds-label" x="87.5" y="731.7" font-size="14" font-weight="600" text-decoration="underline" text-anchor="middle" fill="#f1f5f9">taza : Producto</text>
+<line class="ds-separator" x1="0" y1="744.6" x2="175" y2="744.6" stroke="#93c5fd" stroke-width="1"/>
+<text class="ds-label" x="12" y="763.2" font-size="12" fill="#f1f5f9">nombre = &quot;Taza cerámica&quot;</text>
+<text class="ds-label" x="12" y="780" font-size="12" fill="#f1f5f9">stock = 41</text>
+</g>
+<g class="ds-element ds-cat-1" data-id="camiseta" data-kind="object">
+<rect x="215" y="709" width="160" height="82" rx="4" class="ds-shape" fill="#1e3a8a" stroke="#93c5fd" stroke-width="1.5"/>
+<text class="ds-label" x="295" y="731.7" font-size="14" font-weight="600" text-decoration="underline" text-anchor="middle" fill="#f1f5f9">camiseta : Producto</text>
+<line class="ds-separator" x1="215" y1="744.6" x2="375" y2="744.6" stroke="#93c5fd" stroke-width="1"/>
+<text class="ds-label" x="227" y="763.2" font-size="12" fill="#f1f5f9">nombre = &quot;Camiseta&quot;</text>
+<text class="ds-label" x="227" y="780" font-size="12" fill="#f1f5f9">stock = 12</text>
+</g>
+</g>
+<g class="ds-labels">
+<g class="ds-edge-label" data-for="ana-realiza" data-position="center">
+<rect class="ds-background" x="64.83" y="146" width="46" height="21" rx="4" fill="#0f172a" fill-opacity="0.9"/>
+<text class="ds-text" x="87.83" y="160.7" font-size="12" text-anchor="middle" fill="#f1f5f9">realiza</text>
+</g>
+<g class="ds-edge-label" data-for="contiene-1" data-position="center">
+<rect class="ds-background" x="25.5" y="393" width="58" height="21" rx="4" fill="#0f172a" fill-opacity="0.9"/>
+<text class="ds-text" x="54.5" y="407.7" font-size="12" text-anchor="middle" fill="#f1f5f9">contiene</text>
+</g>
+<g class="ds-edge-label" data-for="contiene-2" data-position="center">
+<rect class="ds-background" x="300" y="393" width="58" height="21" rx="4" fill="#0f172a" fill-opacity="0.9"/>
+<text class="ds-text" x="329" y="407.7" font-size="12" text-anchor="middle" fill="#f1f5f9">contiene</text>
+</g>
+<g class="ds-edge-label" data-for="incluye-taza" data-position="center">
+<rect class="ds-background" x="34.5" y="624" width="49" height="21" rx="4" fill="#0f172a" fill-opacity="0.9"/>
+<text class="ds-text" x="59" y="638.7" font-size="12" text-anchor="middle" fill="#f1f5f9">incluye</text>
+</g>
+<g class="ds-edge-label" data-for="incluye-camiseta" data-position="center">
+<rect class="ds-background" x="300" y="624" width="49" height="21" rx="4" fill="#0f172a" fill-opacity="0.9"/>
+<text class="ds-text" x="324.5" y="638.7" font-size="12" text-anchor="middle" fill="#f1f5f9">incluye</text>
+</g>
+</g>
+</g>
+</svg>

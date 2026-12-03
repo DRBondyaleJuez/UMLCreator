@@ -517,7 +517,7 @@ Activity diagrams with swimlanes, forks and joins; state machines with nested an
 Prompt: the template, with `[type]` = activity, then state machine.
 **Commit:** `feat: add activity and state machine diagrams`
 
-### [ ] 5.4 Package, deployment and object diagrams
+### [x] 5.4 Package, deployment and object diagrams
 
 Graph layouts with nesting (packages inside packages, nodes inside servers).
 **Done when:** nested groups lay out cleanly in all three examples.

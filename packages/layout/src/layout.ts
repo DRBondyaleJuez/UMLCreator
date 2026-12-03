@@ -18,6 +18,8 @@ export type LayoutDirection = 'down' | 'right' | 'up' | 'left';
 export interface Size {
   width: number;
   height: number;
+  /** Containers only: room above the elements inside (title, folder tab, 3D top). */
+  paddingTop?: number;
 }
 
 /** Where a line label sits: the middle, the `from` end (tail) or the `to` end (head). */
@@ -193,7 +195,7 @@ export async function layoutGraphInput(input: LayoutInput): Promise<LayoutResult
         ? {
             children: children.map(toElkNode),
             layoutOptions: {
-              'elk.padding': `[top=${groupPadding.top},left=${groupPadding.left},bottom=${groupPadding.bottom},right=${groupPadding.right}]`,
+              'elk.padding': `[top=${node.paddingTop ?? groupPadding.top},left=${groupPadding.left},bottom=${groupPadding.bottom},right=${groupPadding.right}]`,
               'elk.nodeSize.minimum': `(${node.width},${node.height})`,
               'elk.nodeSize.constraints': 'MINIMUM_SIZE',
             },
