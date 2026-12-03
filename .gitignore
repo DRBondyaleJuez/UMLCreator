@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.vite/
+test-results/
+playwright-report/
+# Actual and diff images left by a failing visual snapshot test.
+.visual-diff/
+*.log
+.DS_Store

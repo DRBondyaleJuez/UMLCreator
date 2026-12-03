@@ -1,0 +1,61 @@
+# One real order, as objects at a moment in time (instances of the class diagram's classes).
+
+$schema: ../packages/core/schema/v1.json
+version: 1
+id: pedido-objetos
+type: object
+title: Un pedido concreto
+description: "Los objetos de un pedido real en un momento dado: quién lo hizo y qué contiene."
+
+elements:
+  - id: ana
+    kind: object
+    name: "ana : Cliente"
+    attributes: ["nombre = \"Ana López\"", "email = \"ana@example.com\""]
+  - id: pedido-1042
+    kind: object
+    name: "pedido1042 : Pedido"
+    attributes: ["fecha = 2026-12-03", "total = 59.90", "estado = \"pagado\""]
+  - id: item-1
+    kind: object
+    name: "item1 : ItemPedido"
+    attributes: ["cantidad = 2", "precioUnitario = 19.95"]
+  - id: item-2
+    kind: object
+    name: "item2 : ItemPedido"
+    attributes: ["cantidad = 1", "precioUnitario = 20.00"]
+  - id: taza
+    kind: object
+    name: "taza : Producto"
+    attributes: ["nombre = \"Taza cerámica\"", "stock = 41"]
+  - id: camiseta
+    kind: object
+    name: "camiseta : Producto"
+    attributes: ["nombre = \"Camiseta\"", "stock = 12"]
+
+relations:
+  - id: ana-realiza
+    kind: link
+    from: ana
+    to: pedido-1042
+    label: realiza
+  - id: contiene-1
+    kind: link
+    from: pedido-1042
+    to: item-1
+    label: contiene
+  - id: contiene-2
+    kind: link
+    from: pedido-1042
+    to: item-2
+    label: contiene
+  - id: incluye-taza
+    kind: link
+    from: item-1
+    to: taza
+    label: incluye
+  - id: incluye-camiseta
+    kind: link
+    from: item-2
+    to: camiseta
+    label: incluye

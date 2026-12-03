@@ -1,0 +1,5 @@
+# Store and check out text files with LF line endings on every OS.
+# Without this, Windows checkouts get CRLF and byte-for-byte diagram round-trip tests fail.
+* text=auto eol=lf
+*.png binary
+*.pdf binary

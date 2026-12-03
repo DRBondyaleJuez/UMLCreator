@@ -1,0 +1,20 @@
+{
+  "name": "@diagram/embed",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Read-only viewer: web component and iframe embed.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@diagram/core": "workspace:*",
+    "@diagram/render": "workspace:*"
+  }
+}

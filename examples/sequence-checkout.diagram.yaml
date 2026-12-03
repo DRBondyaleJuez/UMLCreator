@@ -1,0 +1,90 @@
+# Checkout messages ("Secuencia" slide of the course PDF "Introducción a UML").
+
+$schema: ../packages/core/schema/v1.json
+version: 1
+id: checkout-secuencia
+type: sequence
+title: Tienda online – confirmar compra
+description: Qué pasa entre el cliente, la web, el backend, los pagos y la base de datos al confirmar una compra.
+
+elements:
+  - id: cliente
+    kind: actor
+    name: Cliente
+  - id: web
+    kind: participant
+    name: Web Frontend
+  - id: api
+    kind: participant
+    name: API Backend
+  - id: pagos
+    kind: participant
+    name: Servicio Pagos
+  - id: banco
+    kind: participant
+    name: Banco
+  - id: base-de-datos
+    kind: database
+    name: Base de Datos
+
+relations:
+  - id: confirmar-compra
+    kind: sync
+    from: cliente
+    to: web
+    label: Confirmar compra
+  - id: post-checkout
+    kind: sync
+    from: web
+    to: api
+    label: POST /checkout
+  - id: verificar-stock
+    kind: sync
+    from: api
+    to: base-de-datos
+    label: Verificar stock
+  - id: stock-disponible
+    kind: reply
+    from: base-de-datos
+    to: api
+    label: Stock disponible
+  - id: solicitar-pago
+    kind: sync
+    from: api
+    to: pagos
+    label: Solicitar pago
+  - id: autorizar-tarjeta
+    kind: sync
+    from: pagos
+    to: banco
+    label: Autorizar tarjeta
+  - id: pago-aprobado
+    kind: reply
+    from: banco
+    to: pagos
+    label: Pago aprobado
+  - id: confirmacion-pago
+    kind: reply
+    from: pagos
+    to: api
+    label: Confirmación pago
+  - id: crear-pedido
+    kind: sync
+    from: api
+    to: base-de-datos
+    label: Crear pedido
+  - id: reducir-stock
+    kind: sync
+    from: api
+    to: base-de-datos
+    label: Reducir stock
+  - id: pedido-creado
+    kind: reply
+    from: api
+    to: web
+    label: Pedido creado
+  - id: confirmacion-pedido
+    kind: reply
+    from: web
+    to: cliente
+    label: Confirmación pedido

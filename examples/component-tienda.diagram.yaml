@@ -1,0 +1,119 @@
+# Architecture of the online shop ("Componentes" slide of the course PDF "Introducción a UML").
+
+$schema: ../packages/core/schema/v1.json
+version: 1
+id: tienda-componentes
+type: component
+title: Tienda online – arquitectura
+description: Los servicios de la tienda, sus datos y los sistemas externos que usan.
+
+elements:
+  - id: frontend
+    kind: group
+    name: Frontend
+  - id: backend
+    kind: group
+    name: Backend Services
+  - id: externos
+    kind: group
+    name: Externos
+  - id: datos
+    kind: group
+    name: Datos
+  - id: web
+    kind: component
+    name: Web App
+    parent: frontend
+  - id: mobile
+    kind: component
+    name: Mobile App
+    parent: frontend
+  - id: gateway
+    kind: component
+    name: API Gateway
+    parent: backend
+  - id: pagos
+    kind: component
+    name: Servicio Pagos
+    parent: backend
+  - id: auth
+    kind: component
+    name: Servicio Autenticación
+    parent: backend
+  - id: pedidos
+    kind: component
+    name: Servicio Pedidos
+    parent: backend
+  - id: productos
+    kind: component
+    name: Servicio Productos
+    parent: backend
+  - id: banco
+    kind: external
+    name: API Banco
+    parent: externos
+  - id: email
+    kind: external
+    name: Servicio Email
+    parent: externos
+  - id: base-de-datos
+    kind: database
+    name: Base de Datos
+    parent: datos
+  - id: redis
+    kind: database
+    name: Cache Redis
+    parent: datos
+
+relations:
+  - id: web-gateway
+    kind: connector
+    from: web
+    to: gateway
+  - id: mobile-gateway
+    kind: connector
+    from: mobile
+    to: gateway
+  - id: gateway-pagos
+    kind: connector
+    from: gateway
+    to: pagos
+  - id: gateway-auth
+    kind: connector
+    from: gateway
+    to: auth
+  - id: gateway-pedidos
+    kind: connector
+    from: gateway
+    to: pedidos
+  - id: gateway-productos
+    kind: connector
+    from: gateway
+    to: productos
+  - id: gateway-redis
+    kind: connector
+    from: gateway
+    to: redis
+  - id: pagos-banco
+    kind: connector
+    from: pagos
+    to: banco
+  - id: pedidos-email
+    kind: connector
+    from: pedidos
+    to: email
+  - id: auth-base-de-datos
+    kind: connector
+    from: auth
+    to: base-de-datos
+  - id: pedidos-base-de-datos
+    kind: connector
+    from: pedidos
+    to: base-de-datos
+  - id: productos-base-de-datos
+    kind: connector
+    from: productos
+    to: base-de-datos
+
+style:
+  legend: true

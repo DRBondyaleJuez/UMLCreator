@@ -1,0 +1,5 @@
+# Tells pnpm which folders hold workspace packages. Each package can depend on another
+# with "workspace:*", and pnpm links it locally instead of downloading it from npm.
+packages:
+  - packages/*
+  - apps/*

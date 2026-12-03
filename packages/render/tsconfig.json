@@ -1,0 +1,21 @@
+// Build settings for this package. `composite` lets the root `tsc -b` build packages in
+// dependency order; tests are excluded from dist/ (Vitest runs them from source).
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "rootDir": "src",
+    "outDir": "dist",
+    "types": []
+  },
+  "include": ["src"],
+  "exclude": ["src/**/*.test.ts"],
+  "references": [
+    {
+      "path": "../core"
+    },
+    {
+      "path": "../layout"
+    }
+  ]
+}

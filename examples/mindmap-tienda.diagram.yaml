@@ -1,0 +1,76 @@
+# The parts of the online shop as a mind map; the tree comes from each topic's parent.
+
+$schema: ../packages/core/schema/v1.json
+version: 1
+id: tienda-ideas
+type: mindmap
+title: Tienda online – ideas
+description: Las partes de la tienda, de lo general a lo concreto.
+
+elements:
+  - id: tienda
+    kind: root
+    name: Tienda online
+  - id: catalogo
+    kind: topic
+    name: Catálogo
+    parent: tienda
+  - id: busqueda
+    kind: topic
+    name: Búsqueda
+    parent: catalogo
+  - id: categorias
+    kind: topic
+    name: Categorías
+    parent: catalogo
+  - id: compra
+    kind: topic
+    name: Compra
+    parent: tienda
+  - id: carrito
+    kind: topic
+    name: Carrito
+    parent: compra
+  - id: pago
+    kind: topic
+    name: Pago con tarjeta
+    parent: compra
+  - id: envio
+    kind: topic
+    name: Envío
+    parent: compra
+  - id: clientes
+    kind: topic
+    name: Clientes
+    parent: tienda
+  - id: registro
+    kind: topic
+    name: Registro
+    parent: clientes
+  - id: historial
+    kind: topic
+    name: Historial de pedidos
+    parent: clientes
+  - id: posventa
+    kind: topic
+    name: Posventa
+    parent: tienda
+  - id: devoluciones
+    kind: topic
+    name: Devoluciones
+    parent: posventa
+  - id: reembolsos
+    kind: topic
+    name: Reembolsos
+    parent: devoluciones
+  - id: soporte
+    kind: topic
+    name: Soporte
+    parent: posventa
+
+relations:
+  - id: reembolso-usa-pago
+    kind: link
+    from: reembolsos
+    to: pago
+    label: devuelve el

@@ -1,0 +1,17 @@
+// Type-check everything, tests included, without building first and without writing files.
+// `paths` points each @diagram/* import straight at its source, the same way Vitest does.
+// (The studio has its own tsconfig because it needs browser types and JSX.)
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "composite": false,
+    "declaration": false,
+    "declarationMap": false,
+    "types": ["node"],
+    "paths": {
+      "@diagram/*": ["./packages/*/src/index.ts"]
+    }
+  },
+  "include": ["packages/*/src/**/*.ts", "packages/*/scripts/**/*.ts", "*.config.ts"]
+}

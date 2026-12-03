@@ -1,0 +1,100 @@
+# The life of an order in the online shop, with a composite state for preparation.
+
+$schema: ../packages/core/schema/v1.json
+version: 1
+id: pedido-estados
+type: state
+title: Estados de un pedido
+description: Por qué estados pasa un pedido de la tienda online y qué lo hace avanzar.
+
+elements:
+  - id: inicio
+    kind: initial
+    name: Inicio
+  - id: pendiente
+    kind: state
+    name: Pendiente de pago
+  - id: pagado
+    kind: state
+    name: Pagado
+  - id: preparacion
+    kind: composite
+    name: En preparación
+  - id: prep-inicio
+    kind: initial
+    name: Inicio preparación
+    parent: preparacion
+  - id: reuniendo
+    kind: state
+    name: Reuniendo productos
+    parent: preparacion
+  - id: empaquetando
+    kind: state
+    name: Empaquetando
+    parent: preparacion
+  - id: enviado
+    kind: state
+    name: Enviado
+  - id: entregado
+    kind: state
+    name: Entregado
+  - id: cancelado
+    kind: state
+    name: Cancelado
+  - id: fin
+    kind: final
+    name: Fin
+
+relations:
+  - id: t1
+    kind: transition
+    from: inicio
+    to: pendiente
+    label: crear pedido
+  - id: t2
+    kind: transition
+    from: pendiente
+    to: pagado
+    label: pago aprobado
+  - id: t3
+    kind: transition
+    from: pagado
+    to: preparacion
+    label: asignar almacén
+  - id: t4
+    kind: transition
+    from: prep-inicio
+    to: reuniendo
+  - id: t5
+    kind: transition
+    from: reuniendo
+    to: empaquetando
+    label: todo reunido
+  - id: t6
+    kind: transition
+    from: preparacion
+    to: enviado
+    label: recogido por transportista
+  - id: t7
+    kind: transition
+    from: enviado
+    to: entregado
+    label: entrega confirmada
+  - id: t8
+    kind: transition
+    from: pendiente
+    to: cancelado
+    label: cancelar
+  - id: t9
+    kind: transition
+    from: pagado
+    to: cancelado
+    label: cancelar / reembolsar
+  - id: t10
+    kind: transition
+    from: entregado
+    to: fin
+  - id: t11
+    kind: transition
+    from: cancelado
+    to: fin

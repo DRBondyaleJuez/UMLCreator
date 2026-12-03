@@ -1,0 +1,26 @@
+{
+  "name": "@diagram/core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Diagram schema, YAML read/write, validation and edit operations. No UI, no Node APIs.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./schema/v1.json": "./schema/v1.json"
+  },
+  "files": [
+    "dist",
+    "schema"
+  ],
+  "scripts": {
+    "schema": "tsx scripts/generate-schema.ts"
+  },
+  "dependencies": {
+    "yaml": "2.6.1",
+    "zod": "3.24.1",
+    "zod-to-json-schema": "3.24.1"
+  }
+}

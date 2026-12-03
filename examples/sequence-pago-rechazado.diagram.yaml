@@ -1,0 +1,108 @@
+# The checkout again, with an alt fragment for a declined payment, told in four steps.
+
+$schema: ../packages/core/schema/v1.json
+version: 1
+id: checkout-pago-rechazado
+type: sequence
+title: Tienda online – pago aprobado o rechazado
+description: La misma compra, con las dos respuestas posibles del banco.
+
+elements:
+  - id: cliente
+    kind: actor
+    name: Cliente
+  - id: web
+    kind: participant
+    name: Web Frontend
+  - id: api
+    kind: participant
+    name: API Backend
+  - id: pagos
+    kind: participant
+    name: Servicio Pagos
+  - id: banco
+    kind: participant
+    name: Banco
+
+relations:
+  - id: confirmar-compra
+    kind: sync
+    from: cliente
+    to: web
+    label: Confirmar compra
+  - id: post-checkout
+    kind: sync
+    from: web
+    to: api
+    label: POST /checkout
+  - id: solicitar-pago
+    kind: sync
+    from: api
+    to: pagos
+    label: Solicitar pago
+  - id: autorizar-tarjeta
+    kind: sync
+    from: pagos
+    to: banco
+    label: Autorizar tarjeta
+  - id: pago-aprobado
+    kind: reply
+    from: banco
+    to: pagos
+    label: Pago aprobado
+  - id: confirmacion-pago
+    kind: reply
+    from: pagos
+    to: api
+    label: Confirmación pago
+  - id: pedido-creado
+    kind: reply
+    from: api
+    to: web
+    label: Pedido creado
+  - id: confirmacion-pedido
+    kind: reply
+    from: web
+    to: cliente
+    label: Confirmación pedido
+  - id: pago-rechazado
+    kind: reply
+    from: banco
+    to: pagos
+    label: Pago rechazado
+  - id: error-pago
+    kind: reply
+    from: pagos
+    to: api
+    label: Error de pago
+  - id: pago-fallido
+    kind: reply
+    from: api
+    to: web
+    label: 402 Pago requerido
+  - id: mostrar-error
+    kind: reply
+    from: web
+    to: cliente
+    label: ¡Pago rechazado! Prueba otra tarjeta
+
+fragments:
+  - id: resultado-pago
+    kind: alt
+    label: "[tarjeta autorizada]"
+    from: pago-aprobado
+    to: mostrar-error
+    else:
+      - {at: pago-rechazado, label: "[fondos insuficientes]"}
+
+steps:
+  - show: [cliente, web, api, confirmar-compra, post-checkout]
+    note: El cliente confirma la compra y la web llama al backend.
+  - show: [pagos, banco, solicitar-pago, autorizar-tarjeta]
+    note: El backend pide el pago; el banco autoriza la tarjeta.
+  - show: [pago-aprobado, confirmacion-pago, pedido-creado, confirmacion-pedido]
+    highlight: [pago-aprobado]
+    note: Si el banco aprueba, el pedido se crea.
+  - show: [pago-rechazado, error-pago, pago-fallido, mostrar-error]
+    highlight: [pago-rechazado]
+    note: Si no, el cliente ve el error y puede probar otra tarjeta.

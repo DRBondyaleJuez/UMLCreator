@@ -1,0 +1,13 @@
+// Build entry point: `tsc -b` follows these references and compiles each package
+// in dependency order (core first), writing JavaScript to each package's dist/.
+{
+  "files": [],
+  "references": [
+    { "path": "packages/core" },
+    { "path": "packages/layout" },
+    { "path": "packages/render" },
+    { "path": "packages/cli" },
+    { "path": "packages/mcp-server" },
+    { "path": "packages/embed" }
+  ]
+}

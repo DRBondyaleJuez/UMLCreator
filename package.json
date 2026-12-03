@@ -1,0 +1,37 @@
+{
+  "name": "diagram-studio",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -b && pnpm --filter @diagram/studio build",
+    "typecheck": "tsc -p tsconfig.check.json && pnpm --filter @diagram/studio typecheck",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:update": "vitest run -u",
+    "bench": "vitest bench --run",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "dev": "pnpm --filter @diagram/studio dev",
+    "schema": "pnpm --filter @diagram/core schema",
+    "dstudio": "tsx --tsconfig tsconfig.check.json packages/cli/src/bin.ts",
+    "mcp": "tsx --tsconfig tsconfig.check.json packages/mcp-server/src/bin.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.17.0",
+    "@types/node": "22.10.2",
+    "eslint": "9.17.0",
+    "eslint-config-prettier": "9.1.0",
+    "eslint-plugin-react-hooks": "5.1.0",
+    "globals": "15.14.0",
+    "prettier": "3.4.2",
+    "tsx": "4.19.2",
+    "typescript": "5.7.2",
+    "typescript-eslint": "8.18.1",
+    "vitest": "2.1.8"
+  }
+}

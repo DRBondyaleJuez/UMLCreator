@@ -1,0 +1,56 @@
+# The online shop's database tables, in crow's-foot notation.
+
+$schema: ../packages/core/schema/v1.json
+version: 1
+id: tienda-er
+type: er
+title: Tienda online – base de datos
+description: Las tablas de la tienda y cómo se relacionan sus filas.
+
+elements:
+  - id: clientes
+    kind: entity
+    name: clientes
+    attributes: ["id PK", "nombre", "email UNIQUE", "telefono"]
+  - id: pedidos
+    kind: entity
+    name: pedidos
+    attributes: ["id PK", "cliente_id FK", "fecha", "total", "estado"]
+  - id: items-pedido
+    kind: entity
+    name: items_pedido
+    attributes: ["pedido_id PK, FK", "producto_id PK, FK", "cantidad", "precio_unitario"]
+  - id: productos
+    kind: entity
+    name: productos
+    attributes: ["id PK", "categoria_id FK", "nombre", "precio", "stock"]
+  - id: categorias
+    kind: entity
+    name: categorias
+    attributes: ["id PK", "nombre"]
+
+relations:
+  - id: cliente-hace-pedidos
+    kind: relationship
+    from: clientes
+    to: pedidos
+    label: hace
+    cardinality: {from: one, to: zero-or-many}
+  - id: pedido-tiene-items
+    kind: relationship
+    from: pedidos
+    to: items-pedido
+    label: tiene
+    cardinality: {from: one, to: one-or-many}
+  - id: producto-en-items
+    kind: relationship
+    from: productos
+    to: items-pedido
+    label: aparece en
+    cardinality: {from: one, to: zero-or-many}
+  - id: categoria-agrupa
+    kind: relationship
+    from: categorias
+    to: productos
+    label: agrupa
+    cardinality: {from: zero-or-one, to: zero-or-many}

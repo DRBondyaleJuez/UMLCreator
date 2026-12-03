@@ -1,0 +1,142 @@
+# The returns process as an activity diagram, with one swimlane per role.
+
+$schema: ../packages/core/schema/v1.json
+version: 1
+id: devolucion-actividad
+type: activity
+title: Devolución – quién hace qué
+description: El proceso de devolución repartido entre el cliente y la tienda.
+
+elements:
+  - id: carril-cliente
+    kind: lane
+    name: Cliente
+  - id: carril-tienda
+    kind: lane
+    name: Tienda
+  - id: inicio
+    kind: initial
+    name: Inicio
+    parent: carril-cliente
+  - id: solicitar
+    kind: action
+    name: Solicitar devolución
+    parent: carril-cliente
+  - id: dentro-plazo
+    kind: decision
+    name: ¿Dentro de 30 días?
+    parent: carril-tienda
+  - id: verificar
+    kind: action
+    name: Verificar estado producto
+    parent: carril-tienda
+  - id: buen-estado
+    kind: decision
+    name: ¿Producto en buen estado?
+    parent: carril-tienda
+  - id: aprobar
+    kind: action
+    name: Aprobar devolución
+    parent: carril-tienda
+  - id: bifurcar
+    kind: fork
+    name: En paralelo
+    parent: carril-tienda
+  - id: reembolso
+    kind: action
+    name: Procesar reembolso
+    parent: carril-tienda
+  - id: etiqueta
+    kind: action
+    name: Generar etiqueta de envío
+    parent: carril-tienda
+  - id: unir
+    kind: join
+    name: Ambos hechos
+    parent: carril-tienda
+  - id: rechazar
+    kind: action
+    name: Rechazar solicitud
+    parent: carril-tienda
+  - id: juntar
+    kind: merge
+    name: Resultado
+    parent: carril-cliente
+  - id: recibir
+    kind: action
+    name: Recibir respuesta
+    parent: carril-cliente
+  - id: fin
+    kind: final
+    name: Fin
+    parent: carril-cliente
+
+relations:
+  - id: f1
+    kind: flow
+    from: inicio
+    to: solicitar
+  - id: f2
+    kind: flow
+    from: solicitar
+    to: dentro-plazo
+  - id: f3
+    kind: flow
+    from: dentro-plazo
+    to: verificar
+    label: "[Sí]"
+  - id: f4
+    kind: flow
+    from: dentro-plazo
+    to: rechazar
+    label: "[No]"
+  - id: f5
+    kind: flow
+    from: verificar
+    to: buen-estado
+  - id: f6
+    kind: flow
+    from: buen-estado
+    to: aprobar
+    label: "[Sí]"
+  - id: f7
+    kind: flow
+    from: buen-estado
+    to: rechazar
+    label: "[No]"
+  - id: f8
+    kind: flow
+    from: aprobar
+    to: bifurcar
+  - id: f9
+    kind: flow
+    from: bifurcar
+    to: reembolso
+  - id: f10
+    kind: flow
+    from: bifurcar
+    to: etiqueta
+  - id: f11
+    kind: flow
+    from: reembolso
+    to: unir
+  - id: f12
+    kind: flow
+    from: etiqueta
+    to: unir
+  - id: f13
+    kind: flow
+    from: unir
+    to: juntar
+  - id: f14
+    kind: flow
+    from: rechazar
+    to: juntar
+  - id: f15
+    kind: flow
+    from: juntar
+    to: recibir
+  - id: f16
+    kind: flow
+    from: recibir
+    to: fin

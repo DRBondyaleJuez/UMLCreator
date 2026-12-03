@@ -1,0 +1,75 @@
+# How the online shop's code is organised into packages.
+
+$schema: ../packages/core/schema/v1.json
+version: 1
+id: tienda-paquetes
+type: package
+title: Tienda online – paquetes
+description: Cómo se organiza el código de la tienda y qué paquete depende de cuál.
+
+elements:
+  - id: tienda
+    kind: package
+    name: tienda
+  - id: web
+    kind: package
+    name: web
+    parent: tienda
+  - id: servicios
+    kind: package
+    name: servicios
+    parent: tienda
+  - id: dominio
+    kind: package
+    name: dominio
+    parent: tienda
+  - id: infraestructura
+    kind: package
+    name: infraestructura
+  - id: controlador-pedidos
+    kind: class
+    name: ControladorPedidos
+    parent: web
+  - id: servicio-pedidos
+    kind: class
+    name: ServicioPedidos
+    parent: servicios
+  - id: pasarela-pago
+    kind: interface
+    name: PasarelaPago
+    parent: servicios
+  - id: pedido
+    kind: class
+    name: Pedido
+    parent: dominio
+  - id: producto
+    kind: class
+    name: Producto
+    parent: dominio
+  - id: repositorio-pedidos
+    kind: class
+    name: RepositorioPedidos
+    parent: infraestructura
+  - id: cliente-banco
+    kind: class
+    name: ClienteBanco
+    parent: infraestructura
+
+relations:
+  - id: web-usa-servicios
+    kind: dependency
+    from: web
+    to: servicios
+  - id: servicios-usa-dominio
+    kind: dependency
+    from: servicios
+    to: dominio
+  - id: infraestructura-importa-dominio
+    kind: import
+    from: infraestructura
+    to: dominio
+  - id: banco-implementa-pasarela
+    kind: dependency
+    from: cliente-banco
+    to: pasarela-pago
+    label: implementa

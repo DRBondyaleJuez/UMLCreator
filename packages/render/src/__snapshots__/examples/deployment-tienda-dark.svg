@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="ds-root" width="1373" height="417" viewBox="0 0 1373 417" font-family="Inter, &apos;Segoe UI&apos;, system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" data-diagram-id="tienda-despliegue" data-diagram-type="deployment" data-theme="dark" role="img" aria-labelledby="ds-title">
+<title id="ds-title">Tienda online – despliegue</title><desc>Dónde se ejecuta cada parte de la tienda y cómo se comunican.</desc>
+<style>@supports (color: var(--ds-x)) {
+.ds-root text{font-family:var(--ds-font-family, Inter, 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif)}
+.ds-background{fill:var(--ds-color-background, #0f172a)}
+.ds-panel{fill:var(--ds-color-surface, #1e293b);stroke:var(--ds-color-border, #64748b)}
+.ds-text{fill:var(--ds-color-text, #f1f5f9)}
+.ds-muted{fill:var(--ds-color-text-muted, #cbd5e1)}
+.ds-line{stroke:var(--ds-color-line, #94a3b8)}
+.ds-marker-solid{fill:var(--ds-color-line, #94a3b8);stroke:var(--ds-color-line, #94a3b8)}
+.ds-marker-open{stroke:var(--ds-color-line, #94a3b8)}
+.ds-marker-hollow{fill:var(--ds-color-background, #0f172a);stroke:var(--ds-color-line, #94a3b8)}
+.ds-cat-1 .ds-shape{fill:var(--ds-cat-1-fill, #1e3a8a);stroke:var(--ds-cat-1-stroke, #93c5fd)}
+.ds-cat-1 .ds-separator{stroke:var(--ds-cat-1-stroke, #93c5fd)}
+.ds-cat-1 .ds-label{fill:var(--ds-cat-1-text, #f1f5f9)}
+.ds-cat-2 .ds-shape{fill:var(--ds-cat-2-fill, #14532d);stroke:var(--ds-cat-2-stroke, #86efac)}
+.ds-cat-2 .ds-separator{stroke:var(--ds-cat-2-stroke, #86efac)}
+.ds-cat-2 .ds-label{fill:var(--ds-cat-2-text, #f1f5f9)}
+.ds-cat-3 .ds-shape{fill:var(--ds-cat-3-fill, #78350f);stroke:var(--ds-cat-3-stroke, #fcd34d)}
+.ds-cat-3 .ds-separator{stroke:var(--ds-cat-3-stroke, #fcd34d)}
+.ds-cat-3 .ds-label{fill:var(--ds-cat-3-text, #f1f5f9)}
+.ds-cat-4 .ds-shape{fill:var(--ds-cat-4-fill, #4c1d95);stroke:var(--ds-cat-4-stroke, #c4b5fd)}
+.ds-cat-4 .ds-separator{stroke:var(--ds-cat-4-stroke, #c4b5fd)}
+.ds-cat-4 .ds-label{fill:var(--ds-cat-4-text, #f1f5f9)}
+.ds-cat-5 .ds-shape{fill:var(--ds-cat-5-fill, #881337);stroke:var(--ds-cat-5-stroke, #fda4af)}
+.ds-cat-5 .ds-separator{stroke:var(--ds-cat-5-stroke, #fda4af)}
+.ds-cat-5 .ds-label{fill:var(--ds-cat-5-text, #f1f5f9)}
+.ds-cat-6 .ds-shape{fill:var(--ds-cat-6-fill, #134e4a);stroke:var(--ds-cat-6-stroke, #5eead4)}
+.ds-cat-6 .ds-separator{stroke:var(--ds-cat-6-stroke, #5eead4)}
+.ds-cat-6 .ds-label{fill:var(--ds-cat-6-text, #f1f5f9)}
+.ds-cat-7 .ds-shape{fill:var(--ds-cat-7-fill, #7c2d12);stroke:var(--ds-cat-7-stroke, #fdba74)}
+.ds-cat-7 .ds-separator{stroke:var(--ds-cat-7-stroke, #fdba74)}
+.ds-cat-7 .ds-label{fill:var(--ds-cat-7-text, #f1f5f9)}
+.ds-cat-8 .ds-shape{fill:var(--ds-cat-8-fill, #334155);stroke:var(--ds-cat-8-stroke, #cbd5e1)}
+.ds-cat-8 .ds-separator{stroke:var(--ds-cat-8-stroke, #cbd5e1)}
+.ds-cat-8 .ds-label{fill:var(--ds-cat-8-text, #f1f5f9)}
+}</style>
+<defs>
+<marker id="ds-dark-arrow" viewBox="0 0 10 10" markerWidth="10" markerHeight="10" refX="10" refY="5" markerUnits="userSpaceOnUse" orient="auto"><path class="ds-marker-solid" d="M0,0 L10,5 L0,10 Z" fill="#94a3b8"/></marker>
+<marker id="ds-dark-arrow-start" viewBox="0 0 10 10" markerWidth="10" markerHeight="10" refX="0" refY="5" markerUnits="userSpaceOnUse" orient="auto"><g transform="translate(10 0) scale(-1 1)"><path class="ds-marker-solid" d="M0,0 L10,5 L0,10 Z" fill="#94a3b8"/></g></marker>
+<marker id="ds-dark-open-arrow" viewBox="0 0 11 10" markerWidth="11" markerHeight="10" refX="10" refY="5" markerUnits="userSpaceOnUse" orient="auto"><path class="ds-marker-open" d="M1,1 L10,5 L1,9" fill="none" stroke="#94a3b8" stroke-width="1.5"/></marker>
+<marker id="ds-dark-open-arrow-start" viewBox="0 0 11 10" markerWidth="11" markerHeight="10" refX="1" refY="5" markerUnits="userSpaceOnUse" orient="auto"><g transform="translate(11 0) scale(-1 1)"><path class="ds-marker-open" d="M1,1 L10,5 L1,9" fill="none" stroke="#94a3b8" stroke-width="1.5"/></g></marker>
+<marker id="ds-dark-hollow-triangle" viewBox="0 0 14 14" markerWidth="14" markerHeight="14" refX="13" refY="7" markerUnits="userSpaceOnUse" orient="auto"><path class="ds-marker-hollow" d="M1,1 L13,7 L1,13 Z" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5"/></marker>
+<marker id="ds-dark-hollow-triangle-start" viewBox="0 0 14 14" markerWidth="14" markerHeight="14" refX="1" refY="7" markerUnits="userSpaceOnUse" orient="auto"><g transform="translate(14 0) scale(-1 1)"><path class="ds-marker-hollow" d="M1,1 L13,7 L1,13 Z" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5"/></g></marker>
+<marker id="ds-dark-filled-diamond" viewBox="0 0 18 12" markerWidth="18" markerHeight="12" refX="17" refY="6" markerUnits="userSpaceOnUse" orient="auto"><path class="ds-marker-solid" d="M1,6 L9,1 L17,6 L9,11 Z" fill="#94a3b8" stroke="#94a3b8" stroke-width="1.5"/></marker>
+<marker id="ds-dark-filled-diamond-start" viewBox="0 0 18 12" markerWidth="18" markerHeight="12" refX="1" refY="6" markerUnits="userSpaceOnUse" orient="auto"><g transform="translate(18 0) scale(-1 1)"><path class="ds-marker-solid" d="M1,6 L9,1 L17,6 L9,11 Z" fill="#94a3b8" stroke="#94a3b8" stroke-width="1.5"/></g></marker>
+<marker id="ds-dark-hollow-diamond" viewBox="0 0 18 12" markerWidth="18" markerHeight="12" refX="17" refY="6" markerUnits="userSpaceOnUse" orient="auto"><path class="ds-marker-hollow" d="M1,6 L9,1 L17,6 L9,11 Z" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5"/></marker>
+<marker id="ds-dark-hollow-diamond-start" viewBox="0 0 18 12" markerWidth="18" markerHeight="12" refX="1" refY="6" markerUnits="userSpaceOnUse" orient="auto"><g transform="translate(18 0) scale(-1 1)"><path class="ds-marker-hollow" d="M1,6 L9,1 L17,6 L9,11 Z" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5"/></g></marker>
+<marker id="ds-dark-er-one" viewBox="0 0 24 14" markerWidth="24" markerHeight="14" refX="24" refY="7" markerUnits="userSpaceOnUse" orient="auto"><path class="ds-marker-open" d="M18,1 V13 M13,1 V13" fill="none" stroke="#94a3b8" stroke-width="1.5"/></marker>
+<marker id="ds-dark-er-one-start" viewBox="0 0 24 14" markerWidth="24" markerHeight="14" refX="0" refY="7" markerUnits="userSpaceOnUse" orient="auto"><g transform="translate(24 0) scale(-1 1)"><path class="ds-marker-open" d="M18,1 V13 M13,1 V13" fill="none" stroke="#94a3b8" stroke-width="1.5"/></g></marker>
+<marker id="ds-dark-er-zero-one" viewBox="0 0 24 14" markerWidth="24" markerHeight="14" refX="24" refY="7" markerUnits="userSpaceOnUse" orient="auto"><path class="ds-marker-open" d="M18,1 V13" fill="none" stroke="#94a3b8" stroke-width="1.5"/><circle class="ds-marker-hollow" cx="9" cy="7" r="4" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5"/></marker>
+<marker id="ds-dark-er-zero-one-start" viewBox="0 0 24 14" markerWidth="24" markerHeight="14" refX="0" refY="7" markerUnits="userSpaceOnUse" orient="auto"><g transform="translate(24 0) scale(-1 1)"><path class="ds-marker-open" d="M18,1 V13" fill="none" stroke="#94a3b8" stroke-width="1.5"/><circle class="ds-marker-hollow" cx="9" cy="7" r="4" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5"/></g></marker>
+<marker id="ds-dark-er-one-many" viewBox="0 0 24 14" markerWidth="24" markerHeight="14" refX="24" refY="7" markerUnits="userSpaceOnUse" orient="auto"><path class="ds-marker-open" d="M12,7 L24,1 M12,7 L24,7 M12,7 L24,13 M8,1 V13" fill="none" stroke="#94a3b8" stroke-width="1.5"/></marker>
+<marker id="ds-dark-er-one-many-start" viewBox="0 0 24 14" markerWidth="24" markerHeight="14" refX="0" refY="7" markerUnits="userSpaceOnUse" orient="auto"><g transform="translate(24 0) scale(-1 1)"><path class="ds-marker-open" d="M12,7 L24,1 M12,7 L24,7 M12,7 L24,13 M8,1 V13" fill="none" stroke="#94a3b8" stroke-width="1.5"/></g></marker>
+<marker id="ds-dark-er-zero-many" viewBox="0 0 24 14" markerWidth="24" markerHeight="14" refX="24" refY="7" markerUnits="userSpaceOnUse" orient="auto"><path class="ds-marker-open" d="M12,7 L24,1 M12,7 L24,7 M12,7 L24,13" fill="none" stroke="#94a3b8" stroke-width="1.5"/><circle class="ds-marker-hollow" cx="6" cy="7" r="4" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5"/></marker>
+<marker id="ds-dark-er-zero-many-start" viewBox="0 0 24 14" markerWidth="24" markerHeight="14" refX="0" refY="7" markerUnits="userSpaceOnUse" orient="auto"><g transform="translate(24 0) scale(-1 1)"><path class="ds-marker-open" d="M12,7 L24,1 M12,7 L24,7 M12,7 L24,13" fill="none" stroke="#94a3b8" stroke-width="1.5"/><circle class="ds-marker-hollow" cx="6" cy="7" r="4" fill="#0f172a" stroke="#94a3b8" stroke-width="1.5"/></g></marker>
+</defs>
+<rect class="ds-background" width="1373" height="417" fill="#0f172a"/>
+<text class="ds-text ds-title" x="24" y="44" font-size="20" font-weight="600" fill="#f1f5f9">Tienda online – despliegue</text>
+<g class="ds-diagram" transform="translate(24 64)">
+<g class="ds-containers">
+<g class="ds-element ds-cat-4" data-id="movil" data-kind="device">
+<polygon points="0,203 10,193 186,193 176,203" class="ds-shape" fill="#4c1d95" stroke="#c4b5fd" stroke-width="1.5" fill-opacity="0.35"/><polygon points="176,203 186,193 186,319 176,329" class="ds-shape" fill="#4c1d95" stroke="#c4b5fd" stroke-width="1.5" fill-opacity="0.35"/><rect x="0" y="203" width="176" height="126" class="ds-shape" fill="#4c1d95" stroke="#c4b5fd" stroke-width="1.5" fill-opacity="0.35"/>
+<text class="ds-label" x="12" y="223.8" font-size="12" fill="#f1f5f9">«device»</text>
+<text class="ds-label" x="12" y="242.7" font-size="14" font-weight="600" fill="#f1f5f9">Teléfono del cliente</text>
+</g>
+<g class="ds-element ds-cat-8" data-id="nube" data-kind="node">
+<polygon points="376,10 386,0 945,0 935,10" class="ds-shape" fill="#334155" stroke="#cbd5e1" stroke-width="1.5" fill-opacity="0.35"/><polygon points="935,10 945,0 945,288.33 935,298.33" class="ds-shape" fill="#334155" stroke="#cbd5e1" stroke-width="1.5" fill-opacity="0.35"/><rect x="376" y="10" width="559" height="288.33" class="ds-shape" fill="#334155" stroke="#cbd5e1" stroke-width="1.5" fill-opacity="0.35"/>
+<text class="ds-label" x="388" y="32.9" font-size="14" font-weight="600" fill="#f1f5f9">Clúster Kubernetes</text>
+<text class="ds-label" x="388" y="50.4" font-size="12" fill="#f1f5f9">[AWS EKS]</text>
+</g>
+<g class="ds-element ds-cat-8" data-id="servidor-bd" data-kind="node">
+<polygon points="1152,135.33 1162,125.33 1325,125.33 1315,135.33" class="ds-shape" fill="#334155" stroke="#cbd5e1" stroke-width="1.5" fill-opacity="0.35"/><polygon points="1315,135.33 1325,125.33 1325,241.33 1315,251.33" class="ds-shape" fill="#334155" stroke="#cbd5e1" stroke-width="1.5" fill-opacity="0.35"/><rect x="1152" y="135.33" width="163" height="116" class="ds-shape" fill="#334155" stroke="#cbd5e1" stroke-width="1.5" fill-opacity="0.35"/>
+<text class="ds-label" x="1164" y="158.23" font-size="14" font-weight="600" fill="#f1f5f9">Servidor de datos</text>
+</g>
+<g class="ds-element ds-cat-8" data-id="pod-web" data-kind="node">
+<polygon points="392,73 402,63 616,63 606,73" class="ds-shape" fill="#334155" stroke="#cbd5e1" stroke-width="1.5" fill-opacity="0.35"/><polygon points="606,73 616,63 616,241 606,251" class="ds-shape" fill="#334155" stroke="#cbd5e1" stroke-width="1.5" fill-opacity="0.35"/><rect x="392" y="73" width="214" height="178" class="ds-shape" fill="#334155" stroke="#cbd5e1" stroke-width="1.5" fill-opacity="0.35"/>
+<text class="ds-label" x="404" y="95.9" font-size="14" font-weight="600" fill="#f1f5f9">Pod web</text>
+</g>
+<g class="ds-element ds-cat-8" data-id="pod-api" data-kind="node">
+<polygon points="705,104.33 715,94.33 929,94.33 919,104.33" class="ds-shape" fill="#334155" stroke="#cbd5e1" stroke-width="1.5" fill-opacity="0.35"/><polygon points="919,104.33 929,94.33 929,272.33 919,282.33" class="ds-shape" fill="#334155" stroke="#cbd5e1" stroke-width="1.5" fill-opacity="0.35"/><rect x="705" y="104.33" width="214" height="178" class="ds-shape" fill="#334155" stroke="#cbd5e1" stroke-width="1.5" fill-opacity="0.35"/>
+<text class="ds-label" x="717" y="127.23" font-size="14" font-weight="600" fill="#f1f5f9">Pod API</text>
+</g>
+<g class="ds-element ds-cat-6" data-id="nginx" data-kind="environment">
+<rect x="408" y="109" width="192" height="126" rx="8" class="ds-shape" fill="#134e4a" stroke="#5eead4" stroke-width="1.5" stroke-dasharray="6 4" fill-opacity="0.35"/>
+<text class="ds-label" x="420" y="129.8" font-size="12" fill="#f1f5f9">«executionEnvironment»</text>
+<text class="ds-label" x="420" y="148.7" font-size="14" font-weight="600" fill="#f1f5f9">nginx</text>
+</g>
+<g class="ds-element ds-cat-6" data-id="node-runtime" data-kind="environment">
+<rect x="721" y="140.33" width="192" height="126" rx="8" class="ds-shape" fill="#134e4a" stroke="#5eead4" stroke-width="1.5" stroke-dasharray="6 4" fill-opacity="0.35"/>
+<text class="ds-label" x="733" y="161.13" font-size="12" fill="#f1f5f9">«executionEnvironment»</text>
+<text class="ds-label" x="733" y="180.03" font-size="14" font-weight="600" fill="#f1f5f9">Node.js 22</text>
+</g>
+</g>
+<g class="ds-relations">
+<g class="ds-relation" data-id="movil-api" data-kind="communication">
+<path class="ds-line" d="M186,261 L695,261 L695,219.67 L705,219.67" fill="none" stroke="#94a3b8" stroke-width="1.5" />
+</g>
+<g class="ds-relation" data-id="web-api" data-kind="communication">
+<path class="ds-line" d="M616,157 L705,157" fill="none" stroke="#94a3b8" stroke-width="1.5" />
+</g>
+<g class="ds-relation" data-id="api-bd" data-kind="communication">
+<path class="ds-line" d="M929,188.33 L1152,188.33" fill="none" stroke="#94a3b8" stroke-width="1.5" />
+</g>
+</g>
+<g class="ds-elements">
+<g class="ds-element ds-cat-1" data-id="app-movil" data-kind="artifact">
+<polygon points="16,256 124,256 136,268 136,313 16,313" class="ds-shape" fill="#1e3a8a" stroke="#93c5fd" stroke-width="1.5"/><path d="M124,256 V268 H136" fill="none" class="ds-shape"  stroke="#93c5fd" stroke-width="1.5"/>
+<text class="ds-label" x="76" y="278.9" font-size="12" text-anchor="middle" fill="#f1f5f9">«artifact»</text>
+<text class="ds-label" x="76" y="297.8" font-size="14" text-anchor="middle" fill="#f1f5f9">tienda.apk</text>
+</g>
+<g class="ds-element ds-cat-1" data-id="web-estatica" data-kind="artifact">
+<polygon points="424,162 539,162 551,174 551,219 424,219" class="ds-shape" fill="#1e3a8a" stroke="#93c5fd" stroke-width="1.5"/><path d="M539,162 V174 H551" fill="none" class="ds-shape"  stroke="#93c5fd" stroke-width="1.5"/>
+<text class="ds-label" x="487.5" y="184.9" font-size="12" text-anchor="middle" fill="#f1f5f9">«artifact»</text>
+<text class="ds-label" x="487.5" y="203.8" font-size="14" text-anchor="middle" fill="#f1f5f9">web-app.zip</text>
+</g>
+<g class="ds-element ds-cat-1" data-id="api" data-kind="artifact">
+<polygon points="737,193.33 845,193.33 857,205.33 857,250.33 737,250.33" class="ds-shape" fill="#1e3a8a" stroke="#93c5fd" stroke-width="1.5"/><path d="M845,193.33 V205.33 H857" fill="none" class="ds-shape"  stroke="#93c5fd" stroke-width="1.5"/>
+<text class="ds-label" x="797" y="216.23" font-size="12" text-anchor="middle" fill="#f1f5f9">«artifact»</text>
+<text class="ds-label" x="797" y="235.13" font-size="14" text-anchor="middle" fill="#f1f5f9">api.js</text>
+</g>
+<g class="ds-element ds-cat-6" data-id="postgres" data-kind="database">
+<path d="M1168,178.33 L1168,228.33 A56,7 0 0 0 1280,228.33 L1280,178.33 A56,7 0 0 0 1168,178.33 Z" class="ds-shape" fill="#134e4a" stroke="#5eead4" stroke-width="1.5"/><ellipse cx="1224" cy="178.33" rx="56" ry="7" class="ds-shape" fill="#134e4a" stroke="#5eead4" stroke-width="1.5"/>
+<text class="ds-label" x="1223.51" y="215.23" font-size="14" text-anchor="middle" fill="#f1f5f9">PostgreSQL</text>
+</g>
+</g>
+<g class="ds-labels">
+<g class="ds-edge-label" data-for="movil-api" data-position="center">
+<rect class="ds-background" x="250" y="266" width="57" height="21" rx="4" fill="#0f172a" fill-opacity="0.9"/>
+<text class="ds-text" x="278.5" y="280.7" font-size="12" text-anchor="middle" fill="#f1f5f9">[HTTPS]</text>
+</g>
+<g class="ds-edge-label" data-for="web-api" data-position="center">
+<rect class="ds-background" x="636" y="133" width="49" height="21" rx="4" fill="#0f172a" fill-opacity="0.9"/>
+<text class="ds-text" x="660.5" y="147.7" font-size="12" text-anchor="middle" fill="#f1f5f9">[HTTP]</text>
+</g>
+<g class="ds-edge-label" data-for="api-bd" data-position="center">
+<rect class="ds-background" x="1014" y="193.33" width="74" height="21" rx="4" fill="#0f172a" fill-opacity="0.9"/>
+<text class="ds-text" x="1051" y="208.03" font-size="12" text-anchor="middle" fill="#f1f5f9">[TCP 5432]</text>
+</g>
+</g>
+</g>
+</svg>

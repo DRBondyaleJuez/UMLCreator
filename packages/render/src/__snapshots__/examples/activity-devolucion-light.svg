@@ -1,0 +1,191 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="ds-root" width="708" height="1442" viewBox="0 0 708 1442" font-family="Inter, &apos;Segoe UI&apos;, system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" data-diagram-id="devolucion-actividad" data-diagram-type="activity" data-theme="light" role="img" aria-labelledby="ds-title">
+<title id="ds-title">Devolución – quién hace qué</title><desc>El proceso de devolución repartido entre el cliente y la tienda.</desc>
+<style>@supports (color: var(--ds-x)) {
+.ds-root text{font-family:var(--ds-font-family, Inter, 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif)}
+.ds-background{fill:var(--ds-color-background, #ffffff)}
+.ds-panel{fill:var(--ds-color-surface, #f8fafc);stroke:var(--ds-color-border, #94a3b8)}
+.ds-text{fill:var(--ds-color-text, #1e293b)}
+.ds-muted{fill:var(--ds-color-text-muted, #475569)}
+.ds-line{stroke:var(--ds-color-line, #475569)}
+.ds-marker-solid{fill:var(--ds-color-line, #475569);stroke:var(--ds-color-line, #475569)}
+.ds-marker-open{stroke:var(--ds-color-line, #475569)}
+.ds-marker-hollow{fill:var(--ds-color-background, #ffffff);stroke:var(--ds-color-line, #475569)}
+.ds-cat-1 .ds-shape{fill:var(--ds-cat-1-fill, #dbeafe);stroke:var(--ds-cat-1-stroke, #1d4ed8)}
+.ds-cat-1 .ds-separator{stroke:var(--ds-cat-1-stroke, #1d4ed8)}
+.ds-cat-1 .ds-label{fill:var(--ds-cat-1-text, #1e293b)}
+.ds-cat-2 .ds-shape{fill:var(--ds-cat-2-fill, #dcfce7);stroke:var(--ds-cat-2-stroke, #15803d)}
+.ds-cat-2 .ds-separator{stroke:var(--ds-cat-2-stroke, #15803d)}
+.ds-cat-2 .ds-label{fill:var(--ds-cat-2-text, #1e293b)}
+.ds-cat-3 .ds-shape{fill:var(--ds-cat-3-fill, #fef3c7);stroke:var(--ds-cat-3-stroke, #b45309)}
+.ds-cat-3 .ds-separator{stroke:var(--ds-cat-3-stroke, #b45309)}
+.ds-cat-3 .ds-label{fill:var(--ds-cat-3-text, #1e293b)}
+.ds-cat-4 .ds-shape{fill:var(--ds-cat-4-fill, #ede9fe);stroke:var(--ds-cat-4-stroke, #6d28d9)}
+.ds-cat-4 .ds-separator{stroke:var(--ds-cat-4-stroke, #6d28d9)}
+.ds-cat-4 .ds-label{fill:var(--ds-cat-4-text, #1e293b)}
+.ds-cat-5 .ds-shape{fill:var(--ds-cat-5-fill, #ffe4e6);stroke:var(--ds-cat-5-stroke, #be123c)}
+.ds-cat-5 .ds-separator{stroke:var(--ds-cat-5-stroke, #be123c)}
+.ds-cat-5 .ds-label{fill:var(--ds-cat-5-text, #1e293b)}
+.ds-cat-6 .ds-shape{fill:var(--ds-cat-6-fill, #ccfbf1);stroke:var(--ds-cat-6-stroke, #0f766e)}
+.ds-cat-6 .ds-separator{stroke:var(--ds-cat-6-stroke, #0f766e)}
+.ds-cat-6 .ds-label{fill:var(--ds-cat-6-text, #1e293b)}
+.ds-cat-7 .ds-shape{fill:var(--ds-cat-7-fill, #ffedd5);stroke:var(--ds-cat-7-stroke, #c2410c)}
+.ds-cat-7 .ds-separator{stroke:var(--ds-cat-7-stroke, #c2410c)}
+.ds-cat-7 .ds-label{fill:var(--ds-cat-7-text, #1e293b)}
+.ds-cat-8 .ds-shape{fill:var(--ds-cat-8-fill, #e2e8f0);stroke:var(--ds-cat-8-stroke, #475569)}
+.ds-cat-8 .ds-separator{stroke:var(--ds-cat-8-stroke, #475569)}
+.ds-cat-8 .ds-label{fill:var(--ds-cat-8-text, #1e293b)}
+}</style>
+<defs>
+<marker id="ds-light-arrow" viewBox="0 0 10 10" markerWidth="10" markerHeight="10" refX="10" refY="5" markerUnits="userSpaceOnUse" orient="auto"><path class="ds-marker-solid" d="M0,0 L10,5 L0,10 Z" fill="#475569"/></marker>
+<marker id="ds-light-arrow-start" viewBox="0 0 10 10" markerWidth="10" markerHeight="10" refX="0" refY="5" markerUnits="userSpaceOnUse" orient="auto"><g transform="translate(10 0) scale(-1 1)"><path class="ds-marker-solid" d="M0,0 L10,5 L0,10 Z" fill="#475569"/></g></marker>
+<marker id="ds-light-open-arrow" viewBox="0 0 11 10" markerWidth="11" markerHeight="10" refX="10" refY="5" markerUnits="userSpaceOnUse" orient="auto"><path class="ds-marker-open" d="M1,1 L10,5 L1,9" fill="none" stroke="#475569" stroke-width="1.5"/></marker>
+<marker id="ds-light-open-arrow-start" viewBox="0 0 11 10" markerWidth="11" markerHeight="10" refX="1" refY="5" markerUnits="userSpaceOnUse" orient="auto"><g transform="translate(11 0) scale(-1 1)"><path class="ds-marker-open" d="M1,1 L10,5 L1,9" fill="none" stroke="#475569" stroke-width="1.5"/></g></marker>
+<marker id="ds-light-hollow-triangle" viewBox="0 0 14 14" markerWidth="14" markerHeight="14" refX="13" refY="7" markerUnits="userSpaceOnUse" orient="auto"><path class="ds-marker-hollow" d="M1,1 L13,7 L1,13 Z" fill="#ffffff" stroke="#475569" stroke-width="1.5"/></marker>
+<marker id="ds-light-hollow-triangle-start" viewBox="0 0 14 14" markerWidth="14" markerHeight="14" refX="1" refY="7" markerUnits="userSpaceOnUse" orient="auto"><g transform="translate(14 0) scale(-1 1)"><path class="ds-marker-hollow" d="M1,1 L13,7 L1,13 Z" fill="#ffffff" stroke="#475569" stroke-width="1.5"/></g></marker>
+<marker id="ds-light-filled-diamond" viewBox="0 0 18 12" markerWidth="18" markerHeight="12" refX="17" refY="6" markerUnits="userSpaceOnUse" orient="auto"><path class="ds-marker-solid" d="M1,6 L9,1 L17,6 L9,11 Z" fill="#475569" stroke="#475569" stroke-width="1.5"/></marker>
+<marker id="ds-light-filled-diamond-start" viewBox="0 0 18 12" markerWidth="18" markerHeight="12" refX="1" refY="6" markerUnits="userSpaceOnUse" orient="auto"><g transform="translate(18 0) scale(-1 1)"><path class="ds-marker-solid" d="M1,6 L9,1 L17,6 L9,11 Z" fill="#475569" stroke="#475569" stroke-width="1.5"/></g></marker>
+<marker id="ds-light-hollow-diamond" viewBox="0 0 18 12" markerWidth="18" markerHeight="12" refX="17" refY="6" markerUnits="userSpaceOnUse" orient="auto"><path class="ds-marker-hollow" d="M1,6 L9,1 L17,6 L9,11 Z" fill="#ffffff" stroke="#475569" stroke-width="1.5"/></marker>
+<marker id="ds-light-hollow-diamond-start" viewBox="0 0 18 12" markerWidth="18" markerHeight="12" refX="1" refY="6" markerUnits="userSpaceOnUse" orient="auto"><g transform="translate(18 0) scale(-1 1)"><path class="ds-marker-hollow" d="M1,6 L9,1 L17,6 L9,11 Z" fill="#ffffff" stroke="#475569" stroke-width="1.5"/></g></marker>
+<marker id="ds-light-er-one" viewBox="0 0 24 14" markerWidth="24" markerHeight="14" refX="24" refY="7" markerUnits="userSpaceOnUse" orient="auto"><path class="ds-marker-open" d="M18,1 V13 M13,1 V13" fill="none" stroke="#475569" stroke-width="1.5"/></marker>
+<marker id="ds-light-er-one-start" viewBox="0 0 24 14" markerWidth="24" markerHeight="14" refX="0" refY="7" markerUnits="userSpaceOnUse" orient="auto"><g transform="translate(24 0) scale(-1 1)"><path class="ds-marker-open" d="M18,1 V13 M13,1 V13" fill="none" stroke="#475569" stroke-width="1.5"/></g></marker>
+<marker id="ds-light-er-zero-one" viewBox="0 0 24 14" markerWidth="24" markerHeight="14" refX="24" refY="7" markerUnits="userSpaceOnUse" orient="auto"><path class="ds-marker-open" d="M18,1 V13" fill="none" stroke="#475569" stroke-width="1.5"/><circle class="ds-marker-hollow" cx="9" cy="7" r="4" fill="#ffffff" stroke="#475569" stroke-width="1.5"/></marker>
+<marker id="ds-light-er-zero-one-start" viewBox="0 0 24 14" markerWidth="24" markerHeight="14" refX="0" refY="7" markerUnits="userSpaceOnUse" orient="auto"><g transform="translate(24 0) scale(-1 1)"><path class="ds-marker-open" d="M18,1 V13" fill="none" stroke="#475569" stroke-width="1.5"/><circle class="ds-marker-hollow" cx="9" cy="7" r="4" fill="#ffffff" stroke="#475569" stroke-width="1.5"/></g></marker>
+<marker id="ds-light-er-one-many" viewBox="0 0 24 14" markerWidth="24" markerHeight="14" refX="24" refY="7" markerUnits="userSpaceOnUse" orient="auto"><path class="ds-marker-open" d="M12,7 L24,1 M12,7 L24,7 M12,7 L24,13 M8,1 V13" fill="none" stroke="#475569" stroke-width="1.5"/></marker>
+<marker id="ds-light-er-one-many-start" viewBox="0 0 24 14" markerWidth="24" markerHeight="14" refX="0" refY="7" markerUnits="userSpaceOnUse" orient="auto"><g transform="translate(24 0) scale(-1 1)"><path class="ds-marker-open" d="M12,7 L24,1 M12,7 L24,7 M12,7 L24,13 M8,1 V13" fill="none" stroke="#475569" stroke-width="1.5"/></g></marker>
+<marker id="ds-light-er-zero-many" viewBox="0 0 24 14" markerWidth="24" markerHeight="14" refX="24" refY="7" markerUnits="userSpaceOnUse" orient="auto"><path class="ds-marker-open" d="M12,7 L24,1 M12,7 L24,7 M12,7 L24,13" fill="none" stroke="#475569" stroke-width="1.5"/><circle class="ds-marker-hollow" cx="6" cy="7" r="4" fill="#ffffff" stroke="#475569" stroke-width="1.5"/></marker>
+<marker id="ds-light-er-zero-many-start" viewBox="0 0 24 14" markerWidth="24" markerHeight="14" refX="0" refY="7" markerUnits="userSpaceOnUse" orient="auto"><g transform="translate(24 0) scale(-1 1)"><path class="ds-marker-open" d="M12,7 L24,1 M12,7 L24,7 M12,7 L24,13" fill="none" stroke="#475569" stroke-width="1.5"/><circle class="ds-marker-hollow" cx="6" cy="7" r="4" fill="#ffffff" stroke="#475569" stroke-width="1.5"/></g></marker>
+</defs>
+<rect class="ds-background" width="708" height="1442" fill="#ffffff"/>
+<text class="ds-text ds-title" x="24" y="44" font-size="20" font-weight="600" fill="#1e293b">Devolución – quién hace qué</text>
+<g class="ds-diagram" transform="translate(24 64)">
+<g class="ds-containers">
+<g class="ds-element ds-cat-8" data-id="carril-cliente" data-kind="lane">
+<rect x="0" y="0" width="210" height="1354" rx="0" class="ds-shape" fill="#e2e8f0" stroke="#475569" stroke-width="1.5" fill-opacity="0.35"/><line x1="0" y1="36" x2="210" y2="36" class="ds-shape" fill="#e2e8f0" stroke="#475569" stroke-width="1.5" fill-opacity="0.35"/>
+<text class="ds-label" x="12" y="22.9" font-size="14" font-weight="600" fill="#1e293b">Cliente</text>
+</g>
+<g class="ds-element ds-cat-8" data-id="carril-tienda" data-kind="lane">
+<rect x="210" y="0" width="450" height="1354" rx="0" class="ds-shape" fill="#e2e8f0" stroke="#475569" stroke-width="1.5" fill-opacity="0.35"/><line x1="210" y1="36" x2="660" y2="36" class="ds-shape" fill="#e2e8f0" stroke="#475569" stroke-width="1.5" fill-opacity="0.35"/>
+<text class="ds-label" x="222" y="22.9" font-size="14" font-weight="600" fill="#1e293b">Tienda</text>
+</g>
+</g>
+<g class="ds-relations">
+<g class="ds-relation" data-id="f1" data-kind="flow">
+<path class="ds-line" d="M105,84 L105,148" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#ds-light-arrow)"/>
+</g>
+<g class="ds-relation" data-id="f2" data-kind="flow">
+<path class="ds-line" d="M105,192 L105,242 L435,242 L435,256" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#ds-light-arrow)"/>
+</g>
+<g class="ds-relation" data-id="f3" data-kind="flow">
+<path class="ds-line" d="M435,292 L435,441" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#ds-light-arrow)"/>
+</g>
+<g class="ds-relation" data-id="f4" data-kind="flow">
+<path class="ds-line" d="M435,292 L435,306 L551.5,306 L551.5,720 L532,720 L532,734" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#ds-light-arrow)"/>
+</g>
+<g class="ds-relation" data-id="f5" data-kind="flow">
+<path class="ds-line" d="M435,485 L435,549" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#ds-light-arrow)"/>
+</g>
+<g class="ds-relation" data-id="f6" data-kind="flow">
+<path class="ds-line" d="M435,585 L435,720 L342,720 L342,734" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#ds-light-arrow)"/>
+</g>
+<g class="ds-relation" data-id="f7" data-kind="flow">
+<path class="ds-line" d="M435,585 L435,720 L532,720 L532,734" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#ds-light-arrow)"/>
+</g>
+<g class="ds-relation" data-id="f8" data-kind="flow">
+<path class="ds-line" d="M342,778 L342,828 L435,828 L435,842" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#ds-light-arrow)"/>
+</g>
+<g class="ds-relation" data-id="f9" data-kind="flow">
+<path class="ds-line" d="M435,850 L435,900 L316.5,900 L316.5,914" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#ds-light-arrow)"/>
+</g>
+<g class="ds-relation" data-id="f10" data-kind="flow">
+<path class="ds-line" d="M435,850 L435,900 L533.5,900 L533.5,914" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#ds-light-arrow)"/>
+</g>
+<g class="ds-relation" data-id="f11" data-kind="flow">
+<path class="ds-line" d="M316.5,958 L316.5,1008 L435,1008 L435,1022" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#ds-light-arrow)"/>
+</g>
+<g class="ds-relation" data-id="f12" data-kind="flow">
+<path class="ds-line" d="M533.5,958 L533.5,1008 L435,1008 L435,1022" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#ds-light-arrow)"/>
+</g>
+<g class="ds-relation" data-id="f13" data-kind="flow">
+<path class="ds-line" d="M435,1030 L435,1080 L105,1080 L105,1094" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#ds-light-arrow)"/>
+</g>
+<g class="ds-relation" data-id="f14" data-kind="flow">
+<path class="ds-line" d="M532,778 L532,792 L105,792 L105,1094" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#ds-light-arrow)"/>
+</g>
+<g class="ds-relation" data-id="f15" data-kind="flow">
+<path class="ds-line" d="M105,1130 L105,1194" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#ds-light-arrow)"/>
+</g>
+<g class="ds-relation" data-id="f16" data-kind="flow">
+<path class="ds-line" d="M105,1238 L105,1302" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#ds-light-arrow)"/>
+</g>
+</g>
+<g class="ds-elements">
+<g class="ds-element ds-cat-8" data-id="inicio" data-kind="initial">
+<circle cx="105" cy="72" r="12" class="ds-shape" fill="#475569" stroke="#475569" stroke-width="1.5"/>
+</g>
+<g class="ds-element ds-cat-1" data-id="solicitar" data-kind="action">
+<rect x="24" y="148" width="162" height="44" rx="12" class="ds-shape" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+<text class="ds-label" x="105" y="174.9" font-size="14" text-anchor="middle" fill="#1e293b">Solicitar devolución</text>
+</g>
+<g class="ds-element ds-cat-3" data-id="dentro-plazo" data-kind="decision">
+<polygon points="435,256 453,274 435,292 417,274" class="ds-shape" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+</g>
+<g class="ds-element ds-cat-1" data-id="verificar" data-kind="action">
+<rect x="334.5" y="441" width="201" height="44" rx="12" class="ds-shape" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+<text class="ds-label" x="435" y="467.9" font-size="14" text-anchor="middle" fill="#1e293b">Verificar estado producto</text>
+</g>
+<g class="ds-element ds-cat-3" data-id="buen-estado" data-kind="decision">
+<polygon points="435,549 453,567 435,585 417,567" class="ds-shape" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+</g>
+<g class="ds-element ds-cat-1" data-id="aprobar" data-kind="action">
+<rect x="261" y="734" width="162" height="44" rx="12" class="ds-shape" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+<text class="ds-label" x="342" y="760.9" font-size="14" text-anchor="middle" fill="#1e293b">Aprobar devolución</text>
+</g>
+<g class="ds-element ds-cat-8" data-id="bifurcar" data-kind="fork">
+<rect x="380" y="842" width="110" height="8" rx="2" class="ds-shape" fill="#475569" stroke="#475569" stroke-width="1.5"/>
+</g>
+<g class="ds-element ds-cat-1" data-id="reembolso" data-kind="action">
+<rect x="234" y="914" width="165" height="44" rx="12" class="ds-shape" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+<text class="ds-label" x="316.5" y="940.9" font-size="14" text-anchor="middle" fill="#1e293b">Procesar reembolso</text>
+</g>
+<g class="ds-element ds-cat-1" data-id="etiqueta" data-kind="action">
+<rect x="431" y="914" width="205" height="44" rx="12" class="ds-shape" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+<text class="ds-label" x="533.5" y="940.9" font-size="14" text-anchor="middle" fill="#1e293b">Generar etiqueta de envío</text>
+</g>
+<g class="ds-element ds-cat-8" data-id="unir" data-kind="join">
+<rect x="380" y="1022" width="110" height="8" rx="2" class="ds-shape" fill="#475569" stroke="#475569" stroke-width="1.5"/>
+</g>
+<g class="ds-element ds-cat-1" data-id="rechazar" data-kind="action">
+<rect x="455" y="734" width="154" height="44" rx="12" class="ds-shape" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+<text class="ds-label" x="532" y="760.9" font-size="14" text-anchor="middle" fill="#1e293b">Rechazar solicitud</text>
+</g>
+<g class="ds-element ds-cat-3" data-id="juntar" data-kind="merge">
+<polygon points="105,1094 123,1112 105,1130 87,1112" class="ds-shape" fill="#fef3c7" stroke="#b45309" stroke-width="1.5"/>
+</g>
+<g class="ds-element ds-cat-1" data-id="recibir" data-kind="action">
+<rect x="31" y="1194" width="148" height="44" rx="12" class="ds-shape" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+<text class="ds-label" x="105" y="1220.9" font-size="14" text-anchor="middle" fill="#1e293b">Recibir respuesta</text>
+</g>
+<g class="ds-element ds-cat-8" data-id="fin" data-kind="final">
+<circle cx="105" cy="1316" r="14" class="ds-shape" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/><circle cx="105" cy="1316" r="9" class="ds-shape" fill="#475569" stroke="#475569" stroke-width="1.5"/>
+</g>
+</g>
+<g class="ds-labels">
+<g class="ds-edge-label" data-for="f3" data-position="center">
+<rect class="ds-background" x="441" y="294" width="28" height="21" rx="4" fill="#ffffff" fill-opacity="0.9"/>
+<text class="ds-text" x="455" y="308.7" font-size="12" text-anchor="middle" fill="#1e293b">[Sí]</text>
+</g>
+<g class="ds-edge-label" data-for="f4" data-position="center">
+<rect class="ds-background" x="476.75" y="283" width="33" height="21" rx="4" fill="#ffffff" fill-opacity="0.9"/>
+<text class="ds-text" x="493.25" y="297.7" font-size="12" text-anchor="middle" fill="#1e293b">[No]</text>
+</g>
+<g class="ds-edge-label" data-for="f6" data-position="center">
+<rect class="ds-background" x="374.5" y="697" width="28" height="21" rx="4" fill="#ffffff" fill-opacity="0.9"/>
+<text class="ds-text" x="388.5" y="711.7" font-size="12" text-anchor="middle" fill="#1e293b">[Sí]</text>
+</g>
+<g class="ds-edge-label" data-for="f7" data-position="center">
+<rect class="ds-background" x="467" y="697" width="33" height="21" rx="4" fill="#ffffff" fill-opacity="0.9"/>
+<text class="ds-text" x="483.5" y="711.7" font-size="12" text-anchor="middle" fill="#1e293b">[No]</text>
+</g>
+</g>
+</g>
+</svg>

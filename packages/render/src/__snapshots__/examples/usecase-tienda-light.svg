@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="ds-root" width="455" height="552" viewBox="0 0 455 552" font-family="Inter, &apos;Segoe UI&apos;, system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif" data-diagram-id="tienda-casos-de-uso" data-diagram-type="usecase" data-theme="light" role="img" aria-labelledby="ds-title">
+<title id="ds-title">Sistema Tienda Online – casos de uso</title><desc>Qué puede hacer cada actor en la tienda online.</desc>
+<style>@supports (color: var(--ds-x)) {
+.ds-root text{font-family:var(--ds-font-family, Inter, 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif)}
+.ds-background{fill:var(--ds-color-background, #ffffff)}
+.ds-panel{fill:var(--ds-color-surface, #f8fafc);stroke:var(--ds-color-border, #94a3b8)}
+.ds-text{fill:var(--ds-color-text, #1e293b)}
+.ds-muted{fill:var(--ds-color-text-muted, #475569)}
+.ds-line{stroke:var(--ds-color-line, #475569)}
+.ds-marker-solid{fill:var(--ds-color-line, #475569);stroke:var(--ds-color-line, #475569)}
+.ds-marker-open{stroke:var(--ds-color-line, #475569)}
+.ds-marker-hollow{fill:var(--ds-color-background, #ffffff);stroke:var(--ds-color-line, #475569)}
+.ds-cat-1 .ds-shape{fill:var(--ds-cat-1-fill, #dbeafe);stroke:var(--ds-cat-1-stroke, #1d4ed8)}
+.ds-cat-1 .ds-separator{stroke:var(--ds-cat-1-stroke, #1d4ed8)}
+.ds-cat-1 .ds-label{fill:var(--ds-cat-1-text, #1e293b)}
+.ds-cat-2 .ds-shape{fill:var(--ds-cat-2-fill, #dcfce7);stroke:var(--ds-cat-2-stroke, #15803d)}
+.ds-cat-2 .ds-separator{stroke:var(--ds-cat-2-stroke, #15803d)}
+.ds-cat-2 .ds-label{fill:var(--ds-cat-2-text, #1e293b)}
+.ds-cat-3 .ds-shape{fill:var(--ds-cat-3-fill, #fef3c7);stroke:var(--ds-cat-3-stroke, #b45309)}
+.ds-cat-3 .ds-separator{stroke:var(--ds-cat-3-stroke, #b45309)}
+.ds-cat-3 .ds-label{fill:var(--ds-cat-3-text, #1e293b)}
+.ds-cat-4 .ds-shape{fill:var(--ds-cat-4-fill, #ede9fe);stroke:var(--ds-cat-4-stroke, #6d28d9)}
+.ds-cat-4 .ds-separator{stroke:var(--ds-cat-4-stroke, #6d28d9)}
+.ds-cat-4 .ds-label{fill:var(--ds-cat-4-text, #1e293b)}
+.ds-cat-5 .ds-shape{fill:var(--ds-cat-5-fill, #ffe4e6);stroke:var(--ds-cat-5-stroke, #be123c)}
+.ds-cat-5 .ds-separator{stroke:var(--ds-cat-5-stroke, #be123c)}
+.ds-cat-5 .ds-label{fill:var(--ds-cat-5-text, #1e293b)}
+.ds-cat-6 .ds-shape{fill:var(--ds-cat-6-fill, #ccfbf1);stroke:var(--ds-cat-6-stroke, #0f766e)}
+.ds-cat-6 .ds-separator{stroke:var(--ds-cat-6-stroke, #0f766e)}
+.ds-cat-6 .ds-label{fill:var(--ds-cat-6-text, #1e293b)}
+.ds-cat-7 .ds-shape{fill:var(--ds-cat-7-fill, #ffedd5);stroke:var(--ds-cat-7-stroke, #c2410c)}
+.ds-cat-7 .ds-separator{stroke:var(--ds-cat-7-stroke, #c2410c)}
+.ds-cat-7 .ds-label{fill:var(--ds-cat-7-text, #1e293b)}
+.ds-cat-8 .ds-shape{fill:var(--ds-cat-8-fill, #e2e8f0);stroke:var(--ds-cat-8-stroke, #475569)}
+.ds-cat-8 .ds-separator{stroke:var(--ds-cat-8-stroke, #475569)}
+.ds-cat-8 .ds-label{fill:var(--ds-cat-8-text, #1e293b)}
+}</style>
+<defs>
+<marker id="ds-light-arrow" viewBox="0 0 10 10" markerWidth="10" markerHeight="10" refX="10" refY="5" markerUnits="userSpaceOnUse" orient="auto"><path class="ds-marker-solid" d="M0,0 L10,5 L0,10 Z" fill="#475569"/></marker>
+<marker id="ds-light-arrow-start" viewBox="0 0 10 10" markerWidth="10" markerHeight="10" refX="0" refY="5" markerUnits="userSpaceOnUse" orient="auto"><g transform="translate(10 0) scale(-1 1)"><path class="ds-marker-solid" d="M0,0 L10,5 L0,10 Z" fill="#475569"/></g></marker>
+<marker id="ds-light-open-arrow" viewBox="0 0 11 10" markerWidth="11" markerHeight="10" refX="10" refY="5" markerUnits="userSpaceOnUse" orient="auto"><path class="ds-marker-open" d="M1,1 L10,5 L1,9" fill="none" stroke="#475569" stroke-width="1.5"/></marker>
+<marker id="ds-light-open-arrow-start" viewBox="0 0 11 10" markerWidth="11" markerHeight="10" refX="1" refY="5" markerUnits="userSpaceOnUse" orient="auto"><g transform="translate(11 0) scale(-1 1)"><path class="ds-marker-open" d="M1,1 L10,5 L1,9" fill="none" stroke="#475569" stroke-width="1.5"/></g></marker>
+<marker id="ds-light-hollow-triangle" viewBox="0 0 14 14" markerWidth="14" markerHeight="14" refX="13" refY="7" markerUnits="userSpaceOnUse" orient="auto"><path class="ds-marker-hollow" d="M1,1 L13,7 L1,13 Z" fill="#ffffff" stroke="#475569" stroke-width="1.5"/></marker>
+<marker id="ds-light-hollow-triangle-start" viewBox="0 0 14 14" markerWidth="14" markerHeight="14" refX="1" refY="7" markerUnits="userSpaceOnUse" orient="auto"><g transform="translate(14 0) scale(-1 1)"><path class="ds-marker-hollow" d="M1,1 L13,7 L1,13 Z" fill="#ffffff" stroke="#475569" stroke-width="1.5"/></g></marker>
+<marker id="ds-light-filled-diamond" viewBox="0 0 18 12" markerWidth="18" markerHeight="12" refX="17" refY="6" markerUnits="userSpaceOnUse" orient="auto"><path class="ds-marker-solid" d="M1,6 L9,1 L17,6 L9,11 Z" fill="#475569" stroke="#475569" stroke-width="1.5"/></marker>
+<marker id="ds-light-filled-diamond-start" viewBox="0 0 18 12" markerWidth="18" markerHeight="12" refX="1" refY="6" markerUnits="userSpaceOnUse" orient="auto"><g transform="translate(18 0) scale(-1 1)"><path class="ds-marker-solid" d="M1,6 L9,1 L17,6 L9,11 Z" fill="#475569" stroke="#475569" stroke-width="1.5"/></g></marker>
+<marker id="ds-light-hollow-diamond" viewBox="0 0 18 12" markerWidth="18" markerHeight="12" refX="17" refY="6" markerUnits="userSpaceOnUse" orient="auto"><path class="ds-marker-hollow" d="M1,6 L9,1 L17,6 L9,11 Z" fill="#ffffff" stroke="#475569" stroke-width="1.5"/></marker>
+<marker id="ds-light-hollow-diamond-start" viewBox="0 0 18 12" markerWidth="18" markerHeight="12" refX="1" refY="6" markerUnits="userSpaceOnUse" orient="auto"><g transform="translate(18 0) scale(-1 1)"><path class="ds-marker-hollow" d="M1,6 L9,1 L17,6 L9,11 Z" fill="#ffffff" stroke="#475569" stroke-width="1.5"/></g></marker>
+<marker id="ds-light-er-one" viewBox="0 0 24 14" markerWidth="24" markerHeight="14" refX="24" refY="7" markerUnits="userSpaceOnUse" orient="auto"><path class="ds-marker-open" d="M18,1 V13 M13,1 V13" fill="none" stroke="#475569" stroke-width="1.5"/></marker>
+<marker id="ds-light-er-one-start" viewBox="0 0 24 14" markerWidth="24" markerHeight="14" refX="0" refY="7" markerUnits="userSpaceOnUse" orient="auto"><g transform="translate(24 0) scale(-1 1)"><path class="ds-marker-open" d="M18,1 V13 M13,1 V13" fill="none" stroke="#475569" stroke-width="1.5"/></g></marker>
+<marker id="ds-light-er-zero-one" viewBox="0 0 24 14" markerWidth="24" markerHeight="14" refX="24" refY="7" markerUnits="userSpaceOnUse" orient="auto"><path class="ds-marker-open" d="M18,1 V13" fill="none" stroke="#475569" stroke-width="1.5"/><circle class="ds-marker-hollow" cx="9" cy="7" r="4" fill="#ffffff" stroke="#475569" stroke-width="1.5"/></marker>
+<marker id="ds-light-er-zero-one-start" viewBox="0 0 24 14" markerWidth="24" markerHeight="14" refX="0" refY="7" markerUnits="userSpaceOnUse" orient="auto"><g transform="translate(24 0) scale(-1 1)"><path class="ds-marker-open" d="M18,1 V13" fill="none" stroke="#475569" stroke-width="1.5"/><circle class="ds-marker-hollow" cx="9" cy="7" r="4" fill="#ffffff" stroke="#475569" stroke-width="1.5"/></g></marker>
+<marker id="ds-light-er-one-many" viewBox="0 0 24 14" markerWidth="24" markerHeight="14" refX="24" refY="7" markerUnits="userSpaceOnUse" orient="auto"><path class="ds-marker-open" d="M12,7 L24,1 M12,7 L24,7 M12,7 L24,13 M8,1 V13" fill="none" stroke="#475569" stroke-width="1.5"/></marker>
+<marker id="ds-light-er-one-many-start" viewBox="0 0 24 14" markerWidth="24" markerHeight="14" refX="0" refY="7" markerUnits="userSpaceOnUse" orient="auto"><g transform="translate(24 0) scale(-1 1)"><path class="ds-marker-open" d="M12,7 L24,1 M12,7 L24,7 M12,7 L24,13 M8,1 V13" fill="none" stroke="#475569" stroke-width="1.5"/></g></marker>
+<marker id="ds-light-er-zero-many" viewBox="0 0 24 14" markerWidth="24" markerHeight="14" refX="24" refY="7" markerUnits="userSpaceOnUse" orient="auto"><path class="ds-marker-open" d="M12,7 L24,1 M12,7 L24,7 M12,7 L24,13" fill="none" stroke="#475569" stroke-width="1.5"/><circle class="ds-marker-hollow" cx="6" cy="7" r="4" fill="#ffffff" stroke="#475569" stroke-width="1.5"/></marker>
+<marker id="ds-light-er-zero-many-start" viewBox="0 0 24 14" markerWidth="24" markerHeight="14" refX="0" refY="7" markerUnits="userSpaceOnUse" orient="auto"><g transform="translate(24 0) scale(-1 1)"><path class="ds-marker-open" d="M12,7 L24,1 M12,7 L24,7 M12,7 L24,13" fill="none" stroke="#475569" stroke-width="1.5"/><circle class="ds-marker-hollow" cx="6" cy="7" r="4" fill="#ffffff" stroke="#475569" stroke-width="1.5"/></g></marker>
+</defs>
+<rect class="ds-background" width="455" height="552" fill="#ffffff"/>
+<text class="ds-text ds-title" x="24" y="44" font-size="20" font-weight="600" fill="#1e293b">Sistema Tienda Online – casos de uso</text>
+<g class="ds-diagram" transform="translate(24 64)">
+<g class="ds-containers">
+<g class="ds-element ds-cat-8" data-id="tienda" data-kind="system">
+<rect x="170" y="0" width="237" height="464" rx="8" class="ds-shape" fill="#e2e8f0" stroke="#475569" stroke-width="1.5" fill-opacity="0.35"/>
+<text class="ds-label" x="182" y="22.9" font-size="14" font-weight="600" fill="#1e293b">Sistema Tienda Online</text>
+</g>
+</g>
+<g class="ds-relations">
+<g class="ds-relation" data-id="cliente-buscar-producto" data-kind="association">
+<path class="ds-line" d="M101,62 L186,62" fill="none" stroke="#475569" stroke-width="1.5" />
+</g>
+<g class="ds-relation" data-id="cliente-anadir-al-carrito" data-kind="association">
+<path class="ds-line" d="M101,76.8 L141,76.8 L141,134 L186,134" fill="none" stroke="#475569" stroke-width="1.5" />
+</g>
+<g class="ds-relation" data-id="cliente-realizar-pago" data-kind="association">
+<path class="ds-line" d="M101,91.6 L131,91.6 L131,206 L186,206" fill="none" stroke="#475569" stroke-width="1.5" />
+</g>
+<g class="ds-relation" data-id="cliente-ver-historial" data-kind="association">
+<path class="ds-line" d="M101,106.4 L121,106.4 L121,278 L186,278" fill="none" stroke="#475569" stroke-width="1.5" />
+</g>
+<g class="ds-relation" data-id="administrador-gestionar-productos" data-kind="association">
+<path class="ds-line" d="M101,350 L186,350" fill="none" stroke="#475569" stroke-width="1.5" />
+</g>
+<g class="ds-relation" data-id="administrador-ver-estadisticas" data-kind="association">
+<path class="ds-line" d="M101,374.67 L121,374.67 L121,422 L186,422" fill="none" stroke="#475569" stroke-width="1.5" />
+</g>
+</g>
+<g class="ds-elements">
+<g class="ds-element ds-cat-4" data-id="cliente" data-kind="actor">
+<circle cx="69" cy="57.2" r="8" class="ds-shape" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/><line x1="69" y1="65.2" x2="69" y2="81.2" class="ds-shape" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/><line x1="55" y1="71.2" x2="83" y2="71.2" class="ds-shape" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/><line x1="69" y1="81.2" x2="58" y2="95.2" class="ds-shape" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/><line x1="69" y1="81.2" x2="80" y2="95.2" class="ds-shape" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<text class="ds-label" x="69" y="115.9" font-size="14" text-anchor="middle" fill="#1e293b">Cliente</text>
+</g>
+<g class="ds-element ds-cat-4" data-id="administrador" data-kind="actor">
+<circle cx="50.5" cy="335.33" r="8" class="ds-shape" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/><line x1="50.5" y1="343.33" x2="50.5" y2="359.33" class="ds-shape" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/><line x1="36.5" y1="349.33" x2="64.5" y2="349.33" class="ds-shape" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/><line x1="50.5" y1="359.33" x2="39.5" y2="373.33" class="ds-shape" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/><line x1="50.5" y1="359.33" x2="61.5" y2="373.33" class="ds-shape" fill="#ede9fe" stroke="#6d28d9" stroke-width="1.5"/>
+<text class="ds-label" x="50.47" y="394.03" font-size="14" text-anchor="middle" fill="#1e293b">Administrador</text>
+</g>
+<g class="ds-element ds-cat-1" data-id="buscar-producto" data-kind="usecase">
+<ellipse cx="270" cy="62" rx="84" ry="26" class="ds-shape" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+<text class="ds-label" x="270" y="66.9" font-size="14" text-anchor="middle" fill="#1e293b">Buscar producto</text>
+</g>
+<g class="ds-element ds-cat-1" data-id="anadir-al-carrito" data-kind="usecase">
+<ellipse cx="266.5" cy="134" rx="80.5" ry="26" class="ds-shape" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+<text class="ds-label" x="266.5" y="138.9" font-size="14" text-anchor="middle" fill="#1e293b">Añadir al carrito</text>
+</g>
+<g class="ds-element ds-cat-1" data-id="realizar-pago" data-kind="usecase">
+<ellipse cx="256" cy="206" rx="70" ry="26" class="ds-shape" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+<text class="ds-label" x="256" y="210.9" font-size="14" text-anchor="middle" fill="#1e293b">Realizar pago</text>
+</g>
+<g class="ds-element ds-cat-1" data-id="ver-historial" data-kind="usecase">
+<ellipse cx="248" cy="278" rx="62" ry="26" class="ds-shape" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+<text class="ds-label" x="248" y="282.9" font-size="14" text-anchor="middle" fill="#1e293b">Ver historial</text>
+</g>
+<g class="ds-element ds-cat-1" data-id="gestionar-productos" data-kind="usecase">
+<ellipse cx="288.5" cy="350" rx="102.5" ry="26" class="ds-shape" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+<text class="ds-label" x="288.5" y="354.9" font-size="14" text-anchor="middle" fill="#1e293b">Gestionar productos</text>
+</g>
+<g class="ds-element ds-cat-1" data-id="ver-estadisticas" data-kind="usecase">
+<ellipse cx="267.5" cy="422" rx="81.5" ry="26" class="ds-shape" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.5"/>
+<text class="ds-label" x="267.5" y="426.9" font-size="14" text-anchor="middle" fill="#1e293b">Ver estadísticas</text>
+</g>
+</g>
+<g class="ds-labels">
+
+</g>
+</g>
+</svg>

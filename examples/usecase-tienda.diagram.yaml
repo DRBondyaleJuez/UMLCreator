@@ -1,0 +1,69 @@
+# Use cases of the online shop ("Casos de Uso" slide of the course PDF "Introducción a UML").
+
+$schema: ../packages/core/schema/v1.json
+version: 1
+id: tienda-casos-de-uso
+type: usecase
+title: Sistema Tienda Online – casos de uso
+description: Qué puede hacer cada actor en la tienda online.
+
+elements:
+  - id: cliente
+    kind: actor
+    name: Cliente
+  - id: administrador
+    kind: actor
+    name: Administrador
+  - id: tienda
+    kind: system
+    name: Sistema Tienda Online
+  - id: buscar-producto
+    kind: usecase
+    name: Buscar producto
+    parent: tienda
+  - id: anadir-al-carrito
+    kind: usecase
+    name: Añadir al carrito
+    parent: tienda
+  - id: realizar-pago
+    kind: usecase
+    name: Realizar pago
+    parent: tienda
+  - id: ver-historial
+    kind: usecase
+    name: Ver historial
+    parent: tienda
+  - id: gestionar-productos
+    kind: usecase
+    name: Gestionar productos
+    parent: tienda
+  - id: ver-estadisticas
+    kind: usecase
+    name: Ver estadísticas
+    parent: tienda
+
+relations:
+  - id: cliente-buscar-producto
+    kind: association
+    from: cliente
+    to: buscar-producto
+  - id: cliente-anadir-al-carrito
+    kind: association
+    from: cliente
+    to: anadir-al-carrito
+  - id: cliente-realizar-pago
+    kind: association
+    from: cliente
+    to: realizar-pago
+  - id: cliente-ver-historial
+    kind: association
+    from: cliente
+    to: ver-historial
+  - id: administrador-gestionar-productos
+    kind: association
+    from: administrador
+    to: gestionar-productos
+  - id: administrador-ver-estadisticas
+    kind: association
+    from: administrador
+    to: ver-estadisticas
