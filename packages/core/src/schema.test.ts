@@ -7,6 +7,7 @@ import {
   type ClassElement,
   type DiagramDocument,
   type DiagramElement,
+  type DiagramType,
 } from './schema.js';
 
 function parse(input: unknown) {
@@ -118,13 +119,18 @@ describe('DiagramDocumentSchema: common mistakes', () => {
 
 describe('types and registry', () => {
   it('infers TypeScript types from the schema', () => {
-    expectTypeOf<DiagramDocument['type']>().toEqualTypeOf<'flowchart' | 'class'>();
+    expectTypeOf<DiagramDocument['type']>().toEqualTypeOf<DiagramType>();
+    expectTypeOf<'usecase'>().toMatchTypeOf<DiagramType>();
     expectTypeOf<ClassElement['attributes']>().toEqualTypeOf<string[] | undefined>();
     expectTypeOf<DiagramElement>().toHaveProperty('kind');
   });
 
   it('lists every type with its element and relation kinds', () => {
-    expect(DIAGRAM_TYPE_NAMES).toEqual(['flowchart', 'class']);
+    expect(DIAGRAM_TYPE_NAMES.slice(0, 4)).toEqual(['flowchart', 'class', 'usecase', 'component']);
+    for (const type of DIAGRAM_TYPE_NAMES) {
+      const info = DIAGRAM_TYPES[type];
+      for (const kind of info.containerKinds) expect(info.elementKinds).toContain(kind);
+    }
     expect(DIAGRAM_TYPES.class.relationKinds).toContain('composition');
     expect(DIAGRAM_TYPES.flowchart.elementKinds).toContain('decision');
     expect(isDiagramType('class')).toBe(true);

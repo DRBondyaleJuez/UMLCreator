@@ -1,4 +1,10 @@
-import type { DiagramDocument, DiagramElement, DiagramRelation, Operation } from '@diagram/core';
+import {
+  DIAGRAM_TYPES,
+  type DiagramDocument,
+  type DiagramElement,
+  type DiagramRelation,
+  type Operation,
+} from '@diagram/core';
 import { issuesByItem } from '../editing/create.js';
 import {
   displayValue,
@@ -28,18 +34,22 @@ function Field({
   value,
   onCommit,
   ids,
+  containers = [],
 }: {
   field: FieldSpec;
   value: unknown;
   onCommit: (value: unknown) => void;
   ids: string[];
+  /** Containers this item could sit in, for the `parent` field. */
+  containers?: string[];
 }) {
   const text = displayValue(field, value);
   const commit = (raw: string) => onCommit(parseValue(field, raw));
   const label = `${field.label}${field.optional ? '' : ' *'}`;
 
-  if (field.kind === 'enum' || field.kind === 'ref') {
-    const options = field.kind === 'enum' ? (field.options ?? []) : ids;
+  if (field.kind === 'enum' || field.kind === 'ref' || field.kind === 'parent') {
+    const options =
+      field.kind === 'enum' ? (field.options ?? []) : field.kind === 'parent' ? containers : ids;
     return (
       <label className="field">
         <span>{label}</span>
@@ -88,6 +98,10 @@ function Field({
 function ItemForm({ doc, target }: { doc: DiagramDocument; target: Target }) {
   const fields = target.group === 'element' ? elementFields(doc.type) : relationFields(doc.type);
   const ids = doc.elements.map((e) => e.id);
+  const containerKinds = DIAGRAM_TYPES[doc.type].containerKinds;
+  const containers = doc.elements
+    .filter((e) => containerKinds.includes(e.kind) && e.id !== target.item.id)
+    .map((e) => e.id);
   const record = target.item as Record<string, unknown>;
   const issues = useStudio((s) => s.issues);
 
@@ -129,6 +143,7 @@ function ItemForm({ doc, target }: { doc: DiagramDocument; target: Target }) {
             key={field.key}
             field={field}
             ids={ids}
+            containers={containers}
             value={record[field.key]}
             onCommit={(value) => {
               apply(fieldOperation(target, field, value));

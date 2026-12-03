@@ -23,19 +23,24 @@ export function takenIds(doc: DiagramDocument): Set<string> {
   return new Set([...doc.elements.map((e) => e.id), ...doc.relations.map((r) => r.id)]);
 }
 
-/** Operations that add an element of `kind` with its top-left corner pinned at (x, y). */
+/**
+ * Operations that add an element of `kind` with its top-left corner pinned at (x, y), or, inside
+ * the container `parent`, placed by the layout.
+ */
 export function newElementOps(
   doc: DiagramDocument,
   kind: string,
   at: { x: number; y: number },
+  parent?: string,
 ): { id: string; ops: Operation[] } {
   const name = elementVisual(doc.type, kind).label;
   const id = uniqueId(name, takenIds(doc));
   return {
     id,
     ops: [
-      { op: 'addElement', element: { id, kind, name } },
-      { op: 'pin', id, x: Math.round(at.x), y: Math.round(at.y) },
+      { op: 'addElement', element: { id, kind, name, ...(parent ? { parent } : {}) } },
+      // Inside a container the layout places it, so it stays inside; elsewhere it stays put.
+      ...(parent ? [] : [{ op: 'pin' as const, id, x: Math.round(at.x), y: Math.round(at.y) }]),
     ],
   };
 }

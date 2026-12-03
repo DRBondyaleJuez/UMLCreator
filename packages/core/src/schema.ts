@@ -174,6 +174,101 @@ export const ClassDocumentSchema = z
   .strict();
 
 // ---------------------------------------------------------------------------------------------
+// Builders for the other diagram types (phase 5)
+//
+// Every type has elements (boxes) and relations (lines). Elements may sit inside a container
+// element through `parent` (a system boundary, a group, a swimlane, a package...). The builders
+// keep the common fields identical across types, so tools that handle "any element" stay simple.
+// ---------------------------------------------------------------------------------------------
+
+type Kinds = readonly [string, ...string[]];
+
+function elementSchema<K extends Kinds, E extends z.ZodRawShape>(kinds: K, extra: E) {
+  return z
+    .object({
+      id: IdSchema,
+      kind: z.enum(kinds),
+      name: TextSchema,
+      /** The container this element sits in (a group, system, lane, package...). */
+      parent: RefSchema.optional(),
+      ...extra,
+      description: z.string().optional(),
+    })
+    .strict();
+}
+
+function relationSchema<K extends Kinds, E extends z.ZodRawShape>(kinds: K, extra: E) {
+  return z
+    .object({
+      id: IdSchema,
+      kind: z.enum(kinds),
+      from: RefSchema,
+      to: RefSchema,
+      label: z.string().optional(),
+      ...extra,
+      description: z.string().optional(),
+    })
+    .strict();
+}
+
+function documentSchema<
+  T extends string,
+  El extends z.ZodTypeAny,
+  Rel extends z.ZodTypeAny,
+  E extends z.ZodRawShape,
+>(type: T, element: El, relation: Rel, extra: E) {
+  return z
+    .object({
+      ...baseDocumentFields,
+      type: z.literal(type),
+      elements: z.array(element),
+      relations: z.array(relation),
+      ...extra,
+    })
+    .strict();
+}
+
+/** Technology or protocol shown under a name, e.g. "React", "PostgreSQL", "HTTPS/JSON". */
+const technology = { technology: z.string().optional() };
+
+// Use case -----------------------------------------------------------------------------------
+
+export const USECASE_ELEMENT_KINDS = ['actor', 'usecase', 'system'] as const;
+export const USECASE_RELATION_KINDS = [
+  'association',
+  'include',
+  'extend',
+  'generalization',
+] as const;
+export const UsecaseElementSchema = elementSchema(USECASE_ELEMENT_KINDS, {});
+export const UsecaseRelationSchema = relationSchema(USECASE_RELATION_KINDS, {});
+export const UsecaseDocumentSchema = documentSchema(
+  'usecase',
+  UsecaseElementSchema,
+  UsecaseRelationSchema,
+  {},
+);
+
+// Component ----------------------------------------------------------------------------------
+
+export const COMPONENT_ELEMENT_KINDS = [
+  'component',
+  'database',
+  'external',
+  'queue',
+  'group',
+] as const;
+export const COMPONENT_RELATION_KINDS = ['dependency', 'connector'] as const;
+export const ComponentElementSchema = elementSchema(COMPONENT_ELEMENT_KINDS, technology);
+export const ComponentRelationSchema = relationSchema(COMPONENT_RELATION_KINDS, technology);
+export const ComponentDocumentSchema = documentSchema(
+  'component',
+  ComponentElementSchema,
+  ComponentRelationSchema,
+  {},
+);
+
+// ---------------------------------------------------------------------------------------------
 // The document
 // ---------------------------------------------------------------------------------------------
 
@@ -181,6 +276,8 @@ export const ClassDocumentSchema = z
 export const DiagramDocumentSchema = z.discriminatedUnion('type', [
   FlowchartDocumentSchema,
   ClassDocumentSchema,
+  UsecaseDocumentSchema,
+  ComponentDocumentSchema,
 ]);
 
 export type Point = z.infer<typeof PointSchema>;

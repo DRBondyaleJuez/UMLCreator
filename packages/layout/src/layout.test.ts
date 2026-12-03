@@ -197,6 +197,37 @@ describe('layoutGraphInput', () => {
     expect(onBorder(bc.points.at(-1)!, result.nodes.c!)).toBe(true);
   });
 
+  it('gives absolute positions for nested boxes and lines when the group is not at the origin', async () => {
+    const result = await layoutGraphInput({
+      direction: 'right',
+      nodes: [
+        { id: 'fuera', ...box },
+        { id: 'grupo', width: 60, height: 60 },
+        { id: 'sub', width: 60, height: 60, parent: 'grupo' },
+        { id: 'a', ...box, parent: 'sub' },
+        { id: 'b', ...box, parent: 'sub' },
+      ],
+      edges: [
+        { id: 'in-a', from: 'fuera', to: 'a' },
+        { id: 'ab', from: 'a', to: 'b' },
+      ],
+    });
+    const { grupo, sub, a, b } = result.nodes;
+    expect(grupo!.x).toBeGreaterThan(0);
+    const inside = (inner: Rect, outer: Rect) =>
+      inner.x >= outer.x &&
+      inner.y >= outer.y &&
+      inner.x + inner.width <= outer.x + outer.width &&
+      inner.y + inner.height <= outer.y + outer.height;
+    expect(inside(sub!, grupo!)).toBe(true);
+    expect(inside(a!, sub!)).toBe(true);
+    expect(inside(b!, sub!)).toBe(true);
+    // Lines inside a nested group, and lines crossing into it, end on the right boxes.
+    expect(onBorder(result.edges.ab!.points[0]!, a!)).toBe(true);
+    expect(onBorder(result.edges.ab!.points.at(-1)!, b!)).toBe(true);
+    expect(onBorder(result.edges['in-a']!.points.at(-1)!, a!)).toBe(true);
+  });
+
   it('moves a pinned group together with its children', async () => {
     const input = {
       nodes: [

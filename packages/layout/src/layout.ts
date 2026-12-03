@@ -7,7 +7,7 @@
  * measures them from the theme), and gets back positions, sizes and routed lines. Boxes a person
  * moved by hand (`layout.pinned`) keep their stored position, and lines touching them are redrawn.
  */
-import type { DiagramDocument, Point } from '@diagram/core';
+import { DIAGRAM_TYPES, type DiagramDocument, type Point } from '@diagram/core';
 import type { ElkExtendedEdge, ElkLabel, ElkNode, LayoutOptions } from 'elkjs/lib/elk-api.js';
 import { elk } from './elk.js';
 
@@ -127,9 +127,6 @@ function rootOptions(direction: LayoutDirection): LayoutOptions {
     'elk.spacing.edgeEdge': String(s.edgeEdge),
     'elk.spacing.edgeLabel': String(s.edgeLabel),
     'elk.padding': '[top=0,left=0,bottom=0,right=0]',
-    // Report every coordinate relative to the whole drawing, not to the containing group.
-    'elk.json.shapeCoords': 'ROOT',
-    'elk.json.edgeCoords': 'ROOT',
   };
 }
 
@@ -138,7 +135,8 @@ export async function layoutGraph(doc: DiagramDocument, sizes: LayoutSizes): Pro
   const nodes = doc.elements.map((element) => {
     const size = sizes.elements[element.id];
     if (!size) throw new Error(`No size given for element '${element.id}'.`);
-    return { id: element.id, ...size };
+    const parent = 'parent' in element ? element.parent : undefined;
+    return { id: element.id, ...size, ...(parent ? { parent } : {}) };
   });
   const edges = doc.relations.map((relation) => ({
     id: relation.id,
@@ -149,7 +147,7 @@ export async function layoutGraph(doc: DiagramDocument, sizes: LayoutSizes): Pro
   return layoutGraphInput({
     nodes,
     edges,
-    direction: doc.layout?.direction ?? 'down',
+    direction: doc.layout?.direction ?? DIAGRAM_TYPES[doc.type].defaultDirection,
     pinned: doc.layout?.pinned,
   });
 }
@@ -182,61 +180,98 @@ export async function layoutGraphInput(input: LayoutInput): Promise<LayoutResult
     };
   };
   const edges = input.edges.filter((e) => nodeIds.has(e.from) && nodeIds.has(e.to));
+
+  // ELK wants each line inside the lowest container that holds both its ends, and reports its
+  // points relative to that container; node positions are relative to their parent.
+  const parentOf = new Map(
+    input.nodes.map(
+      (n) => [n.id, n.parent && nodeIds.has(n.parent) ? n.parent : undefined] as const,
+    ),
+  );
+  const ancestors = (id: string): string[] => {
+    const chain: string[] = [];
+    let current = parentOf.get(id);
+    while (current && !chain.includes(current)) {
+      chain.push(current);
+      current = parentOf.get(current);
+    }
+    return chain;
+  };
+  const containerOf = (edge: LayoutEdgeInput): string | undefined => {
+    const fromChain = [edge.from, ...ancestors(edge.from)];
+    const toChain = [edge.to, ...ancestors(edge.to)];
+    // A line between a container and something inside it belongs to that container.
+    if (toChain.includes(edge.from)) return edge.from;
+    if (fromChain.includes(edge.to)) return edge.to;
+    return ancestors(edge.from).find((id) => toChain.includes(id));
+  };
+  const toElkEdge = (edge: LayoutEdgeInput): ElkExtendedEdge => ({
+    id: edge.id,
+    sources: [edge.from],
+    targets: [edge.to],
+    labels: (edge.labels ?? []).map(
+      (label, i): ElkLabel => ({
+        id: `${edge.id}__label${i}`,
+        // ELK skips labels without text; the text itself doesn't affect the layout.
+        text: label.text ?? 'label',
+        width: label.width,
+        height: label.height,
+        layoutOptions: { 'elk.edgeLabels.placement': ELK_LABEL_PLACEMENT[label.position] },
+      }),
+    ),
+  });
+  const edgesIn = new Map<string | undefined, LayoutEdgeInput[]>();
+  for (const edge of edges) {
+    const container = containerOf(edge);
+    edgesIn.set(container, [...(edgesIn.get(container) ?? []), edge]);
+  }
+  const withEdges = (node: ElkNode): ElkNode => ({
+    ...node,
+    ...(node.children ? { children: node.children.map(withEdges) } : {}),
+    ...(edgesIn.has(node.id) ? { edges: edgesIn.get(node.id)!.map(toElkEdge) } : {}),
+  });
   const graph: ElkNode = {
     id: '__root',
     layoutOptions: rootOptions(input.direction ?? 'down'),
-    children: (childrenOf.get(undefined) ?? []).map(toElkNode),
-    edges: edges.map(
-      (edge): ElkExtendedEdge => ({
-        id: edge.id,
-        sources: [edge.from],
-        targets: [edge.to],
-        labels: (edge.labels ?? []).map(
-          (label, i): ElkLabel => ({
-            id: `${edge.id}__label${i}`,
-            // ELK skips labels without text; the text itself doesn't affect the layout.
-            text: label.text ?? 'label',
-            width: label.width,
-            height: label.height,
-            layoutOptions: { 'elk.edgeLabels.placement': ELK_LABEL_PLACEMENT[label.position] },
-          }),
-        ),
-      }),
-    ),
+    children: (childrenOf.get(undefined) ?? []).map(toElkNode).map(withEdges),
+    edges: (edgesIn.get(undefined) ?? []).map(toElkEdge),
   };
 
   const laidOut = await elk().layout(graph);
 
-  // Collect absolute node rectangles.
+  // Collect absolute node rectangles and lines, adding up container offsets.
   const nodes: Record<string, PositionedNode> = {};
-  const parentOf = new Map(input.nodes.map((n) => [n.id, n.parent] as const));
-  const visit = (elkNode: ElkNode) => {
+  const elkEdges = new Map<string, { edge: ElkExtendedEdge; dx: number; dy: number }>();
+  const visit = (elkNode: ElkNode, dx: number, dy: number) => {
+    for (const edge of elkNode.edges ?? []) elkEdges.set(edge.id, { edge, dx, dy });
     for (const child of elkNode.children ?? []) {
+      const x = dx + (child.x ?? 0);
+      const y = dy + (child.y ?? 0);
       const parent = parentOf.get(child.id);
       nodes[child.id] = {
         id: child.id,
-        x: round(child.x ?? 0),
-        y: round(child.y ?? 0),
+        x: round(x),
+        y: round(y),
         width: round(child.width ?? 0),
         height: round(child.height ?? 0),
         pinned: false,
-        ...(parent && nodeIds.has(parent) ? { parent } : {}),
+        ...(parent ? { parent } : {}),
       };
-      visit(child);
+      visit(child, x, y);
     }
   };
-  visit(laidOut);
+  visit(laidOut, 0, 0);
   // Report nodes in input order, not in ELK's tree order.
   const orderedNodes: Record<string, PositionedNode> = {};
   for (const node of input.nodes) orderedNodes[node.id] = nodes[node.id]!;
 
-  const edgeById = new Map((laidOut.edges ?? []).map((e) => [e.id, e] as const));
   const routed: Record<string, RoutedEdge> = {};
   for (const edge of edges) {
-    const elkEdge = edgeById.get(edge.id)!;
+    const { edge: elkEdge, dx, dy } = elkEdges.get(edge.id)!;
     const section = elkEdge.sections?.[0];
+    const shift = (p: Point) => roundPoint({ x: p.x + dx, y: p.y + dy });
     const points = section
-      ? [section.startPoint, ...(section.bendPoints ?? []), section.endPoint].map(roundPoint)
+      ? [section.startPoint, ...(section.bendPoints ?? []), section.endPoint].map(shift)
       : [];
     routed[edge.id] = {
       id: edge.id,
@@ -245,14 +280,13 @@ export async function layoutGraphInput(input: LayoutInput): Promise<LayoutResult
       points,
       labels: (elkEdge.labels ?? []).map((label, i) => ({
         position: edge.labels![i]!.position,
-        x: round(label.x ?? 0),
-        y: round(label.y ?? 0),
+        x: round((label.x ?? 0) + dx),
+        y: round((label.y ?? 0) + dy),
         width: round(label.width ?? 0),
         height: round(label.height ?? 0),
       })),
     };
   }
-
   applyPins(orderedNodes, routed, input);
   return { bounds: boundsOf(orderedNodes, routed), nodes: orderedNodes, edges: routed };
 }

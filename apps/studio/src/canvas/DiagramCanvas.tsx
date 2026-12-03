@@ -29,6 +29,7 @@ import '@xyflow/react/dist/style.css';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Palette, PALETTE_MIME } from '../components/Palette.js';
 import { dropOps, snapToGuides, type Guide } from '../editing/arrange.js';
+import { collapseView } from '../editing/collapse.js';
 import {
   allowedRelationKinds,
   issuesByItem,
@@ -64,13 +65,24 @@ export function isTyping(target: EventTarget | null): boolean {
   );
 }
 
+/** Ids of the nodes inside a container, at any depth. */
+function descendantIds(nodes: readonly ElementNode[], id: string): string[] {
+  const children = nodes.filter((n) => 'parent' in n.data.element && n.data.element.parent === id);
+  return children.flatMap((child) => [child.id, ...descendantIds(nodes, child.id)]);
+}
+
 function Canvas() {
   const doc = useStudio((s) => s.doc);
   const path = useStudio((s) => s.path);
   const selection = useStudio((s) => s.selection);
   const scheme = useColorScheme();
   const theme = useMemo(() => getTheme(scheme), [scheme]);
-  const { layout, fresh } = useLayout(doc, theme);
+  // Collapsed groups: a way of looking at the diagram, kept per file, never saved.
+  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
+  useEffect(() => setCollapsed(new Set()), [path]);
+  const view = useMemo(() => (doc ? collapseView(doc, collapsed) : null), [doc, collapsed]);
+  const viewDoc = view?.doc ?? null;
+  const { layout, fresh } = useLayout(viewDoc, theme);
   const flow = useReactFlow();
 
   // React Flow keeps working copies of the nodes and edges (it records sizes, selection and
@@ -84,15 +96,17 @@ function Canvas() {
       issues: doc ? issuesByItem(doc, issues) : new Map(),
       editing,
       externalEdits: new Set(externalEdits),
+      collapsed,
+      hiddenCount: view?.hiddenCount ?? new Map(),
     }),
-    [doc, selection, issues, editing, externalEdits],
+    [doc, selection, issues, editing, externalEdits, collapsed, view],
   );
   const [nodes, setNodes] = useState<ElementNode[]>([]);
   const [edges, setEdges] = useState<RelationEdge[]>([]);
   useEffect(() => {
-    setNodes(doc && layout ? buildNodes(doc, layout, theme, canvasState) : []);
-    setEdges(doc && layout ? buildEdges(doc, layout, theme, canvasState) : []);
-  }, [doc, layout, theme, canvasState]);
+    setNodes(viewDoc && layout ? buildNodes(viewDoc, layout, theme, canvasState) : []);
+    setEdges(viewDoc && layout ? buildEdges(viewDoc, layout, theme, canvasState) : []);
+  }, [viewDoc, layout, theme, canvasState]);
   // While one box is dragged, snap it to the edges and centres of the others and show guides.
   const [guides, setGuides] = useState<Guide[]>([]);
   const onNodesChange: OnNodesChange<ElementNode> = useCallback((all) => {
@@ -120,7 +134,27 @@ function Canvas() {
           setGuides(snapped.guides);
         }
       }
-      return applyNodeChanges(changes, current);
+      // A dragged container carries the elements inside it along.
+      const shifts = new Map<string, { dx: number; dy: number }>();
+      for (const change of changes) {
+        if (change.type !== 'position' || !change.position) continue;
+        const node = current.find((n) => n.id === change.id);
+        if (!node?.data.container) continue;
+        const delta = {
+          dx: change.position.x - node.position.x,
+          dy: change.position.y - node.position.y,
+        };
+        for (const id of descendantIds(current, change.id)) shifts.set(id, delta);
+      }
+      const next = applyNodeChanges(changes, current);
+      return shifts.size === 0
+        ? next
+        : next.map((n) => {
+            const shift = shifts.get(n.id);
+            return shift
+              ? { ...n, position: { x: n.position.x + shift.dx, y: n.position.y + shift.dy } }
+              : n;
+          });
     });
   }, []);
 
@@ -195,10 +229,25 @@ function Canvas() {
       if (!current) return;
       const draft = { id: 'x', kind, name: elementVisual(current.type, kind).label };
       const size = elementGeometry(current.type, draft as DiagramElement, theme);
-      const { id, ops } = newElementOps(current, kind, {
-        x: center.x - size.width / 2,
-        y: center.y - size.height / 2,
-      });
+      const at = { x: center.x - size.width / 2, y: center.y - size.height / 2 };
+      // Dropped inside a container: put it in there (the innermost one), if the type allows it.
+      const container = nodesRef.current
+        .filter(
+          (n) =>
+            n.data.container &&
+            !n.data.collapsed &&
+            center.x >= n.position.x &&
+            center.x <= n.position.x + n.data.width &&
+            center.y >= n.position.y &&
+            center.y <= n.position.y + n.data.height,
+        )
+        .sort((a, b) => a.data.width * a.data.height - b.data.width * b.data.height)[0];
+      const inside = container ? newElementOps(current, kind, at, container.id) : null;
+      if (inside && apply(inside.ops)?.ok) {
+        select([inside.id]);
+        return;
+      }
+      const { id, ops } = newElementOps(current, kind, at);
       if (apply(ops)?.ok) select([id]);
     },
     [apply, select, theme],
@@ -272,6 +321,14 @@ function Canvas() {
         const element = studioStore.getState().doc?.elements.find((e) => e.id === id);
         if (name === null || !element || name.trim() === '' || name === element.name) return;
         apply([{ op: 'updateElement', id, changes: { name: name.trim() } }]);
+      },
+      toggleCollapse(id: string) {
+        setCollapsed((current) => {
+          const next = new Set(current);
+          if (next.has(id)) next.delete(id);
+          else next.add(id);
+          return next;
+        });
       },
     }),
     [apply],

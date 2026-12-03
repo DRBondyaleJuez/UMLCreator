@@ -16,6 +16,16 @@ import {
   FlowchartDocumentSchema,
   FlowchartElementSchema,
   FlowchartRelationSchema,
+  COMPONENT_ELEMENT_KINDS,
+  COMPONENT_RELATION_KINDS,
+  ComponentDocumentSchema,
+  ComponentElementSchema,
+  ComponentRelationSchema,
+  USECASE_ELEMENT_KINDS,
+  USECASE_RELATION_KINDS,
+  UsecaseDocumentSchema,
+  UsecaseElementSchema,
+  UsecaseRelationSchema,
   type DiagramType,
 } from './schema.js';
 
@@ -32,17 +42,36 @@ export type ConnectionRule = (
   toKind: string,
 ) => ConnectionProblem | null;
 
+/** Returns a problem when an element of `kind` may not sit inside a `parentKind` container. */
+export type ParentRule = (kind: string, parentKind: string) => ConnectionProblem | null;
+
+/**
+ * How a type is laid out: `graph` types use ELK (boxes and lines); the others have their own
+ * layout in packages/layout because their geometry means something (time, order, a tree).
+ */
+export type LayoutFamily = 'graph' | 'sequence' | 'timeline' | 'mindmap';
+
 export interface DiagramTypeInfo {
   type: DiagramType;
   label: string;
   description: string;
   elementKinds: readonly string[];
   relationKinds: readonly string[];
+  /** Element kinds that can contain others through `parent` (groups, systems, lanes...). */
+  containerKinds: readonly string[];
+  /** May relations start or end at a container? (A package depends on a package: yes.) */
+  containersConnect: boolean;
+  layout: LayoutFamily;
+  /** Main direction when the file doesn't say. */
+  defaultDirection: 'down' | 'right';
   documentSchema: z.ZodTypeAny;
   elementSchema: z.ZodTypeAny;
   relationSchema: z.ZodTypeAny;
   checkConnection: ConnectionRule;
+  checkParent: ParentRule;
 }
+
+const anyParent: ParentRule = () => null;
 
 const flowchartConnection: ConnectionRule = (_relation, fromKind, toKind) => {
   if (toKind === 'start') {
@@ -99,8 +128,57 @@ const classConnection: ConnectionRule = (relation, fromKind, toKind) => {
   return null;
 };
 
+const usecaseConnection: ConnectionRule = (relation, fromKind, toKind) => {
+  if (relation === 'association') {
+    const pair = new Set([fromKind, toKind]);
+    if (!(pair.has('actor') && pair.has('usecase'))) {
+      return {
+        message: 'an association links an actor with a use case.',
+        fix: "Use 'include' or 'extend' between use cases, or 'generalization' between actors.",
+      };
+    }
+  }
+  if (
+    (relation === 'include' || relation === 'extend') &&
+    (fromKind !== 'usecase' || toKind !== 'usecase')
+  ) {
+    return {
+      message: `${relation} goes from one use case to another.`,
+      fix: "Use 'association' between an actor and a use case.",
+    };
+  }
+  if (relation === 'generalization' && fromKind !== toKind) {
+    return {
+      message: 'generalization links two actors or two use cases, not one of each.',
+      fix: "Use 'association' between an actor and a use case.",
+    };
+  }
+  return null;
+};
+
+const usecaseParent: ParentRule = (kind) =>
+  kind === 'actor'
+    ? {
+        message: 'actors are outside the system: they use it.',
+        fix: 'Remove `parent` from the actor.',
+      }
+    : null;
+
+const anyConnection: ConnectionRule = () => null;
+
+/** The settings most types share; each entry below overrides what differs. */
+const graphDefaults = {
+  containerKinds: [] as readonly string[],
+  containersConnect: false,
+  layout: 'graph' as LayoutFamily,
+  defaultDirection: 'down' as const,
+  checkConnection: anyConnection,
+  checkParent: anyParent,
+};
+
 export const DIAGRAM_TYPES: Record<DiagramType, DiagramTypeInfo> = {
   flowchart: {
+    ...graphDefaults,
     type: 'flowchart',
     label: 'Flowchart',
     description: 'A process as steps and decisions connected by flows.',
@@ -112,6 +190,7 @@ export const DIAGRAM_TYPES: Record<DiagramType, DiagramTypeInfo> = {
     checkConnection: flowchartConnection,
   },
   class: {
+    ...graphDefaults,
     type: 'class',
     label: 'Class diagram',
     description: 'UML classes with attributes and methods, and how they relate.',
@@ -121,6 +200,34 @@ export const DIAGRAM_TYPES: Record<DiagramType, DiagramTypeInfo> = {
     elementSchema: ClassElementSchema,
     relationSchema: ClassRelationSchema,
     checkConnection: classConnection,
+  },
+  usecase: {
+    ...graphDefaults,
+    type: 'usecase',
+    label: 'Use case diagram',
+    description: 'Who uses a system (actors) and what they can do with it (use cases).',
+    elementKinds: USECASE_ELEMENT_KINDS,
+    relationKinds: USECASE_RELATION_KINDS,
+    containerKinds: ['system'],
+    defaultDirection: 'right',
+    documentSchema: UsecaseDocumentSchema,
+    elementSchema: UsecaseElementSchema,
+    relationSchema: UsecaseRelationSchema,
+    checkConnection: usecaseConnection,
+    checkParent: usecaseParent,
+  },
+  component: {
+    ...graphDefaults,
+    type: 'component',
+    label: 'Component diagram',
+    description:
+      'The parts of a system (services, apps, databases) and which ones depend on which.',
+    elementKinds: COMPONENT_ELEMENT_KINDS,
+    relationKinds: COMPONENT_RELATION_KINDS,
+    containerKinds: ['group'],
+    documentSchema: ComponentDocumentSchema,
+    elementSchema: ComponentElementSchema,
+    relationSchema: ComponentRelationSchema,
   },
 };
 

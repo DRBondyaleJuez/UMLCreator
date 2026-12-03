@@ -590,3 +590,17 @@ fieldset.field legend {
   stroke: var(--ds-status-success);
   stroke-width: 2.5;
 }
+
+/* Containers. */
+.ds-collapse {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 5px;
+  font-size: 11px;
+  line-height: 18px;
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-color-background);
+}

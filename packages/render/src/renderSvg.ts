@@ -6,13 +6,14 @@
  * or box ever covers them. Every element and relation is a `<g data-id="...">`, so tools and
  * animations can find them by the same id as in the file.
  */
-import type { DiagramDocument, DiagramType, Point } from '@diagram/core';
+import type { DiagramDocument, DiagramElement, DiagramType, Point } from '@diagram/core';
 import { layoutGraph, type LayoutResult, type Rect, type RoutedEdge } from '@diagram/layout';
 import {
   elementGeometry,
   labelFontSizes,
   measureDocument,
   type ClassGeometry,
+  type ShapeGeometry,
 } from './geometry.js';
 import { legendEntries, renderLegend } from './legend.js';
 import {
@@ -85,7 +86,8 @@ export function renderSvg(
     labels.push(...drawn.labels);
   }
 
-  const elements = doc.elements.map((element) => {
+  // Containers first, outermost first, so what is inside them is drawn on top.
+  const elements = drawingOrder(doc).map((element) => {
     const node = nodesById[element.id];
     return node ? renderElementSvg(doc.type, element, node, theme) : '';
   });
@@ -135,6 +137,31 @@ export async function renderDiagram(
   return renderSvg(doc, layout, { ...options, theme });
 }
 
+/** Elements in the order they are drawn: containers by depth first, then everything else. */
+export function drawingOrder(doc: DiagramDocument): DiagramElement[] {
+  const all: DiagramElement[] = doc.elements;
+  const byId = new Map(all.map((el) => [el.id, el]));
+  const depth = (el: DiagramElement): number => {
+    let d = 0;
+    let current = 'parent' in el ? el.parent : undefined;
+    const seen = new Set<string>();
+    while (current && !seen.has(current)) {
+      seen.add(current);
+      d++;
+      const next = byId.get(current);
+      current = next && 'parent' in next ? next.parent : undefined;
+    }
+    return d;
+  };
+  const containers = all
+    .filter((el) => elementVisual(doc.type, el.kind).container)
+    .map((el, i) => ({ el, i, d: depth(el) }))
+    .sort((a, b) => a.d - b.d || a.i - b.i)
+    .map(({ el }) => el);
+  const rest = all.filter((el) => !elementVisual(doc.type, el.kind).container);
+  return [...containers, ...rest];
+}
+
 function measureTitle(title: string, theme: Theme): number {
   return measureText(title, { size: theme.font.size.xl, weight: 'bold' });
 }
@@ -159,7 +186,7 @@ export function renderRelationSvg(
     `<path class="ds-line" d="${d}" fill="none" stroke="${theme.colors.line}" ` +
     `stroke-width="${num(theme.stroke.regular)}"${visual.dashed ? ' stroke-dasharray="6 4"' : ''} ` +
     `${markerAttributes(theme, visual.startMarker, visual.endMarker)}/>\n</g>`;
-  return { line, labels: edgeLabels(relation, edge, theme), points };
+  return { line, labels: edgeLabels(doc.type, relation, edge, theme), points };
 }
 
 /**
@@ -186,25 +213,12 @@ export function renderElementSvg(
       dashed: visual.dashedBorder,
       radius: theme.radius.sm,
       className: 'ds-shape',
+      ...(visual.container ? { fillOpacity: 0.35 } : {}),
     }),
   );
 
   if (geometry.kind === 'shape') {
-    const total = geometry.lines.length * geometry.lineHeight;
-    const cx = box.x + box.width / 2;
-    const top = box.y + box.height / 2 - total / 2;
-    geometry.lines.forEach((line, i) => {
-      parts.push(
-        textSvg(line, {
-          x: cx,
-          y: top + i * geometry.lineHeight + geometry.lineHeight / 2 + geometry.fontSize * 0.35,
-          size: geometry.fontSize,
-          fill: family.text,
-          anchor: 'middle',
-          className: 'ds-label',
-        }),
-      );
-    });
+    if (geometry.showText) parts.push(...shapeText(geometry, box, family, theme));
   } else {
     parts.push(...classBoxContents(geometry, box, family, theme));
   }
@@ -213,6 +227,42 @@ export function renderElementSvg(
     `<g class="ds-element ds-cat-${visual.color + 1}" data-id="${escapeXml(element.id)}" ` +
     `data-kind="${element.kind}">\n${parts.join('\n')}\n</g>`
   );
+}
+
+/** The «stereotype», name and [technology] lines of a shape, stacked in its text area. */
+function shapeText(
+  g: ShapeGeometry,
+  box: Rect,
+  family: Theme['categorical'][number],
+  theme: Theme,
+): string[] {
+  const lh = theme.font.lineHeight;
+  const rows = [
+    ...g.above.map((line) => ({ ...line, bold: false })),
+    ...g.lines.map((text) => ({ text, size: g.fontSize, bold: g.bold, italic: false })),
+    ...g.below.map((line) => ({ ...line, bold: false })),
+  ];
+  const total = rows.reduce((sum, row) => sum + row.size * lh, 0);
+  // Containers are laid out larger than measured: their title strip spans the whole width.
+  const area =
+    g.align === 'top-left' ? { ...g.textBox, width: box.width - 2 * g.textBox.x } : g.textBox;
+  let y = box.y + area.y + (area.height - total) / 2;
+  const x = g.align === 'top-left' ? box.x + area.x : box.x + area.x + area.width / 2;
+  return rows.map((row) => {
+    const rowHeight = row.size * lh;
+    const text = textSvg(row.text, {
+      x,
+      y: y + rowHeight / 2 + row.size * 0.35,
+      size: row.size,
+      fill: family.text,
+      anchor: g.align === 'top-left' ? 'start' : 'middle',
+      className: 'ds-label',
+      ...(row.bold ? { weight: theme.font.weight.bold } : {}),
+      ...(row.italic ? { italic: true } : {}),
+    });
+    y += rowHeight;
+    return text;
+  });
 }
 
 function classBoxContents(
@@ -274,13 +324,14 @@ function classBoxContents(
 }
 
 function edgeLabels(
+  type: DiagramType,
   relation: DiagramDocument['relations'][number],
   edge: RoutedEdge,
   theme: Theme,
 ): string[] {
   const fonts = labelFontSizes(theme);
   const texts: Record<string, string | undefined> = {
-    center: relation.label,
+    center: relation.label ?? relationVisual(type, relation.kind).impliedLabel,
     tail: 'multiplicity' in relation ? relation.multiplicity?.from : undefined,
     head: 'multiplicity' in relation ? relation.multiplicity?.to : undefined,
   };
@@ -326,6 +377,14 @@ function outline(shape: Shape, node: Rect): Point[] | null {
         { x: x + w - skew, y: y + h },
         { x, y: y + h },
       ];
+    }
+    case 'ellipse': {
+      const points: Point[] = [];
+      for (let i = 0; i < 32; i++) {
+        const a = (Math.PI * 2 * i) / 32;
+        points.push({ x: x + w / 2 + (w / 2) * Math.cos(a), y: y + h / 2 + (h / 2) * Math.sin(a) });
+      }
+      return points;
     }
     case 'pill': {
       // Straight top and bottom, with each round end approximated by 8 segments.

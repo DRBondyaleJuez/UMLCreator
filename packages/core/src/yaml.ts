@@ -40,8 +40,31 @@ const DOCUMENT_KEYS = [
   'layout',
   'steps',
 ];
-const ELEMENT_KEYS = ['id', 'kind', 'name', 'stereotype', 'description', 'attributes', 'methods'];
-const RELATION_KEYS = ['id', 'kind', 'from', 'to', 'label', 'multiplicity', 'description'];
+const ELEMENT_KEYS = [
+  'id',
+  'kind',
+  'name',
+  'parent',
+  'stereotype',
+  'technology',
+  'start',
+  'end',
+  'progress',
+  'description',
+  'attributes',
+  'methods',
+];
+const RELATION_KEYS = [
+  'id',
+  'kind',
+  'from',
+  'to',
+  'label',
+  'technology',
+  'multiplicity',
+  'cardinality',
+  'description',
+];
 const MULTIPLICITY_KEYS = ['from', 'to'];
 const STYLE_KEYS = ['theme', 'legend'];
 const LAYOUT_KEYS = ['engine', 'direction', 'pinned'];

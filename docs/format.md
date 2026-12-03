@@ -41,19 +41,19 @@ relations:
 
 Written in this order.
 
-| Field         | Required | Type                 | Meaning                                                                                                                              |
-| ------------- | -------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `$schema`     | no       | string               | Path or URL of the JSON Schema, so editors validate and autocomplete. In other repos: `./node_modules/@diagram/core/schema/v1.json`. |
-| `version`     | yes      | `1`                  | Format version. Files from a newer format are refused rather than misread.                                                           |
-| `id`          | yes      | id                   | The diagram's own id.                                                                                                                |
-| `type`        | yes      | `flowchart`, `class` | Which element and relation kinds are allowed. More types arrive in phase 5.                                                          |
-| `title`       | yes      | text                 | Shown above the diagram.                                                                                                             |
-| `description` | no       | text                 | One or two sentences on what the diagram explains.                                                                                   |
-| `elements`    | yes      | list                 | The boxes. May be empty (`[]`).                                                                                                      |
-| `relations`   | yes      | list                 | The lines between boxes. May be empty (`[]`).                                                                                        |
-| `style`       | no       | map                  | Presentation settings (below).                                                                                                       |
-| `layout`      | no       | map                  | Layout settings and hand-placed positions (below).                                                                                   |
-| `steps`       | no       | list                 | An optional storyboard for presenting the diagram step by step (below).                                                              |
+| Field         | Required | Type           | Meaning                                                                                                                              |
+| ------------- | -------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `$schema`     | no       | string         | Path or URL of the JSON Schema, so editors validate and autocomplete. In other repos: `./node_modules/@diagram/core/schema/v1.json`. |
+| `version`     | yes      | `1`            | Format version. Files from a newer format are refused rather than misread.                                                           |
+| `id`          | yes      | id             | The diagram's own id.                                                                                                                |
+| `type`        | yes      | a diagram type | Which element and relation kinds are allowed: `flowchart`, `class`, or one listed under [Other diagram types](#other-diagram-types). |
+| `title`       | yes      | text           | Shown above the diagram.                                                                                                             |
+| `description` | no       | text           | One or two sentences on what the diagram explains.                                                                                   |
+| `elements`    | yes      | list           | The boxes. May be empty (`[]`).                                                                                                      |
+| `relations`   | yes      | list           | The lines between boxes. May be empty (`[]`).                                                                                        |
+| `style`       | no       | map            | Presentation settings (below).                                                                                                       |
+| `layout`      | no       | map            | Layout settings and hand-placed positions (below).                                                                                   |
+| `steps`       | no       | list           | An optional storyboard for presenting the diagram step by step (below).                                                              |
 
 **Ids** are lowercase ASCII words joined by single hyphens: `item-pedido`, `f12`, `cliente`. They
 are stable: relations, steps and pins refer to them, so renaming a label never breaks a link. Ids
@@ -63,7 +63,8 @@ replace spaces with hyphens (`Añadir al carrito` → `anadir-al-carrito`).
 ## Elements
 
 Common fields, in written order: `id` (required), `kind` (required), `name` (required, the visible
-label), `description` (optional, longer explanation).
+label), `parent` (optional: the id of the container it sits in, in types that have containers),
+`description` (optional, longer explanation).
 
 ### Flowchart element kinds
 
@@ -108,6 +109,41 @@ or leave an `end`.
 
 `multiplicity` has optional `from` and `to`, each like `1`, `*`, `0..1`, `1..*` or `2..5`, always
 quoted in the file: `multiplicity: {from: "1", to: "0..*"}`.
+
+## Other diagram types
+
+These types use the same element and relation fields. **Containers** (marked below) hold other
+elements: an element sits inside one when its `parent` is the container's id. The layout draws the
+container around everything inside it, nested as deep as needed.
+
+### `usecase`: who uses the system and for what
+
+| Element kind | Drawn as                 | Notes                                                    |
+| ------------ | ------------------------ | -------------------------------------------------------- |
+| `actor`      | stick figure, name below | a person or system using this one; never inside `system` |
+| `usecase`    | ellipse                  | something an actor can do ("Realizar pago")              |
+| `system`     | frame, title top-left    | **container**: the system boundary                       |
+
+| Relation kind    | Drawn as                        | Allowed between                    |
+| ---------------- | ------------------------------- | ---------------------------------- |
+| `association`    | plain line                      | an actor and a use case            |
+| `include`        | dashed arrow labelled «include» | use case → use case                |
+| `extend`         | dashed arrow labelled «extend»  | use case → use case                |
+| `generalization` | hollow triangle                 | actor → actor, use case → use case |
+
+### `component`: the parts of a system and their dependencies
+
+| Element kind | Drawn as                        | Notes                                      |
+| ------------ | ------------------------------- | ------------------------------------------ |
+| `component`  | box with the UML component icon | a service, app or library                  |
+| `database`   | cylinder                        | a database or cache                        |
+| `external`   | dashed box, «external»          | a system you don't own (a bank API)        |
+| `queue`      | cylinder on its side            | a message queue or topic                   |
+| `group`      | frame, title top-left           | **container**: a layer or area ("Backend") |
+
+Elements and relations may have a `technology` ("PostgreSQL", "HTTPS/JSON"), shown under the name.
+Relations: `dependency` (dashed arrow) and `connector` (solid arrow, e.g. a call). Lines connect
+elements, not groups; they may cross group borders.
 
 ## Style
 

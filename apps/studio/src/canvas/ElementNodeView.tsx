@@ -36,6 +36,7 @@ function NameEditor({ id, name }: { id: string; name: string }) {
  */
 export const ElementNodeView = memo(function ElementNodeView({ data }: NodeProps<ElementNode>) {
   const { width, height, markup, element, issues, editing, externallyEdited } = data;
+  const { toggleCollapse } = useCanvasActions();
   const errors = issues.filter((i) => i.severity === 'error').length;
   return (
     <div
@@ -60,6 +61,19 @@ export const ElementNodeView = memo(function ElementNodeView({ data }: NodeProps
         </span>
       )}
       {externallyEdited && <span className="ds-agent-badge">edited by agent</span>}
+      {data.container && (
+        <button
+          className="ds-collapse nodrag"
+          title={data.collapsed ? `Expand (${data.hiddenCount} hidden)` : 'Collapse'}
+          aria-label={data.collapsed ? `Expand ${element.name}` : `Collapse ${element.name}`}
+          onClick={(event) => {
+            event.stopPropagation();
+            toggleCollapse(element.id);
+          }}
+        >
+          {data.collapsed ? `+${data.hiddenCount}` : '−'}
+        </button>
+      )}
       {editing && <NameEditor id={element.id} name={element.name} />}
       {SIDES.map((side) => (
         <Handle key={side} id={side} type="source" position={side} className="ds-handle" />

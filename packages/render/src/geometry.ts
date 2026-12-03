@@ -13,18 +13,35 @@ import type {
 import type { LabelSize, LayoutSizes, Size } from '@diagram/layout';
 import { measureLines, measureText, type FontWeight } from './text.js';
 import type { Theme } from './theme.js';
-import { elementVisual, type Shape } from './visual.js';
+import { elementVisual, relationVisual, type ElementVisual, type Shape } from './visual.js';
 
 /** Labels in flowchart shapes wrap at this width, so boxes don't become long bars. */
 export const MAX_LABEL_WIDTH = 200;
 
+/** A small line of text above or below the name: «stereotype» or [technology]. */
+export interface SmallLine {
+  text: string;
+  size: number;
+  italic?: boolean;
+}
+
 export interface ShapeGeometry extends Size {
   kind: 'shape';
   shape: Exclude<Shape, 'class-box'>;
-  /** Wrapped label lines, drawn centred. */
+  /** Wrapped name lines. */
   lines: string[];
   fontSize: number;
   lineHeight: number;
+  /** Name in bold (container titles). */
+  bold: boolean;
+  /** «stereotype» lines above the name, [technology] lines below it. */
+  above: SmallLine[];
+  below: SmallLine[];
+  /** Where the text block goes, relative to the box; it is centred in it unless `align` says. */
+  textBox: { x: number; y: number; width: number; height: number };
+  align: 'center' | 'top-left';
+  /** False for shapes that show no text (initial and final dots, fork bars). */
+  showText: boolean;
 }
 
 export interface ClassSection {
@@ -72,22 +89,91 @@ export function wrapText(
   return lines;
 }
 
+/** Height of the title strip at the top of a container. */
+export function containerTitleHeight(theme: Theme): number {
+  return Math.ceil(theme.font.size.md * theme.font.lineHeight + 2 * theme.space.sm);
+}
+
 function shapeGeometry(
   shape: Exclude<Shape, 'class-box'>,
-  name: string,
+  element: DiagramElement,
+  visual: ElementVisual,
   theme: Theme,
 ): ShapeGeometry {
+  const name = element.name;
   const fontSize = theme.font.size.md;
   const lineHeight = fontSize * theme.font.lineHeight;
-  const lines = wrapText(name, MAX_LABEL_WIDTH, { size: fontSize });
-  const textWidth = measureLines(lines, { size: fontSize });
-  const textHeight = lines.length * lineHeight;
+  const bold = visual.container;
+  const weight = bold ? 'bold' : 'regular';
+  const lines = wrapText(name, MAX_LABEL_WIDTH, { size: fontSize, weight });
+  const small = theme.font.size.sm;
+  const stereotypeText =
+    ('stereotype' in element && typeof element.stereotype === 'string'
+      ? element.stereotype
+      : undefined) ?? visual.impliedStereotype;
+  const above: SmallLine[] = stereotypeText ? [{ text: `«${stereotypeText}»`, size: small }] : [];
+  const technologyText =
+    'technology' in element && typeof element.technology === 'string'
+      ? element.technology
+      : undefined;
+  const below: SmallLine[] = technologyText ? [{ text: `[${technologyText}]`, size: small }] : [];
+  const smallHeight = (list: SmallLine[]) =>
+    list.reduce((sum, line) => sum + line.size * theme.font.lineHeight, 0);
+  const textWidth = Math.max(
+    measureLines(lines, { size: fontSize, weight }),
+    ...[...above, ...below].map((line) => measureText(line.text, { size: line.size })),
+  );
+  const textHeight = lines.length * lineHeight + smallHeight(above) + smallHeight(below);
   const padX = theme.space.lg;
   const padY = theme.space.sm + 2;
   const minHeight = 44;
   let width: number;
   let height: number;
+  let textBox: ShapeGeometry['textBox'] | undefined;
+  let align: ShapeGeometry['align'] = 'center';
+  // Shapes without text (initial dots, fork bars) set this to false in later types.
+  const showText = true;
   switch (shape) {
+    case 'ellipse':
+      // Text of width tw and height th fits in an ellipse w × h when (tw/w)² + (th/h)² ≤ 1;
+      // at 1/√2 of each axis it fits with room to spare.
+      width = Math.max(textWidth * 1.42 + 12, 120);
+      height = Math.max(textHeight * 1.42 + 10, 52);
+      break;
+    case 'actor': {
+      // A stick figure with the name underneath.
+      const figure = 48;
+      width = Math.max(textWidth + 8, 64);
+      height = figure + 6 + textHeight;
+      textBox = { x: 0, y: figure + 6, width, height: textHeight };
+      break;
+    }
+    case 'cylinder':
+      width = Math.max(textWidth + 2 * padX, 110);
+      height = Math.max(textHeight + 2 * padY + 14, 64);
+      textBox = { x: 0, y: 14, width, height: height - 14 };
+      break;
+    case 'queue':
+      width = Math.max(textWidth + 2 * padX + 24, 130);
+      height = Math.max(textHeight + 2 * padY, minHeight);
+      textBox = { x: 0, y: 0, width: width - 12, height };
+      break;
+    case 'component':
+      // Room on the right for the UML component icon.
+      width = Math.max(textWidth + 2 * padX + 22, 130);
+      height = Math.max(textHeight + 2 * padY, 52);
+      textBox = { x: 0, y: 0, width: width - 22, height };
+      break;
+    case 'frame': {
+      // A container: its title strip; the layout makes it big enough for what's inside.
+      const title = containerTitleHeight(theme);
+      // Room on the right of the title for the studio's collapse button.
+      width = Math.max(textWidth + 2 * theme.space.md + 28, 140);
+      height = title + theme.space.xl;
+      textBox = { x: theme.space.md, y: 0, width: width - 2 * theme.space.md, height: title };
+      align = 'top-left';
+      break;
+    }
     case 'rect':
       width = Math.max(textWidth + 2 * padX, 120);
       height = Math.max(textHeight + 2 * padY, minHeight);
@@ -108,14 +194,22 @@ function shapeGeometry(
       height = Math.max((textHeight + 4) / 0.4, 56);
       break;
   }
+  width = Math.ceil(width);
+  height = Math.ceil(height);
   return {
     kind: 'shape',
     shape,
     lines,
     fontSize,
     lineHeight,
-    width: Math.ceil(width),
-    height: Math.ceil(height),
+    bold,
+    above,
+    below,
+    textBox: textBox ?? { x: 0, y: 0, width, height },
+    align,
+    showText,
+    width,
+    height,
   };
 }
 
@@ -182,7 +276,7 @@ export function elementGeometry(
   const visual = elementVisual(type, element.kind);
   // Only class diagrams use class boxes, so the element is a class element here.
   if (visual.shape === 'class-box') return classGeometry(element as ClassElement, theme);
-  return shapeGeometry(visual.shape, element.name, theme);
+  return shapeGeometry(visual.shape, element, visual, theme);
 }
 
 /** Font sizes for line labels: the middle label, and multiplicities at the ends. */
@@ -190,8 +284,15 @@ export function labelFontSizes(theme: Theme): { center: number; end: number } {
   return { center: theme.font.size.sm, end: theme.font.size.xs };
 }
 
-/** Sizes of a relation's labels: its `label` in the middle, multiplicities at the ends. */
-export function relationLabelSizes(relation: DiagramRelation, theme: Theme): LabelSize[] {
+/**
+ * Sizes of a relation's labels: its `label` (or the kind's implied one, like «include») in the
+ * middle, multiplicities at the ends.
+ */
+export function relationLabelSizes(
+  relation: DiagramRelation,
+  theme: Theme,
+  type?: DiagramType,
+): LabelSize[] {
   const fonts = labelFontSizes(theme);
   const labels: LabelSize[] = [];
   const add = (position: LabelSize['position'], text: string, size: number, pad: number) =>
@@ -201,7 +302,9 @@ export function relationLabelSizes(relation: DiagramRelation, theme: Theme): Lab
       width: Math.ceil(measureText(text, { size }) + 2 * pad),
       height: Math.ceil(size * theme.font.lineHeight + pad),
     });
-  if (relation.label) add('center', relation.label, fonts.center, 4);
+  const center =
+    relation.label ?? (type ? relationVisual(type, relation.kind).impliedLabel : undefined);
+  if (center) add('center', center, fonts.center, 4);
   if ('multiplicity' in relation && relation.multiplicity) {
     if (relation.multiplicity.from) add('tail', relation.multiplicity.from, fonts.end, 3);
     if (relation.multiplicity.to) add('head', relation.multiplicity.to, fonts.end, 3);
@@ -218,7 +321,7 @@ export function measureDocument(doc: DiagramDocument, theme: Theme): LayoutSizes
   }
   const labels: Record<string, LabelSize[]> = {};
   for (const relation of doc.relations) {
-    const sizes = relationLabelSizes(relation, theme);
+    const sizes = relationLabelSizes(relation, theme, doc.type);
     if (sizes.length > 0) labels[relation.id] = sizes;
   }
   return { elements, labels };

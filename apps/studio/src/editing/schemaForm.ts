@@ -14,7 +14,16 @@ import {
 } from '@diagram/core';
 import { z } from 'zod';
 
-export type FieldKind = 'id' | 'text' | 'longText' | 'enum' | 'ref' | 'lines' | 'object';
+export type FieldKind =
+  | 'id'
+  | 'text'
+  | 'longText'
+  | 'enum'
+  | 'ref'
+  | 'parent'
+  | 'number'
+  | 'lines'
+  | 'object';
 
 export interface FieldSpec {
   key: string;
@@ -58,6 +67,7 @@ export function formFields(schema: z.ZodTypeAny): FieldSpec[] {
     const base = { key, label: humanize(key), optional };
     if (key === 'id') return [{ ...base, kind: 'id' }];
     if (REFERENCES.has(key)) return [{ ...base, kind: 'ref' }];
+    if (key === 'parent') return [{ ...base, kind: 'parent' }];
     if (field instanceof z.ZodEnum)
       return [{ ...base, kind: 'enum', options: field.options as string[] }];
     if (field instanceof z.ZodString)

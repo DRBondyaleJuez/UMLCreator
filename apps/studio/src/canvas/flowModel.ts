@@ -7,7 +7,7 @@
  */
 import type { DiagramDocument, DiagramElement, DiagramRelation, Issue } from '@diagram/core';
 import type { LayoutResult, RoutedEdge } from '@diagram/layout';
-import { renderElementSvg, type Theme } from '@diagram/render';
+import { drawingOrder, elementVisual, renderElementSvg, type Theme } from '@diagram/render';
 import type { Edge, Node } from '@xyflow/react';
 
 export interface ElementNodeData extends Record<string, unknown> {
@@ -26,6 +26,11 @@ export interface ElementNodeData extends Record<string, unknown> {
   editing: boolean;
   /** Just changed on disk by someone else (an agent); highlighted for a moment. */
   externallyEdited: boolean;
+  /** A container (group, system...): drawn behind the elements inside it. */
+  container: boolean;
+  collapsed: boolean;
+  /** Elements hidden inside it while collapsed. */
+  hiddenCount: number;
 }
 
 export interface RelationEdgeData extends Record<string, unknown> {
@@ -46,6 +51,9 @@ export interface CanvasState {
   editing?: string | null;
   /** Ids changed on disk by someone else, to highlight. */
   externalEdits?: ReadonlySet<string>;
+  /** Collapsed containers, and how many elements each hides. */
+  collapsed?: ReadonlySet<string>;
+  hiddenCount?: ReadonlyMap<string, number>;
 }
 
 export type ElementNode = Node<ElementNodeData, 'element'>;
@@ -55,9 +63,18 @@ export function buildNodes(
   doc: DiagramDocument,
   layout: LayoutResult,
   theme: Theme,
-  { selection, issues, editing = null, externalEdits = new Set() }: CanvasState,
+  {
+    selection,
+    issues,
+    editing = null,
+    externalEdits = new Set(),
+    collapsed = new Set(),
+    hiddenCount = new Map(),
+  }: CanvasState,
 ): ElementNode[] {
-  return doc.elements.flatMap((element): ElementNode[] => {
+  // Containers first and lowest, so the elements inside them are drawn (and clicked) on top.
+  return drawingOrder(doc).flatMap((element, order): ElementNode[] => {
+    const container = elementVisual(doc.type, element.kind).container;
     const box = layout.nodes[element.id];
     if (!box) return []; // laid out before this element was added; the next layout includes it
     // A box pinned since this layout ran (just dropped) shows at its pin, not back where it was.
@@ -71,6 +88,7 @@ export function buildNodes(
         width: box.width,
         height: box.height,
         selected: selection.has(element.id),
+        zIndex: container ? order : 1000,
         data: {
           element,
           markup: renderElementSvg(
@@ -87,6 +105,9 @@ export function buildNodes(
           issues: issues.get(element.id) ?? [],
           editing: editing === element.id,
           externallyEdited: externalEdits.has(element.id),
+          container,
+          collapsed: collapsed.has(element.id),
+          hiddenCount: hiddenCount.get(element.id) ?? 0,
         },
       },
     ];

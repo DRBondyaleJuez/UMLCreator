@@ -242,6 +242,12 @@ function applyOne(doc: Working, op: Operation): Operation[] {
         } else i++;
       }
       inverse.push(...restoreRelations, ...removeStepRefs(doc, removedIds));
+      // Elements inside a removed container stay, one level up.
+      for (const child of elements) {
+        if (child.parent !== op.id) continue;
+        delete child.parent;
+        inverse.push({ op: 'updateElement', id: child.id, changes: { parent: op.id } });
+      }
       const pin = doc.layout?.pinned?.[op.id];
       if (pin) {
         delete doc.layout!.pinned![op.id];
@@ -260,6 +266,7 @@ function applyOne(doc: Working, op: Operation): Operation[] {
         );
       }
       element.id = op.newId;
+      for (const child of elements) if (child.parent === op.id) child.parent = op.newId;
       for (const rel of relations) {
         if (rel.from === op.id) rel.from = op.newId;
         if (rel.to === op.id) rel.to = op.newId;

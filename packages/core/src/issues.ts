@@ -11,6 +11,7 @@ export type IssueCode =
   | 'duplicate-id'
   | 'unknown-reference'
   | 'invalid-connection'
+  | 'invalid-nesting'
   | 'stale-pin'
   | 'flow-structure'
   | 'invalid-operation';

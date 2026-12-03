@@ -1,17 +1,22 @@
 /**
  * The visual language: how each element kind and relation kind is drawn. The SVG renderer, the
- * legend and (in phase 3) the studio canvas all read this one table, so a decision diamond looks
- * the same everywhere.
+ * legend and the studio canvas all read this one table, so a decision diamond looks the same
+ * everywhere. Adding a diagram type means adding its rows here.
  */
-import type {
-  ClassElement,
-  ClassRelation,
-  DiagramType,
-  FlowchartElement,
-  FlowchartRelation,
-} from '@diagram/core';
+import type { DiagramType } from '@diagram/core';
 
-export type Shape = 'pill' | 'rect' | 'diamond' | 'parallelogram' | 'class-box';
+export type Shape =
+  | 'pill'
+  | 'rect'
+  | 'diamond'
+  | 'parallelogram'
+  | 'class-box'
+  | 'ellipse'
+  | 'actor'
+  | 'cylinder'
+  | 'queue'
+  | 'component'
+  | 'frame';
 
 /** Line-end symbols. Each points along the line, with its tip on the element's border. */
 export type Marker =
@@ -39,6 +44,8 @@ export interface ElementVisual {
   impliedStereotype?: string;
   /** UML writes abstract class names in italics. */
   italicName: boolean;
+  /** A container (group, system boundary...): drawn behind the elements inside it. */
+  container: boolean;
   /** Name in the legend. */
   label: string;
 }
@@ -49,6 +56,8 @@ export interface RelationVisual {
   startMarker: Marker;
   /** Symbol at the `to` end. */
   endMarker: Marker;
+  /** Shown on the line when the relation has no label of its own, e.g. «include». */
+  impliedLabel?: string;
   label: string;
 }
 
@@ -57,7 +66,15 @@ const element = (
   color: number,
   label: string,
   extra: Partial<ElementVisual> = {},
-): ElementVisual => ({ shape, color, label, dashedBorder: false, italicName: false, ...extra });
+): ElementVisual => ({
+  shape,
+  color,
+  label,
+  dashedBorder: false,
+  italicName: false,
+  container: shape === 'frame',
+  ...extra,
+});
 
 const relation = (
   label: string,
@@ -65,10 +82,9 @@ const relation = (
   extra: Partial<RelationVisual> = {},
 ): RelationVisual => ({ label, endMarker, startMarker: 'none', dashed: false, ...extra });
 
-export const ELEMENT_VISUALS: {
-  flowchart: Record<FlowchartElement['kind'], ElementVisual>;
-  class: Record<ClassElement['kind'], ElementVisual>;
-} = {
+// Colour indices: 0 blue, 1 green, 2 amber, 3 violet, 4 rose, 5 teal, 6 orange, 7 slate.
+
+export const ELEMENT_VISUALS: Record<DiagramType, Record<string, ElementVisual>> = {
   flowchart: {
     start: element('pill', 1, 'Start'),
     end: element('pill', 4, 'End'),
@@ -82,12 +98,24 @@ export const ELEMENT_VISUALS: {
     interface: element('class-box', 3, 'Interface', { impliedStereotype: 'interface' }),
     enum: element('class-box', 6, 'Enumeration', { impliedStereotype: 'enumeration' }),
   },
+  usecase: {
+    actor: element('actor', 3, 'Actor'),
+    usecase: element('ellipse', 0, 'Use case'),
+    system: element('frame', 7, 'System'),
+  },
+  component: {
+    component: element('component', 0, 'Component'),
+    database: element('cylinder', 5, 'Database'),
+    external: element('rect', 2, 'External system', {
+      dashedBorder: true,
+      impliedStereotype: 'external',
+    }),
+    queue: element('queue', 6, 'Queue'),
+    group: element('frame', 7, 'Group'),
+  },
 };
 
-export const RELATION_VISUALS: {
-  flowchart: Record<FlowchartRelation['kind'], RelationVisual>;
-  class: Record<ClassRelation['kind'], RelationVisual>;
-} = {
+export const RELATION_VISUALS: Record<DiagramType, Record<string, RelationVisual>> = {
   flowchart: {
     flow: relation('Flow', 'arrow'),
   },
@@ -99,18 +127,28 @@ export const RELATION_VISUALS: {
     realization: relation('Realization', 'hollow-triangle', { dashed: true }),
     dependency: relation('Dependency', 'open-arrow', { dashed: true }),
   },
+  usecase: {
+    association: relation('Association', 'none'),
+    include: relation('Include', 'open-arrow', { dashed: true, impliedLabel: '«include»' }),
+    extend: relation('Extend', 'open-arrow', { dashed: true, impliedLabel: '«extend»' }),
+    generalization: relation('Generalization', 'hollow-triangle'),
+  },
+  component: {
+    dependency: relation('Dependency', 'open-arrow', { dashed: true }),
+    connector: relation('Connector', 'arrow'),
+  },
 };
 
 /** How an element of `kind` is drawn in a diagram of `type`. */
 export function elementVisual(type: DiagramType, kind: string): ElementVisual {
-  const visual = (ELEMENT_VISUALS[type] as Record<string, ElementVisual>)[kind];
+  const visual = ELEMENT_VISUALS[type]?.[kind];
   if (!visual) throw new Error(`No visual for element kind '${kind}' in a ${type} diagram.`);
   return visual;
 }
 
 /** How a relation of `kind` is drawn in a diagram of `type`. */
 export function relationVisual(type: DiagramType, kind: string): RelationVisual {
-  const visual = (RELATION_VISUALS[type] as Record<string, RelationVisual>)[kind];
+  const visual = RELATION_VISUALS[type]?.[kind];
   if (!visual) throw new Error(`No visual for relation kind '${kind}' in a ${type} diagram.`);
   return visual;
 }

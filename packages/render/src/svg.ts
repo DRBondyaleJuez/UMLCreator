@@ -40,6 +40,8 @@ export interface ShapePaint {
   dashed?: boolean;
   radius: number;
   className?: string;
+  /** Below 1 lets what is behind show through (containers). */
+  fillOpacity?: number;
 }
 
 /** How far a parallelogram's top edge is shifted right relative to its bottom edge. */
@@ -56,6 +58,9 @@ export function shapeSvg(shape: Shape, box: Box, paint: ShapePaint): string {
     `stroke="${paint.stroke}"`,
     `stroke-width="${num(paint.strokeWidth)}"`,
     paint.dashed ? 'stroke-dasharray="6 4"' : '',
+    paint.fillOpacity !== undefined && paint.fillOpacity < 1
+      ? `fill-opacity="${num(paint.fillOpacity)}"`
+      : '',
   ]
     .filter(Boolean)
     .join(' ');
@@ -86,6 +91,57 @@ export function shapeSvg(shape: Shape, box: Box, paint: ShapePaint): string {
         [x, y + h],
       ]);
     }
+    case 'ellipse':
+      return `<ellipse cx="${num(x + w / 2)}" cy="${num(y + h / 2)}" rx="${num(w / 2)}" ry="${num(h / 2)}" ${common}/>`;
+    case 'actor': {
+      // Stick figure centred at the top of the box: head, body, arms, legs.
+      const cx = x + w / 2;
+      const top = y + 2;
+      const line = (x1: number, y1: number, x2: number, y2: number) =>
+        `<line x1="${num(x1)}" y1="${num(y1)}" x2="${num(x2)}" y2="${num(y2)}" ${common}/>`;
+      return [
+        `<circle cx="${num(cx)}" cy="${num(top + 8)}" r="8" ${common}/>`,
+        line(cx, top + 16, cx, top + 32),
+        line(cx - 14, top + 22, cx + 14, top + 22),
+        line(cx, top + 32, cx - 11, top + 46),
+        line(cx, top + 32, cx + 11, top + 46),
+      ].join('');
+    }
+    case 'cylinder': {
+      // A database: body with an elliptic lid; the lid's front edge drawn over the body.
+      const ry = 7;
+      const body =
+        `<path d="M${num(x)},${num(y + ry)} L${num(x)},${num(y + h - ry)} ` +
+        `A${num(w / 2)},${ry} 0 0 0 ${num(x + w)},${num(y + h - ry)} L${num(x + w)},${num(y + ry)} ` +
+        `A${num(w / 2)},${ry} 0 0 0 ${num(x)},${num(y + ry)} Z" ${common}/>`;
+      const lid = `<ellipse cx="${num(x + w / 2)}" cy="${num(y + ry)}" rx="${num(w / 2)}" ry="${ry}" ${common}/>`;
+      return body + lid;
+    }
+    case 'queue': {
+      // A message queue: a cylinder lying on its side.
+      const rx = 7;
+      const body =
+        `<path d="M${num(x + rx)},${num(y)} L${num(x + w - rx)},${num(y)} ` +
+        `A${rx},${num(h / 2)} 0 0 1 ${num(x + w - rx)},${num(y + h)} L${num(x + rx)},${num(y + h)} ` +
+        `A${rx},${num(h / 2)} 0 0 1 ${num(x + rx)},${num(y)} Z" ${common}/>`;
+      const end = `<ellipse cx="${num(x + w - rx)}" cy="${num(y + h / 2)}" rx="${rx}" ry="${num(h / 2)}" ${common}/>`;
+      return body + end;
+    }
+    case 'component': {
+      // UML component: a box with the component icon (a small box with two tabs) top-right.
+      const ix = x + w - 22;
+      const iy = y + 8;
+      const tab = (ty: number) =>
+        `<rect x="${num(ix - 4)}" y="${num(ty)}" width="8" height="4" ${common}/>`;
+      return (
+        rect(paint.radius) +
+        `<rect x="${num(ix)}" y="${num(iy)}" width="14" height="16" ${common}/>` +
+        tab(iy + 3) +
+        tab(iy + 9)
+      );
+    }
+    case 'frame':
+      return rect(paint.radius * 2);
   }
 }
 

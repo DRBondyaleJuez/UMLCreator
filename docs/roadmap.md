@@ -484,7 +484,7 @@ Template prompt for each graph type (fill in the brackets):
 Add the [type] diagram type end to end: schema variant in core (element kinds, relation kinds, allowed connections), validation rules, theme mapping in render (shapes, colours, line styles), canvas node and edge components in studio, palette entries, layout preset, an example file in examples/, and snapshot tests. Follow the existing flowchart and class implementations exactly.
 ```
 
-### [ ] 5.1 Use case and component diagrams (from the PDF)
+### [x] 5.1 Use case and component diagrams (from the PDF)
 
 Use case: actors outside a system boundary, use cases as ellipses, associations, include/extend.
 Component: components, database cylinders, nested groups, dependencies crossing group borders.

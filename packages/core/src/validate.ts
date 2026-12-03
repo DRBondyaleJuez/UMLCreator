@@ -25,6 +25,7 @@ export function validateDiagram(input: unknown): Issue[] {
 export function checkDocument(doc: DiagramDocument): Issue[] {
   const issues: Issue[] = [
     ...checkDuplicateIds(doc),
+    ...checkParents(doc),
     ...checkRelations(doc),
     ...checkSteps(doc),
     ...checkPins(doc),
@@ -60,6 +61,77 @@ function checkDuplicateIds(doc: DiagramDocument): Issue[] {
   return issues;
 }
 
+/** `parent` must name a container of this type, the nesting rule must allow it, and no loops. */
+function checkParents(doc: DiagramDocument): Issue[] {
+  const issues: Issue[] = [];
+  const info = DIAGRAM_TYPES[doc.type];
+  const elements = new Map(doc.elements.map((el) => [el.id, el]));
+  const containers = doc.elements
+    .filter((el) => info.containerKinds.includes(el.kind))
+    .map((el) => el.id);
+  doc.elements.forEach((el, i) => {
+    const parentId = 'parent' in el ? el.parent : undefined;
+    if (parentId === undefined) return;
+    const path = formatPath(['elements', i, 'parent']);
+    const parent = elements.get(parentId);
+    if (!parent) {
+      const match = closest(parentId, containers);
+      issues.push({
+        severity: 'error',
+        code: 'unknown-reference',
+        path,
+        message: `element '${el.id}' is inside '${parentId}', which doesn't exist.${mean(match)}`,
+        fix: match
+          ? `Change 'parent' to '${match}'.`
+          : 'Remove `parent`, or add that container first.',
+      });
+      return;
+    }
+    if (!info.containerKinds.includes(parent.kind)) {
+      issues.push({
+        severity: 'error',
+        code: 'invalid-nesting',
+        path,
+        message: `element '${el.id}' is inside '${parentId}', a ${parent.kind}, which can't contain other elements in a ${doc.type} diagram.`,
+        fix: info.containerKinds.length
+          ? `Put it inside a ${info.containerKinds.join(' or ')}, or remove \`parent\`.`
+          : 'Remove `parent`: this diagram type has no containers.',
+      });
+      return;
+    }
+    const problem = info.checkParent(el.kind, parent.kind);
+    if (problem) {
+      issues.push({
+        severity: 'error',
+        code: 'invalid-nesting',
+        path,
+        message: `element '${el.id}' (${el.kind}) inside '${parentId}' (${parent.kind}): ${problem.message}`,
+        ...(problem.fix ? { fix: problem.fix } : {}),
+      });
+      return;
+    }
+    // Walk up the chain; meeting the element again means a loop.
+    const seen = new Set([el.id]);
+    let current: string | undefined = parentId;
+    while (current) {
+      if (seen.has(current)) {
+        issues.push({
+          severity: 'error',
+          code: 'invalid-nesting',
+          path,
+          message: `element '${el.id}' ends up inside itself (${[...seen, current].join(' → ')}).`,
+          fix: 'Remove one `parent` in that chain.',
+        });
+        break;
+      }
+      seen.add(current);
+      const next = elements.get(current);
+      current = next && 'parent' in next ? next.parent : undefined;
+    }
+  });
+  return issues;
+}
+
 function checkRelations(doc: DiagramDocument): Issue[] {
   const issues: Issue[] = [];
   const elements = new Map(doc.elements.map((el) => [el.id, el]));
@@ -90,6 +162,18 @@ function checkRelations(doc: DiagramDocument): Issue[] {
     if (!endsOk) return;
     const from = elements.get(rel.from)!;
     const to = elements.get(rel.to)!;
+    const info = DIAGRAM_TYPES[doc.type];
+    const container = [from, to].find((el) => info.containerKinds.includes(el.kind));
+    if (container && !info.containersConnect) {
+      issues.push({
+        severity: 'error',
+        code: 'invalid-connection',
+        path: formatPath(['relations', i, container === from ? 'from' : 'to']),
+        message: `relation '${rel.id}' connects to '${container.id}', a ${container.kind}; in a ${doc.type} diagram, lines connect the elements inside it.`,
+        fix: `Point it at an element inside '${container.id}'.`,
+      });
+      return;
+    }
     const problem = rule(rel.kind, from.kind, to.kind);
     if (problem) {
       issues.push({

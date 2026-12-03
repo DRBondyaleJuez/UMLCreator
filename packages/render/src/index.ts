@@ -27,7 +27,13 @@ export {
   textSvg,
 } from './svg.js';
 export type { Box, ShapePaint, TextOptions } from './svg.js';
-export { renderDiagram, renderElementSvg, renderRelationSvg, renderSvg } from './renderSvg.js';
+export {
+  drawingOrder,
+  renderDiagram,
+  renderElementSvg,
+  renderRelationSvg,
+  renderSvg,
+} from './renderSvg.js';
 export type { RenderOptions } from './renderSvg.js';
 export { measureLines, measureText } from './text.js';
 export type { FontWeight, TextStyle } from './text.js';

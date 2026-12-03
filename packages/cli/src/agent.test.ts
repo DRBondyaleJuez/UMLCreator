@@ -24,7 +24,9 @@ describe('agent commands', () => {
   it('lists types and kinds', async () => {
     const { code, json } = await run(['types', '--json'], tmp());
     expect(code).toBe(EXIT.ok);
-    expect(json().map((t: { type: string }) => t.type)).toEqual(['flowchart', 'class']);
+    expect(json().map((t: { type: string }) => t.type)).toEqual(
+      expect.arrayContaining(['flowchart', 'class', 'usecase', 'component']),
+    );
     expect(json()[1].relationKinds).toContain('composition');
   });
 
@@ -36,7 +38,10 @@ describe('agent commands', () => {
     expect(JSON.stringify(cls)).not.toContain('"decision"');
     const bad = await run(['schema', 'clase', '--json'], tmp());
     expect(bad.code).toBe(EXIT.failure);
-    expect(bad.json()).toMatchObject({ ok: false, fix: 'Use one of: flowchart, class.' });
+    expect(bad.json()).toMatchObject({
+      ok: false,
+      fix: expect.stringMatching(/^Use one of: flowchart, class, usecase, component/),
+    });
   });
 
   it('builds a diagram from nothing with new, ops and describe, then validates and renders it', async () => {
