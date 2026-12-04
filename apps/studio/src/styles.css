@@ -60,16 +60,19 @@ textarea {
   width: 100%;
 }
 
+/* Track sizes come from App.tsx (layout/panels.ts): hidden panels get 0-wide tracks. */
 .studio {
+  --splitter-size: 5px;
   display: grid;
   height: 100%;
-  grid-template-columns: 220px 1fr 300px;
-  grid-template-rows: auto 1fr auto auto;
+  grid-template-columns: 220px var(--splitter-size) minmax(0, 1fr) var(--splitter-size) 380px;
+  grid-template-rows: auto minmax(0, 1fr) var(--splitter-size) 220px auto;
   grid-template-areas:
-    'toolbar toolbar toolbar'
-    'files canvas inspector'
-    'bottom bottom bottom'
-    'status status status';
+    'toolbar toolbar toolbar toolbar toolbar'
+    'files split-files canvas split-source source'
+    'split-inspector split-inspector split-inspector split-inspector split-inspector'
+    'inspector inspector inspector inspector inspector'
+    'status status status status status';
 }
 
 .toolbar {
@@ -91,20 +94,92 @@ textarea {
   flex: 1;
 }
 
+.toolbar > * {
+  flex-shrink: 0;
+}
+
 .save-state {
   font-size: var(--ds-font-size-sm);
   color: var(--ds-color-text-muted);
+}
+
+/* The file name gives way first when the window is narrow. */
+.toolbar > .save-state {
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.panel-toggles {
+  display: flex;
+  gap: 2px;
+}
+
+.panel-toggle {
+  display: flex;
+  align-items: center;
+  padding: 3px 5px;
+  border-color: transparent;
+  background: none;
+  color: var(--ds-color-text-muted);
+}
+
+.panel-toggle[aria-pressed='true'] {
+  color: var(--ds-status-info);
+  background: var(--ds-cat-1-fill);
 }
 
 .save-state.dirty {
   color: var(--ds-status-warning);
 }
 
+/* A panel is a header (title, hide button) over a body that scrolls on its own. */
 .panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-xs);
+  flex-shrink: 0;
+  min-height: 30px;
+  padding: 0 var(--ds-space-xs) 0 var(--ds-space-md);
+  background: var(--ds-color-surface);
+  border-bottom: 1px solid var(--ds-color-border);
+}
+
+.panel-head h2 {
+  flex: 1;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.panel-head .spacer {
+  flex: 1;
+}
+
+.panel-hide {
+  border-color: transparent;
+  background: none;
+  padding: 0 6px;
+  font-size: 16px;
+  line-height: 22px;
+  color: var(--ds-color-text-muted);
+}
+
+.panel-body {
+  flex: 1;
+  min-height: 0;
   overflow: auto;
-  border-color: var(--ds-color-border);
-  border-style: solid;
-  border-width: 0;
 }
 
 .panel h2 {
@@ -115,9 +190,94 @@ textarea {
   margin: var(--ds-space-md) var(--ds-space-md) var(--ds-space-sm);
 }
 
+.panel .panel-head h2 {
+  margin: 0;
+}
+
+/* The draggable borders between the panels and the canvas. The track is a few pixels wide so it
+   is easy to grab; only a 1px line is drawn, thicker and coloured while hovered or dragged. */
+.splitter {
+  position: relative;
+  z-index: 6;
+  background: var(--ds-color-background);
+  touch-action: none;
+  outline: none;
+}
+
+.splitter::after {
+  content: '';
+  position: absolute;
+  background: var(--ds-color-border);
+}
+
+.splitter-x {
+  cursor: col-resize;
+}
+
+.splitter-x::after {
+  top: 0;
+  bottom: 0;
+  left: 2px;
+  width: 1px;
+}
+
+.splitter-y {
+  cursor: row-resize;
+}
+
+.splitter-y::after {
+  left: 0;
+  right: 0;
+  top: 2px;
+  height: 1px;
+}
+
+.splitter:hover::after,
+.splitter:focus-visible::after,
+.splitter.dragging::after {
+  background: var(--ds-status-info);
+}
+
+.splitter-x:hover::after,
+.splitter-x:focus-visible::after,
+.splitter-x.dragging::after {
+  left: 1px;
+  width: 3px;
+}
+
+.splitter-y:hover::after,
+.splitter-y:focus-visible::after,
+.splitter-y.dragging::after {
+  top: 1px;
+  height: 3px;
+}
+
+.splitter-files {
+  grid-area: split-files;
+}
+
+.splitter-source {
+  grid-area: split-source;
+}
+
+.splitter-inspector {
+  grid-area: split-inspector;
+}
+
+body.resizing-x,
+body.resizing-x * {
+  cursor: col-resize !important;
+  user-select: none;
+}
+
+body.resizing-y,
+body.resizing-y * {
+  cursor: row-resize !important;
+  user-select: none;
+}
+
 .files {
   grid-area: files;
-  border-right-width: 1px;
 }
 
 .files ul {
@@ -166,7 +326,22 @@ textarea {
 
 .inspector {
   grid-area: inspector;
-  border-left-width: 1px;
+}
+
+/* Under the canvas the inspector is wide and short: fields flow into as many columns as fit. */
+.inspector-body {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  align-content: start;
+  align-items: start;
+  padding-bottom: var(--ds-space-sm);
+}
+
+.inspector-body > h2,
+.inspector-body > .hint,
+.inspector-body > .empty,
+.inspector-body > .problems {
+  grid-column: 1 / -1;
 }
 
 .field {
@@ -181,34 +356,18 @@ textarea {
   margin-bottom: 2px;
 }
 
-.bottom {
-  grid-area: bottom;
-  border-top-width: 1px;
-  display: flex;
-  flex-direction: column;
+.source-panel {
+  grid-area: source;
 }
 
-.bottom-tabs {
-  display: flex;
-  gap: var(--ds-space-xs);
-  padding: var(--ds-space-xs) var(--ds-space-md);
-  background: var(--ds-color-surface);
-  align-items: center;
-}
-
-.bottom-tabs button {
+.source-tabs button {
   border: 0;
   background: none;
 }
 
-.bottom-tabs button[aria-pressed='true'] {
+.source-tabs button[aria-pressed='true'] {
   font-weight: 600;
   text-decoration: underline;
-}
-
-.bottom-body {
-  height: 240px;
-  overflow: auto;
 }
 
 .problems {
@@ -538,7 +697,8 @@ fieldset.field legend {
 .source-status {
   color: var(--ds-status-danger);
   font-size: var(--ds-font-size-sm);
-  margin-left: var(--ds-space-md);
+  padding: 2px var(--ds-space-md);
+  border-bottom: 1px solid var(--ds-color-border);
 }
 
 /* Live reload. */

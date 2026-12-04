@@ -15,6 +15,7 @@ import {
   relationFields,
   type FieldSpec,
 } from '../editing/schemaForm.js';
+import { HidePanelButton } from '../layout/PanelControls.js';
 import { studioStore, useStudio } from '../store.js';
 
 type Target =
@@ -254,7 +255,12 @@ export function Inspector() {
 
   return (
     <aside className="panel inspector" aria-label="Inspector">
-      {content}
+      <div className="panel-head">
+        <h2>Inspector</h2>
+        <HidePanelButton panel="inspector" />
+      </div>
+      {/* The inspector is a wide strip under the canvas, so its fields flow into columns. */}
+      <div className="panel-body inspector-body">{content}</div>
     </aside>
   );
 }
