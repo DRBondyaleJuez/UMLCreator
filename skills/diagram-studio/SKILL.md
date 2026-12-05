@@ -115,7 +115,10 @@ Removing an element also removes its relations, step references and pin.
   `aggregation` (it can), `inheritance` (is a), `realization` (implements an interface),
   `dependency` (uses briefly), `association` (knows). Add multiplicities on associations.
 - **Tell a story with steps** when the user will present the diagram: 3–6 steps, each showing a
-  few new items with a one-sentence `note`.
+  few new items with a one-sentence `note`. To follow a request or a data flow, use a step with
+  `highlightPath: { from: a, to: b }`; `flow` and `pulse` animate lines and boxes for one step,
+  and a relation's `animate: { flow: forward }` animates it always. Check a step with
+  `dstudio render <file> --step 2`.
 - Turn the legend on (`setStyle` `{ "legend": true }`) when readers may not know UML.
 
 ## Worked example 1: the order model of an online shop

@@ -55,6 +55,8 @@ export interface StudioState {
   selection: string[];
   /** The storyboard step being viewed (0-based), or null to show the whole diagram. */
   step: number | null;
+  /** "Trace path": the shortest chain of relations between two elements, lit up on the canvas. */
+  trace: { from: string; to: string } | null;
   /** Problems in source text that could not be applied; null when the text is in sync. */
   sourceIssues: Issue[] | null;
   /** The open file changed on disk while you had unsaved edits: which version to keep? */
@@ -81,6 +83,8 @@ export interface StudioState {
   select(ids: string[]): void;
   /** View one step of the storyboard, or the whole diagram (null). */
   setStep(step: number | null): void;
+  /** Light up the path between two elements, or stop (null). */
+  setTrace(trace: { from: string; to: string } | null): void;
   save(): Promise<void>;
   setAutosave(on: boolean): void;
   /** The current document as file text. */
@@ -101,6 +105,7 @@ const empty = {
   message: null,
   selection: [],
   step: null,
+  trace: null,
   sourceIssues: null,
   conflict: null,
   externalEdits: [],
@@ -247,6 +252,7 @@ export function createStudioStore({
         const fresh = {
           selection: [],
           step: null,
+          trace: null,
           undoStack: [],
           redoStack: [],
           dirty: false,
@@ -389,6 +395,10 @@ export function createStudioStore({
 
       select(ids) {
         set({ selection: ids });
+      },
+
+      setTrace(trace) {
+        set({ trace });
       },
 
       setStep(step) {

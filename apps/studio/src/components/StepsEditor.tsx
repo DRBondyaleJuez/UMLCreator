@@ -15,9 +15,14 @@ function Summary({ doc, step }: { doc: DiagramDocument; step: Step }) {
     ['Shows', step.show],
     ['Hides', step.hide],
     ['Highlights', step.highlight],
+    ['Flows', step.flow],
+    ['Pulses', step.pulse],
   ];
   const present = parts.filter(([, ids]) => ids?.length);
-  if (present.length === 0) return <div className="step-summary">Changes nothing yet.</div>;
+  const path = step.highlightPath;
+  if (present.length === 0 && !path) {
+    return <div className="step-summary">Changes nothing yet.</div>;
+  }
   return (
     <div className="step-summary">
       {present.map(([label, ids]) => (
@@ -25,6 +30,11 @@ function Summary({ doc, step }: { doc: DiagramDocument; step: Step }) {
           <strong>{label}:</strong> {ids!.map((id) => itemName(doc, id)).join(', ')}
         </div>
       ))}
+      {path && (
+        <div>
+          <strong>Traces:</strong> {itemName(doc, path.from)} → {itemName(doc, path.to)}
+        </div>
+      )}
     </div>
   );
 }

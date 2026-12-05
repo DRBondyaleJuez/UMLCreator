@@ -9,9 +9,17 @@
  * - An element inside a hidden container is hidden too, and a relation is only drawn while both
  *   of its ends are visible, so steps rarely need to list relations.
  * - `highlight` lasts one step: when it is set, every other visible item is dimmed. A highlighted
- *   relation keeps its two ends lit.
+ *   relation keeps its two ends lit. `highlightPath` highlights the shortest chain of relations
+ *   between two elements, and makes it flow from one end to the other.
+ * - `flow` and `pulse` animate items for one step, on top of any `animate` set on a relation.
  */
-import type { DiagramDocument } from './schema.js';
+import { shortestPath, type TracedPath } from './paths.js';
+import type { AnimationSpeed, DiagramDocument, FlowDirection } from './schema.js';
+
+export interface FlowEffect {
+  direction: FlowDirection;
+  speed: AnimationSpeed;
+}
 
 export interface StepState {
   /** Ids of elements and relations visible in this step. */
@@ -20,7 +28,40 @@ export interface StepState {
   highlighted: Set<string>;
   /** Ids visible now that were not in the step before: they animate in. */
   entering: Set<string>;
+  /** Relations whose dashes move in this step, and how. */
+  flowing: Map<string, FlowEffect>;
+  /** Elements and relations that pulse in this step. */
+  pulsing: Set<string>;
   note?: string;
+}
+
+export type StepLook = 'hidden' | 'dim' | 'highlight' | 'normal';
+
+/** How an item looks in a step: not there yet, dimmed behind the highlight, emphasised, or plain. */
+export function stepLook(id: string, step: StepState | null | undefined): StepLook {
+  if (!step) return 'normal';
+  if (!step.visible.has(id)) return 'hidden';
+  if (step.highlighted.size === 0) return 'normal';
+  return step.highlighted.has(id) ? 'highlight' : 'dim';
+}
+
+/**
+ * Lights up a traced path among the `visible` items: its elements and relations join
+ * `highlighted`, and its relations flow from the path's start to its end.
+ */
+export function addPath(
+  doc: DiagramDocument,
+  path: TracedPath,
+  state: Pick<StepState, 'visible' | 'highlighted' | 'flowing'>,
+): void {
+  const relations = new Map(doc.relations.map((r) => [r.id, r]));
+  for (const id of path.elements) if (state.visible.has(id)) state.highlighted.add(id);
+  for (const { id, forward } of path.relations) {
+    if (!state.visible.has(id)) continue;
+    state.highlighted.add(id);
+    const speed = relations.get(id)?.animate?.speed ?? 'normal';
+    state.flowing.set(id, { direction: forward ? 'forward' : 'backward', speed });
+  }
 }
 
 function allIds(doc: DiagramDocument): string[] {
@@ -34,19 +75,40 @@ function allIds(doc: DiagramDocument): string[] {
 export function stepStates(doc: DiagramDocument): StepState[] {
   // `listed` is the set of ids switched on so far, before containers and relation ends apply.
   const listed = new Set(contextIds(doc));
+  const relations = new Map(doc.relations.map((r) => [r.id, r]));
   let previous = resolveVisible(doc, listed);
   return (doc.steps ?? []).map((step) => {
     for (const id of step.show ?? []) listed.add(id);
     for (const id of step.hide ?? []) listed.delete(id);
     const visible = resolveVisible(doc, listed);
     const highlighted = new Set((step.highlight ?? []).filter((id) => visible.has(id)));
+    const flowing = new Map<string, FlowEffect>();
+    for (const id of step.flow ?? []) {
+      const relation = relations.get(id);
+      if (!relation || !visible.has(id)) continue;
+      flowing.set(id, {
+        direction: relation.animate?.flow ?? 'forward',
+        speed: relation.animate?.speed ?? 'normal',
+      });
+    }
+    const pulsing = new Set((step.pulse ?? []).filter((id) => visible.has(id)));
+    const route =
+      step.highlightPath && shortestPath(doc, step.highlightPath.from, step.highlightPath.to);
+    if (route) addPath(doc, route, { visible, highlighted, flowing });
     // A highlighted relation keeps its two ends lit, so the emphasis reads as one connection.
     for (const relation of doc.relations) {
       if (highlighted.has(relation.id)) highlighted.add(relation.from).add(relation.to);
     }
     const entering = new Set([...visible].filter((id) => !previous.has(id)));
     previous = visible;
-    return { visible, highlighted, entering, ...(step.note ? { note: step.note } : {}) };
+    return {
+      visible,
+      highlighted,
+      entering,
+      flowing,
+      pulsing,
+      ...(step.note ? { note: step.note } : {}),
+    };
   });
 }
 

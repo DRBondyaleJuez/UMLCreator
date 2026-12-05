@@ -12,8 +12,15 @@ import type {
   Issue,
   StepState,
 } from '@diagram/core';
+import { stepLook } from '@diagram/core';
 import type { LayoutResult, RoutedEdge } from '@diagram/layout';
-import { drawingOrder, elementVisual, renderElementSvg, type Theme } from '@diagram/render';
+import {
+  drawingOrder,
+  elementVisual,
+  renderElementSvg,
+  stepClasses,
+  type Theme,
+} from '@diagram/render';
 import type { Edge, Node } from '@xyflow/react';
 
 export interface ElementNodeData extends Record<string, unknown> {
@@ -64,25 +71,19 @@ export interface CanvasState {
   step?: StepState | null;
 }
 
-export type StepLook = 'hidden' | 'dim' | 'highlight' | 'normal';
-
-/** How an item looks in a step: not there yet, dimmed behind the highlight, emphasised, or plain. */
-export function stepLook(id: string, step: StepState | null | undefined): StepLook {
-  if (!step) return 'normal';
-  if (!step.visible.has(id)) return 'hidden';
-  if (step.highlighted.size === 0) return 'normal';
-  return step.highlighted.has(id) ? 'highlight' : 'dim';
-}
-
 /**
  * React Flow props for an item's step look. Hidden items stay in the DOM (so they can fade in)
  * but can't be clicked, dragged or connected; the CSS classes drive the transitions.
  */
 function stepProps(id: string, step: StepState | null | undefined) {
   const look = stepLook(id, step);
-  if (look === 'normal') return {};
+  // Flow and pulse come from the renderer's shared classes; the look classes are the canvas's
+  // own (they animate in and out with transitions).
+  const effects = stepClasses(id, step).filter((name) => !name.startsWith('ds-step-'));
+  const classes = [...(look === 'normal' ? [] : [`step-${look}`]), ...effects];
+  if (classes.length === 0) return {};
   return {
-    className: `step-${look}`,
+    className: classes.join(' '),
     ...(look === 'hidden'
       ? { selectable: false, draggable: false, connectable: false, focusable: false }
       : {}),

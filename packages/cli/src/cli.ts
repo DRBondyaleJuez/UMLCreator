@@ -139,6 +139,7 @@ interface RenderFlags {
   out?: string;
   legend?: boolean;
   view?: string;
+  step?: number;
   scale: number;
   json?: boolean;
 }
@@ -202,6 +203,16 @@ export function createProgram(io: CliIo, setExit: (code: number) => void): Comma
     )
     .option('-o, --out <path>', 'output file (default: next to the input, e.g. a.svg)')
     .option('--view <id>', 'C4 models: the system or container to zoom into (default: top level)')
+    .option(
+      '--step <n>',
+      'draw only step n of the storyboard (from 1), with its highlight and effects',
+      (value) => {
+        const n = Number(value);
+        if (!Number.isInteger(n) || n < 1)
+          throw new InvalidArgumentError('Use a step number: 1, 2…');
+        return n;
+      },
+    )
     .option('--legend', 'draw the legend')
     .option('--no-legend', "don't draw the legend (default: the file's style.legend)")
     .option(
@@ -226,9 +237,19 @@ export function createProgram(io: CliIo, setExit: (code: number) => void): Comma
         setExit(check.error ? EXIT.failure : EXIT.diagramErrors);
         return;
       }
+      const steps = check.doc.steps?.length ?? 0;
+      if (flags.step !== undefined && flags.step > steps) {
+        const message = `${file} has ${steps} step${steps === 1 ? '' : 's'}, so there is no step ${flags.step}.`;
+        if (flags.json)
+          io.stdout(`${JSON.stringify({ ok: false, file, error: message }, null, 2)}\n`);
+        else io.stderr(`${message}\n`);
+        setExit(EXIT.failure);
+        return;
+      }
       const format = flags.format ?? (flags.out?.toLowerCase().endsWith('.png') ? 'png' : 'svg');
       const out = flags.out ?? defaultOutPath(file, format);
       const svg = await renderDiagram(check.doc, {
+        ...(flags.step !== undefined ? { step: flags.step - 1 } : {}),
         ...(flags.theme ? { theme: flags.theme } : {}),
         ...(flags.legend !== undefined ? { legend: flags.legend } : {}),
         ...(flags.view ? { view: flags.view } : {}),

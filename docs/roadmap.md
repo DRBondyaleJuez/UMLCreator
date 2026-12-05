@@ -568,7 +568,7 @@ In apps/studio, add a step player bar: previous/next, step counter, and the step
 
 **Commit:** `feat(studio): play and edit diagram steps`
 
-### [ ] 6.2 Flow and emphasis effects
+### [x] 6.2 Flow and emphasis effects
 
 **Done when:** effects are set per relation or per step, and work in canvas and SVG alike.
 

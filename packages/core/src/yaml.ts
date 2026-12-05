@@ -64,13 +64,16 @@ const RELATION_KEYS = [
   'technology',
   'multiplicity',
   'cardinality',
+  'animate',
   'description',
 ];
+const ANIMATE_KEYS = ['flow', 'speed', 'pulse'];
+const PATH_KEYS = ['from', 'to'];
 const MULTIPLICITY_KEYS = ['from', 'to'];
 const STYLE_KEYS = ['theme', 'legend'];
 const LAYOUT_KEYS = ['engine', 'direction', 'pinned'];
 const POINT_KEYS = ['x', 'y'];
-const STEP_KEYS = ['show', 'hide', 'highlight', 'note'];
+const STEP_KEYS = ['show', 'hide', 'highlight', 'highlightPath', 'flow', 'pulse', 'note'];
 const FRAGMENT_KEYS = ['id', 'kind', 'label', 'from', 'to', 'else', 'description'];
 const FRAGMENT_SECTION_KEYS = ['at', 'label'];
 
@@ -136,6 +139,8 @@ export function normalizeDiagram<T extends DiagramDocument>(doc: T): T {
     if (isEmpty(r.multiplicity)) delete r.multiplicity;
     if (isPlainObject(r.cardinality)) r.cardinality = ordered(r.cardinality, MULTIPLICITY_KEYS);
     if (isEmpty(r.cardinality)) delete r.cardinality;
+    if (isPlainObject(r.animate)) r.animate = ordered(r.animate, ANIMATE_KEYS);
+    if (isEmpty(r.animate)) delete r.animate;
     return r;
   });
   if (isPlainObject(src.style)) top.style = ordered(src.style, STYLE_KEYS);
@@ -154,7 +159,11 @@ export function normalizeDiagram<T extends DiagramDocument>(doc: T): T {
     }
     top.layout = layout;
   }
-  top.steps = orderedList(src.steps, (step) => ordered(step, STEP_KEYS));
+  top.steps = orderedList(src.steps, (step) => {
+    const out = ordered(step, STEP_KEYS);
+    if (isPlainObject(out.highlightPath)) out.highlightPath = ordered(out.highlightPath, PATH_KEYS);
+    return out;
+  });
   top.fragments = orderedList(src.fragments, (fragment) => {
     const f = ordered(fragment, FRAGMENT_KEYS, ['else']);
     f.else = orderedList(f.else, (section) => ordered(section, FRAGMENT_SECTION_KEYS));
@@ -208,11 +217,13 @@ export function writeDiagram(doc: DiagramDocument, options: WriteDiagramOptions 
   canonical.relations.forEach((_rel, i) => {
     flow(['relations', i, 'multiplicity'], true);
     flow(['relations', i, 'cardinality'], false);
+    flow(['relations', i, 'animate'], false);
   });
   for (const id of Object.keys(canonical.layout?.pinned ?? {}))
     flow(['layout', 'pinned', id], false);
   (canonical.steps ?? []).forEach((_step, i) => {
-    for (const key of ['show', 'hide', 'highlight']) flow(['steps', i, key], false);
+    for (const key of ['show', 'hide', 'highlight', 'highlightPath', 'flow', 'pulse'])
+      flow(['steps', i, key], false);
   });
   const fragments = (canonical as { fragments?: { else?: unknown[] }[] }).fragments ?? [];
   fragments.forEach((fragment, i) => {

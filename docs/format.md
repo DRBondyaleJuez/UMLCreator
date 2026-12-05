@@ -89,7 +89,24 @@ label), `parent` (optional: the id of the container it sits in, in types that ha
 ## Relations
 
 Fields, in written order: `id`, `kind`, `from`, `to` (element ids; all four required), then
-optional `label`, `multiplicity` (class diagrams only) and `description`.
+optional `label`, `multiplicity` (class diagrams only), `animate` and `description`.
+
+`animate` makes a relation move in every view, the studio and exported SVGs alike (plain CSS, so
+it plays on GitHub too; people who ask their system for reduced motion see it still):
+
+```yaml
+- id: pedido-a-pago
+  kind: flow
+  from: pedido
+  to: pago
+  animate: { flow: forward, speed: fast, pulse: true }
+```
+
+| Field   | Values                   | Meaning                                                  |
+| ------- | ------------------------ | -------------------------------------------------------- |
+| `flow`  | `forward`, `backward`    | Dashes move along the line, from `from` to `to` or back. |
+| `speed` | `slow`, `normal`, `fast` | How fast the dashes move (default `normal`).             |
+| `pulse` | `true`                   | The line gently swells and settles, to draw the eye.     |
 
 ### Flowchart relation kinds
 
@@ -320,12 +337,15 @@ containers as subgraphs. Other types are refused with an issue; export them as S
 
 Each step is one frame of a presentation, applied in order:
 
-| Field       | Type        | Meaning                                         |
-| ----------- | ----------- | ----------------------------------------------- |
-| `show`      | list of ids | Elements or relations that appear in this step. |
-| `hide`      | list of ids | Ones that disappear.                            |
-| `highlight` | list of ids | Ones emphasised in this step; others dim.       |
-| `note`      | text        | Caption shown with the step.                    |
+| Field           | Type                         | Meaning                                                                                                |
+| --------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `show`          | list of ids                  | Elements or relations that appear in this step.                                                        |
+| `hide`          | list of ids                  | Ones that disappear.                                                                                   |
+| `highlight`     | list of ids                  | Ones emphasised in this step; others dim.                                                              |
+| `highlightPath` | `{ from, to }` (element ids) | The shortest chain of relations between two elements: highlighted, and flowing from `from` to `to`.    |
+| `flow`          | list of relation ids         | Relations whose dashes move during this step (direction and speed from their `animate`, else forward). |
+| `pulse`         | list of ids                  | Elements or relations that pulse during this step.                                                     |
+| `note`          | text                         | Caption shown with the step.                                                                           |
 
 How a step is played (the studio, presentation mode and animated exports all follow these rules):
 
@@ -336,6 +356,12 @@ How a step is played (the studio, presentation mode and animated exports all fol
   ends are visible, so steps rarely need to list relations.
 - `highlight` lasts one step. While it is set, every other visible item is dimmed. A highlighted
   relation keeps its two ends lit.
+- `highlightPath`, `flow` and `pulse` also last one step. A path follows the relations in either
+  direction, preferring the arrows, and lights up only what the step shows.
+
+`dstudio render <file> --step 2` draws one step as it looks when presented. In the studio, select
+two elements and press **T** (or **Trace path** in the inspector) to light up the path between them
+without changing the file; **Add as step** keeps it as a `highlightPath` step.
 
 ## How files are written
 

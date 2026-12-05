@@ -1,8 +1,11 @@
 import {
   c4View,
   c4Zoomable,
+  addPath,
   DIAGRAM_TYPES,
+  shortestPath,
   stepStates,
+  type StepState,
   type DiagramDocument,
   type DiagramElement,
 } from '@diagram/core';
@@ -45,6 +48,7 @@ import {
   newRelationOps,
 } from '../editing/create.js';
 import { StepPlayer } from '../components/StepPlayer.js';
+import { TraceBar } from '../components/TraceBar.js';
 import { currentStep, studioStore, useStudio } from '../store.js';
 import { useColorScheme } from '../useColorScheme.js';
 import { prefersReducedMotion, stepFocus, viewportToFit } from './camera.js';
@@ -150,6 +154,25 @@ function Canvas() {
   const stepIndex = useStudio(currentStep);
   const states = useMemo(() => (doc ? stepStates(doc) : []), [doc]);
   const step = stepIndex === null ? null : (states[stepIndex] ?? null);
+  // "Trace path" lights up the chain between two elements, on top of the step being viewed.
+  const trace = useStudio((s) => s.trace);
+  const traced = useMemo(
+    () => (doc && trace ? shortestPath(doc, trace.from, trace.to) : null),
+    [doc, trace],
+  );
+  const shown = useMemo((): StepState | null => {
+    if (!doc || !traced) return step;
+    const all = [...doc.elements.map((e) => e.id), ...doc.relations.map((r) => r.id)];
+    const state: StepState = {
+      visible: new Set(step?.visible ?? all),
+      highlighted: new Set(),
+      entering: new Set(),
+      flowing: new Map(),
+      pulsing: step?.pulsing ?? new Set(),
+    };
+    addPath(doc, traced, state);
+    return state;
+  }, [doc, step, traced]);
   const canvasState = useMemo(
     () => ({
       selection: new Set(selection),
@@ -158,9 +181,9 @@ function Canvas() {
       externalEdits: new Set(externalEdits),
       collapsed,
       hiddenCount: view?.hiddenCount ?? new Map(),
-      step,
+      step: shown,
     }),
-    [doc, selection, issues, editing, externalEdits, collapsed, view, step],
+    [doc, selection, issues, editing, externalEdits, collapsed, view, shown],
   );
   const [nodes, setNodes] = useState<ElementNode[]>([]);
   const [edges, setEdges] = useState<RelationEdge[]>([]);
@@ -315,6 +338,11 @@ function Canvas() {
     if (!rect || !box) return;
     void flow.setViewport(viewportToFit(rect, box, { padding: 0.2, maxZoom: 1.25 }), { duration });
   }, [stepIndex, fit, flow]);
+
+  // A new trace frames its path.
+  useEffect(() => {
+    if (traced) fit(new Set(traced.elements), prefersReducedMotion() ? 0 : 500);
+  }, [traced, fit]);
 
   // --- Creating and editing -------------------------------------------------------------------
 
@@ -484,6 +512,18 @@ function Canvas() {
         case '1':
           void flow.zoomTo(1, options);
           break;
+        case 'Escape':
+          if (!studioStore.getState().trace) return;
+          studioStore.getState().setTrace(null);
+          break;
+        case 't':
+        case 'T': {
+          const { doc: current, selection: ids, setTrace } = studioStore.getState();
+          const elements = ids.filter((id) => current?.elements.some((e) => e.id === id));
+          if (ids.length !== 2 || elements.length !== 2) return;
+          setTrace({ from: elements[0]!, to: elements[1]! });
+          break;
+        }
         case 'f':
         case 'F': {
           const ids = new Set(studioStore.getState().selection);
@@ -605,6 +645,7 @@ function Canvas() {
         </ReactFlow>
         <Palette onAdd={(kind) => addElement(kind, viewCenter())} />
         <StepPlayer />
+        {trace && <TraceBar trace={trace} path={traced} />}
         {doc?.type === 'c4' && <C4Breadcrumb doc={doc} focus={focus} onFocus={setFocus} />}
         {menu && (
           <ElementMenu

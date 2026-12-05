@@ -129,6 +129,21 @@ describe('dstudio render', () => {
     expect(existsSync(join(dir, 'roto.svg'))).toBe(false);
   });
 
+  it('draws one step of the storyboard with --step', async () => {
+    const out = join(tempDir(), 'paso.svg');
+    const { code } = await run(['render', CLASS, '--step', '3', '--out', out]);
+    expect(code).toBe(EXIT.ok);
+    const svg = readFileSync(out, 'utf8');
+    expect(svg).toContain('class="ds-step-highlight"');
+    expect(svg).toContain('@keyframes');
+
+    const missing = await run(['render', CLASS, '--step', '9', '--out', out]);
+    expect(missing.code).toBe(EXIT.failure);
+    expect(missing.stderr).toContain('has 3 steps, so there is no step 9');
+    const bad = await run(['render', CLASS, '--step', '0']);
+    expect(bad.stderr).toContain('Use a step number');
+  });
+
   it('rejects an unknown theme', async () => {
     const { code, stderr } = await run(['render', CLASS, '--theme', 'neon']);
     expect(code).toBe(EXIT.failure);

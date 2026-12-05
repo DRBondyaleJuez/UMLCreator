@@ -8,6 +8,7 @@
  */
 import {
   c4View,
+  stepStates,
   type DiagramDocument,
   type DiagramElement,
   type DiagramType,
@@ -22,6 +23,7 @@ import {
   relationCenterText,
   type ShapeGeometry,
 } from './geometry.js';
+import { effectsCss, hasEffects, relationAnimateClasses, stepClasses } from './effects.js';
 import { legendEntries, renderLegend } from './legend.js';
 import { renderLayoutExtras } from './extrasSvg.js';
 import {
@@ -47,6 +49,11 @@ export interface RenderOptions {
   title?: boolean;
   /** C4 models: the system or container to zoom into; the top level when unset. */
   view?: string;
+  /**
+   * Draw one step of the storyboard (0-based): items it doesn't show are left out, the rest are
+   * dimmed or highlighted, and its flow and pulse effects animate.
+   */
+  step?: number;
 }
 
 function resolveTheme(doc: DiagramDocument, option: RenderOptions['theme']): Theme {
@@ -84,6 +91,17 @@ export function renderSvg(
   const dx = margin - content.x;
   const dy = margin + titleBlock - content.y;
 
+  const step = options.step === undefined ? null : stepAt(doc, options.step);
+  /** Leaves out what the step hides; wraps the rest in the step's effect classes. */
+  const inStep = (id: string, svg: string) => {
+    if (step && !step.visible.has(id)) return '';
+    const classes = stepClasses(id, step);
+    if (classes.length === 0 || svg === '') return svg;
+    // The opacity attribute dims the item even in tools that ignore CSS (resvg, Inkscape).
+    const dim = classes.includes('ds-step-dim') ? ' opacity="0.3"' : '';
+    return `<g class="${classes.join(' ')}"${dim}>\n${svg}\n</g>`;
+  };
+
   const nodesById = layout.nodes;
   const lines: string[] = [];
   const labels: string[] = [];
@@ -92,8 +110,8 @@ export function renderSvg(
     if (!edge) continue;
     const drawn = renderRelationSvg(doc, relation, edge, nodesById, theme);
     if (!drawn) continue;
-    lines.push(drawn.line);
-    labels.push(...drawn.labels);
+    lines.push(inStep(relation.id, drawn.line));
+    labels.push(...drawn.labels.map((label) => inStep(relation.id, label)));
   }
 
   // Containers first, outermost first, so what is inside them is drawn on top.
@@ -101,7 +119,7 @@ export function renderSvg(
   const ordered = drawingOrder(doc);
   const draw = (element: DiagramElement) => {
     const node = nodesById[element.id];
-    return node ? renderElementSvg(doc.type, element, node, theme) : '';
+    return node ? inStep(element.id, renderElementSvg(doc.type, element, node, theme)) : '';
   };
   const isContainer = (element: DiagramElement) => elementVisual(doc.type, element.kind).container;
   const containers = ordered.filter(isContainer).map(draw);
@@ -127,15 +145,16 @@ export function renderSvg(
       `role="img" aria-labelledby="ds-title">`,
     `<title id="ds-title">${escapeXml(doc.title)}</title>${description}`,
     svgStyles(theme),
+    hasEffects(doc.relations, step) ? `<style>\n${effectsCss(theme)}\n</style>` : '',
     `<defs>\n${markerDefs(theme)}\n</defs>`,
     `<rect class="ds-background" width="${width}" height="${height}" fill="${colors.background}"/>`,
     titleText,
     `<g class="ds-diagram" transform="translate(${num(dx)} ${num(dy)})">`,
-    `<g class="ds-containers">\n${containers.join('\n')}\n</g>`,
+    `<g class="ds-containers">\n${joined(containers)}\n</g>`,
     sequence.back,
-    `<g class="ds-relations">\n${lines.join('\n')}\n</g>`,
-    `<g class="ds-elements">\n${elements.join('\n')}\n</g>`,
-    `<g class="ds-labels">\n${labels.join('\n')}\n</g>`,
+    `<g class="ds-relations">\n${joined(lines)}\n</g>`,
+    `<g class="ds-elements">\n${joined(elements)}\n</g>`,
+    `<g class="ds-labels">\n${joined(labels)}\n</g>`,
     sequence.front,
     `</g>`,
     legend.svg,
@@ -144,6 +163,22 @@ export function renderSvg(
   ]
     .filter((part) => part !== '')
     .join('\n');
+}
+
+/** Parts left out by a step are empty strings; skip them so the output has no blank lines. */
+function joined(parts: string[]): string {
+  return parts.filter((part) => part !== '').join('\n');
+}
+
+function stepAt(doc: DiagramDocument, index: number) {
+  const states = stepStates(doc);
+  const state = states[index];
+  if (!state) {
+    throw new Error(
+      `there is no step ${index + 1}: '${doc.id}' has ${states.length} step${states.length === 1 ? '' : 's'}.`,
+    );
+  }
+  return state;
 }
 
 /** Measures, lays out and renders in one call. */
@@ -203,8 +238,9 @@ export function renderRelationSvg(
   const ends = relationEnds(doc.type, relation);
   const points = clipToShapes(doc.type, doc, edge, nodes);
   const d = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${num(p.x)},${num(p.y)}`).join(' ');
+  const classes = ['ds-relation', ...relationAnimateClasses(relation)].join(' ');
   const line =
-    `<g class="ds-relation" data-id="${escapeXml(relation.id)}" data-kind="${relation.kind}">\n` +
+    `<g class="${classes}" data-id="${escapeXml(relation.id)}" data-kind="${relation.kind}">\n` +
     `<path class="ds-line" d="${d}" fill="none" stroke="${theme.colors.line}" ` +
     `stroke-width="${num(theme.stroke.regular)}"${visual.dashed ? ' stroke-dasharray="6 4"' : ''} ` +
     `${markerAttributes(theme, ends.start, ends.end)}/>\n</g>`;

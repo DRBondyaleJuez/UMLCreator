@@ -1006,3 +1006,51 @@ button.danger:hover:not(:disabled) {
 .steps-context .hint {
   margin: 0 0 var(--ds-space-xs);
 }
+
+/* Trace path. */
+.trace-bar {
+  position: absolute;
+  top: var(--ds-space-sm);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-sm);
+  max-width: calc(100% - 2 * var(--ds-space-md));
+  padding: var(--ds-space-xs) var(--ds-space-xs) var(--ds-space-xs) var(--ds-space-md);
+  background: var(--ds-color-surface);
+  border: 1px solid var(--ds-status-info);
+  border-radius: var(--ds-radius-md);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
+  font-size: var(--ds-font-size-sm);
+}
+
+.trace-bar > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trace-bar > button {
+  flex-shrink: 0;
+}
+
+.trace-bar .hint {
+  margin: 0;
+}
+
+.field-check {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-xs);
+}
+
+.field-check input {
+  width: auto;
+}
+
+.field-check > span {
+  display: inline;
+  margin: 0;
+}

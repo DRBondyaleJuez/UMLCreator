@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs';
-import { readDiagram, stepStates, type DiagramDocument } from '@diagram/core';
+import { readDiagram, stepLook, stepStates, type DiagramDocument } from '@diagram/core';
 import { layoutGraph } from '@diagram/layout';
 import { lightTheme, measureDocument, renderDiagram } from '@diagram/render';
 import { describe, expect, it } from 'vitest';
 import { stressDiagram } from '../workspace/stress.js';
-import { buildEdges, buildNodes, sameIds, stepLook } from './flowModel.js';
+import { buildEdges, buildNodes, sameIds } from './flowModel.js';
 
 const doc = readDiagram(
   readFileSync(
