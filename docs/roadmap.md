@@ -603,7 +603,7 @@ Add `dstudio export <file> --format animated-svg --interval 2000` and a studio m
 Track: Export. Goal: diagrams go anywhere. Exit: a diagram from a public GitHub repo opens at a
 shareable URL and embeds in another page.
 
-### [ ] 7.1 Self-contained interactive HTML
+### [x] 7.1 Self-contained interactive HTML
 
 **Done when:** the file opens from disk with no server and no network.
 

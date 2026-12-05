@@ -7,3 +7,5 @@ examples/**/*.diagram.yaml
 packages/core/schema/*.json
 # Generated character-width table (pnpm --filter @diagram/render metrics).
 packages/render/src/fontMetrics.ts
+# Generated from packages/embed/browser/viewer.ts (pnpm viewer).
+packages/embed/src/viewerRuntime.generated.ts

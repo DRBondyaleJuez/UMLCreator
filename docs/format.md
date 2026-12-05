@@ -371,6 +371,11 @@ with its `note` as a caption, looping. It uses CSS only, no script, so GitHub an
 in an `<img>`; viewers without animation, and readers who ask for reduced motion, see the whole
 diagram instead.
 
+`dstudio export <file> --format html` (or **Export → Interactive HTML**) writes `<name>.html`, one
+file that opens from disk with no server or network: pan and zoom, **Fit**, the step player (← →),
+a light/dark switch, tooltips with each item's `description`, and **Download source**, which gives
+back the `.diagram.yaml` file unchanged.
+
 ## How files are written
 
 `writeDiagram` always produces the same bytes for the same document, so saving an unchanged diagram

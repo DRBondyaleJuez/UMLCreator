@@ -230,6 +230,23 @@ describe('dstudio import mermaid / export --format mermaid', () => {
     expect(fast.stderr).toContain('Use a number of milliseconds from 500');
   });
 
+  it('exports a self-contained interactive HTML page next to the input', async () => {
+    const dir = tempDir();
+    const source = readFileSync(join(repoRoot, CLASS), 'utf8');
+    writeFileSync(join(dir, 'tienda.diagram.yaml'), source);
+    const { code, stdout } = await run(
+      ['export', 'tienda.diagram.yaml', '--format', 'html', '--json'],
+      dir,
+    );
+    expect(code).toBe(EXIT.ok);
+    expect(JSON.parse(stdout)).toMatchObject({ ok: true, out: 'tienda.html', format: 'html' });
+    const html = readFileSync(join(dir, 'tienda.html'), 'utf8');
+    expect(html).toContain('mountViewer');
+    // "Download source" gives back the file exactly as it was, under its own name.
+    const data = JSON.parse(/id="ds-data">(.*)<\/script>/.exec(html)![1]!);
+    expect(data).toMatchObject({ source, fileName: 'tienda.diagram.yaml' });
+  });
+
   it('refuses types Mermaid export does not cover', async () => {
     const { code, stdout } = await run([
       'export',

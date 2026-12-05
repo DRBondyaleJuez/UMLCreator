@@ -8,8 +8,9 @@
  *   2  a file could not be read or written, or the command line was wrong
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, relative, resolve } from 'node:path';
+import { basename, dirname, relative, resolve } from 'node:path';
 import { readDiagram, type DiagramDocument, type Issue } from '@diagram/core';
+import { exportHtml } from '@diagram/embed';
 import { MIN_STEP_INTERVAL, renderDiagram, THEME_NAMES, type ThemeName } from '@diagram/render';
 import { Command, CommanderError, InvalidArgumentError, Option } from 'commander';
 import {
@@ -83,6 +84,8 @@ interface FileCheck {
   error?: string;
   issues: Issue[];
   doc?: DiagramDocument;
+  /** The file's text, when it could be read. */
+  text?: string;
 }
 
 async function checkFile(io: CliIo, file: string): Promise<FileCheck> {
@@ -94,7 +97,7 @@ async function checkFile(io: CliIo, file: string): Promise<FileCheck> {
   }
   const result = readDiagram(text);
   const ok = result.ok && !result.issues.some((i) => i.severity === 'error');
-  return { file, ok, issues: result.issues, ...(result.doc ? { doc: result.doc } : {}) };
+  return { file, ok, text, issues: result.issues, ...(result.doc ? { doc: result.doc } : {}) };
 }
 
 function errorCode(error: unknown): string {
@@ -145,7 +148,7 @@ interface RenderFlags {
 }
 
 interface ExportFlags {
-  format: 'mermaid' | 'animated-svg';
+  format: 'mermaid' | 'animated-svg' | 'html';
   out?: string;
   interval: number;
   theme?: ThemeName;
@@ -153,10 +156,15 @@ interface ExportFlags {
 }
 
 /**
- * `dstudio export --format animated-svg`: every step of the storyboard in one SVG that plays by
- * itself (CSS only, so GitHub shows it moving). Returns the exit code.
+ * `dstudio export --format animated-svg | html`. Animated SVG: every step of the storyboard in one
+ * SVG that plays by itself (CSS only, so GitHub shows it moving). HTML: one self-contained page
+ * with the read-only viewer. Returns the exit code.
  */
-async function exportAnimatedSvg(io: CliIo, file: string, flags: ExportFlags): Promise<number> {
+async function exportFile(
+  io: CliIo,
+  file: string,
+  flags: ExportFlags & { format: 'animated-svg' | 'html' },
+): Promise<number> {
   const check = await checkFile(io, file);
   if (!check.ok || !check.doc) {
     if (flags.json) io.stdout(`${JSON.stringify(jsonCheck(check), null, 2)}\n`);
@@ -166,52 +174,61 @@ async function exportAnimatedSvg(io: CliIo, file: string, flags: ExportFlags): P
     }
     return check.error ? EXIT.failure : EXIT.diagramErrors;
   }
-  if (!check.doc.steps?.length) {
+  const animated = flags.format === 'animated-svg';
+  if (animated && !check.doc.steps?.length) {
     const error = `${file} has no steps, so there is nothing to animate.`;
     const fix = 'add a steps list (see docs/format.md), or use `dstudio render` for a still image';
     if (flags.json) printJson(io, { ok: false, file, error, fix });
     else io.stderr(`${error}\n    fix: ${fix}.\n`);
     return EXIT.failure;
   }
-  const svg = await renderDiagram(check.doc, {
-    animate: { interval: flags.interval },
-    ...(flags.theme ? { theme: flags.theme } : {}),
-  });
-  const out = flags.out ?? defaultOutPath(file, 'animated.svg');
+  const theme = flags.theme ? { theme: flags.theme } : {};
+  const text = animated
+    ? await renderDiagram(check.doc, { animate: { interval: flags.interval }, ...theme })
+    : await exportHtml(check.doc, {
+        ...theme,
+        ...(check.text !== undefined ? { source: check.text } : {}),
+        fileName: basename(file),
+      });
+  const out = flags.out ?? defaultOutPath(file, animated ? 'animated.svg' : 'html');
   try {
     const outPath = resolve(io.cwd, out);
     await mkdir(dirname(outPath), { recursive: true });
-    await writeFile(outPath, svg, 'utf8');
+    await writeFile(outPath, text, 'utf8');
   } catch (error) {
     io.stderr(`${out}: error cannot write file (${errorCode(error)})\n`);
     return EXIT.failure;
   }
-  const steps = check.doc.steps.length;
-  const size = svgSize(svg);
+  const steps = check.doc.steps?.length ?? 0;
+  const size = svgSize(text);
   const warnings = check.issues.filter((i) => i.severity === 'warning');
   if (flags.json) {
     printJson(io, {
       ok: true,
       file,
       out,
-      format: 'animated-svg',
+      format: flags.format,
       steps,
-      interval: flags.interval,
-      ...size,
-      bytes: Buffer.byteLength(svg),
+      ...(animated ? { interval: flags.interval, ...size } : {}),
+      bytes: Buffer.byteLength(text),
       issues: warnings,
     });
   } else {
     for (const issue of warnings) io.stderr(formatIssue(file, issue));
     io.stdout(
-      `Wrote ${out} (animated svg, ${steps} steps × ${flags.interval} ms, ${size.width}×${size.height})\n`,
+      animated
+        ? `Wrote ${out} (animated svg, ${steps} steps × ${flags.interval} ms, ${size.width}×${size.height})\n`
+        : `Wrote ${out} (interactive html, ${Math.ceil(Buffer.byteLength(text) / 1024)} KB)\n`,
     );
   }
   return EXIT.ok;
 }
 
 /** `examples/a.diagram.yaml` → `examples/a.svg`. */
-export function defaultOutPath(file: string, format: 'svg' | 'png' | 'animated.svg'): string {
+export function defaultOutPath(
+  file: string,
+  format: 'svg' | 'png' | 'animated.svg' | 'html',
+): string {
   const base = file.replace(/\.diagram\.ya?ml$/i, '').replace(/\.ya?ml$/i, '');
   return `${base}.${format}`;
 }
@@ -537,12 +554,12 @@ export function createProgram(io: CliIo, setExit: (code: number) => void): Comma
     .argument('<file>', 'a *.diagram.yaml file')
     .addOption(
       new Option('--format <format>', 'output format')
-        .choices(['mermaid', 'animated-svg'])
+        .choices(['mermaid', 'animated-svg', 'html'])
         .makeOptionMandatory(),
     )
     .option(
       '--out <file>',
-      'write to this file (default: print Mermaid; animated SVG goes next to the input)',
+      'write to this file (default: print Mermaid; other formats go next to the input)',
     )
     .option(
       '--interval <ms>',
@@ -556,14 +573,14 @@ export function createProgram(io: CliIo, setExit: (code: number) => void): Comma
       2000,
     )
     .addOption(
-      new Option('-t, --theme <theme>', "animated-svg: colour theme (default: the file's)").choices(
+      new Option('-t, --theme <theme>', "colour theme to start with (default: the file's)").choices(
         THEME_NAMES,
       ),
     )
     .option('--json', 'print machine-readable JSON')
     .action(async (file: string, flags: ExportFlags) => {
-      if (flags.format === 'animated-svg') {
-        setExit(await exportAnimatedSvg(io, file, flags));
+      if (flags.format !== 'mermaid') {
+        setExit(await exportFile(io, file, { ...flags, format: flags.format }));
         return;
       }
       try {

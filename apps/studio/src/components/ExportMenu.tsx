@@ -1,10 +1,11 @@
+import { exportHtml } from '@diagram/embed';
 import { renderDiagram } from '@diagram/render';
 import { useEffect, useRef, useState } from 'react';
 import { studioStore, useStudio } from '../store.js';
 import { downloadText } from '../workspace/backend.js';
 
 /** `diagrams/tienda.diagram.yaml` → `tienda.animated.svg`. */
-export function exportName(path: string | null, suffix: 'svg' | 'animated.svg'): string {
+export function exportName(path: string | null, suffix: 'svg' | 'animated.svg' | 'html'): string {
   const base = (path ?? 'diagram')
     .split('/')
     .pop()!
@@ -12,9 +13,17 @@ export function exportName(path: string | null, suffix: 'svg' | 'animated.svg'):
   return `${base}.${suffix}`;
 }
 
+type ExportKind = 'svg' | 'animated.svg' | 'html';
+
+const MIME: Record<ExportKind, string> = {
+  svg: 'image/svg+xml',
+  'animated.svg': 'image/svg+xml',
+  html: 'text/html',
+};
+
 /**
- * Toolbar menu that downloads the open diagram as an image: a still SVG, or an animated SVG that
- * plays the steps by itself (the same file `dstudio export --format animated-svg` writes).
+ * Toolbar menu that downloads the open diagram: a still SVG, an animated SVG that plays the steps
+ * by itself, or a self-contained interactive HTML page (the same files `dstudio export` writes).
  */
 export function ExportMenu() {
   const hasDoc = useStudio((s) => s.doc !== null);
@@ -36,14 +45,24 @@ export function ExportMenu() {
     };
   }, [open]);
 
-  const download = async (animated: boolean) => {
+  const download = async (kind: ExportKind) => {
     setOpen(false);
-    const { doc, path } = studioStore.getState();
+    const state = studioStore.getState();
+    const { doc, path } = state;
     if (!doc) return;
     try {
-      const svg = await renderDiagram(doc, animated ? { animate: { interval: 2000 } } : {});
-      const name = exportName(path, animated ? 'animated.svg' : 'svg');
-      downloadText(name, svg, 'image/svg+xml');
+      const text =
+        kind === 'html'
+          ? await exportHtml(doc, {
+              source: state.text(),
+              ...(path ? { fileName: path.split('/').pop()! } : {}),
+            })
+          : await renderDiagram(
+              doc,
+              kind === 'animated.svg' ? { animate: { interval: 2000 } } : {},
+            );
+      const name = exportName(path, kind);
+      downloadText(name, text, MIME[kind]);
       studioStore.setState({ message: `Exported ${name}.` });
     } catch (error) {
       studioStore.setState({ message: error instanceof Error ? error.message : String(error) });
@@ -62,7 +81,7 @@ export function ExportMenu() {
       </button>
       {open && (
         <div className="kind-menu" role="menu">
-          <button role="menuitem" onClick={() => void download(false)}>
+          <button role="menuitem" onClick={() => void download('svg')}>
             SVG image
           </button>
           <button
@@ -73,9 +92,16 @@ export function ExportMenu() {
                 ? 'Add steps first (Source panel → Steps)'
                 : `Plays the ${steps} steps, 2 s each, with no script: works on GitHub too`
             }
-            onClick={() => void download(true)}
+            onClick={() => void download('animated.svg')}
           >
             Animated SVG ({steps} steps)
+          </button>
+          <button
+            role="menuitem"
+            title="One file with zoom, steps, tooltips and the source; opens without a server"
+            onClick={() => void download('html')}
+          >
+            Interactive HTML
           </button>
         </div>
       )}

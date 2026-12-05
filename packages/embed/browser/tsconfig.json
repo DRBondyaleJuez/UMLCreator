@@ -1,0 +1,16 @@
+// Type-checks the browser-side viewer with DOM types, kept apart from src/ so packages without
+// the DOM never see browser APIs. Nothing is emitted: `pnpm viewer` inlines it as a string.
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "composite": false,
+    "declaration": false,
+    "declarationMap": false,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "paths": {
+      "@diagram/*": ["../../*/src/index.ts"]
+    }
+  },
+  "include": ["./**/*.ts"]
+}

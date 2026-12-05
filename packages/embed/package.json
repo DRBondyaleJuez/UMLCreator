@@ -4,6 +4,9 @@
   "private": true,
   "description": "Read-only viewer: web component and iframe embed.",
   "type": "module",
+  "scripts": {
+    "viewer": "tsx scripts/build-viewer.ts"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
