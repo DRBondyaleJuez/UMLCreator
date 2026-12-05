@@ -1054,3 +1054,94 @@ button.danger:hover:not(:disabled) {
   display: inline;
   margin: 0;
 }
+
+/* Presentation mode (P): the canvas fills the window; captions and controls float on top. */
+.studio.presenting .canvas {
+  border: none;
+}
+
+.presentation-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.presentation-layer.laser-on,
+.studio.presenting:has(.laser-on) .react-flow__pane,
+.studio.presenting:has(.laser-on) .react-flow__node {
+  cursor: none;
+}
+
+.presentation-title {
+  position: absolute;
+  top: var(--ds-space-lg);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 1.6rem;
+  font-weight: 600;
+}
+
+.presentation-caption {
+  position: absolute;
+  left: 50%;
+  bottom: 64px;
+  transform: translateX(-50%);
+  max-width: min(900px, calc(100% - 64px));
+  margin: 0;
+  padding: var(--ds-space-sm) var(--ds-space-lg);
+  background: var(--ds-color-text);
+  color: var(--ds-color-background);
+  border-radius: var(--ds-radius-md);
+  font-size: 1.35rem;
+  line-height: 1.4;
+  text-align: center;
+  animation: presentation-caption-in 400ms ease-out;
+}
+
+@keyframes presentation-caption-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+}
+
+.presentation-hud {
+  position: absolute;
+  right: var(--ds-space-md);
+  bottom: var(--ds-space-md);
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-sm);
+  font-size: var(--ds-font-size-sm);
+  color: var(--ds-color-text-muted);
+  opacity: 0.5;
+  transition: opacity 200ms;
+  pointer-events: auto;
+}
+
+.presentation-hud:hover {
+  opacity: 1;
+}
+
+.presentation-counter {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--ds-color-text);
+}
+
+.laser-dot {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: rgb(230 30 30 / 0.85);
+  box-shadow: 0 0 10px 4px rgb(230 30 30 / 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .presentation-caption {
+    animation: none;
+  }
+}

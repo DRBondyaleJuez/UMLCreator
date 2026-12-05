@@ -3,7 +3,7 @@ import { readDiagram, stepStates } from '@diagram/core';
 import { layoutGraph } from '@diagram/layout';
 import { lightTheme, measureDocument } from '@diagram/render';
 import { describe, expect, it } from 'vitest';
-import { boundsOf, stepFocus, viewportToFit } from './camera.js';
+import { boundsOf, presentFocus, stepFocus, viewportToFit } from './camera.js';
 
 describe('viewportToFit', () => {
   it('centres the rectangle with padding', () => {
@@ -41,5 +41,24 @@ describe('stepFocus', () => {
     // Step 3 highlights a relation: the frame covers the two classes it joins.
     expect(stepFocus(third!, layout)).toEqual(boundsOf(layout, ['pedido', 'item-pedido']));
     expect(boundsOf(layout, ['nope'])).toBeNull();
+  });
+});
+
+describe('presentFocus', () => {
+  it('frames what a step brings in, with the ends of new relations', async () => {
+    const doc = readDiagram(
+      readFileSync(
+        new URL('../../../../examples/class-tienda-pedidos.diagram.yaml', import.meta.url),
+        'utf8',
+      ),
+    ).doc!;
+    const layout = await layoutGraph(doc, measureDocument(doc, lightTheme));
+    const [first, second, third] = stepStates(doc);
+    expect(presentFocus(first!, layout)).toEqual(boundsOf(layout, ['cliente']));
+    // Step 2 adds Pedido and the relation from Cliente, so both classes are in frame.
+    expect(presentFocus(second!, layout)).toEqual(boundsOf(layout, ['cliente', 'pedido']));
+    expect(presentFocus(third!, layout)).toEqual(
+      boundsOf(layout, ['pedido', 'item-pedido', 'producto']),
+    );
   });
 });

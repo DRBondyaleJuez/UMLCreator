@@ -54,6 +54,23 @@ describe('studio store', () => {
     expect(store.getState().dirty).toBe(false);
   });
 
+  it('presents from the current step, clears editing aids, and leaves the story view after', async () => {
+    const { store, backend } = setup();
+    await store.getState().openWorkspace(backend);
+    await store.getState().openFile('b/tienda.diagram.yaml');
+    store.getState().select(['pedido']);
+    store.getState().setStep(1);
+    store.getState().setPresenting(true);
+    expect(store.getState()).toMatchObject({ presenting: true, step: 1, selection: [] });
+    store.getState().setPresenting(false);
+    expect(store.getState()).toMatchObject({ presenting: false, step: null });
+
+    // A diagram without steps is presented whole.
+    await store.getState().openFile('a.diagram.yaml');
+    store.getState().setPresenting(true);
+    expect(store.getState()).toMatchObject({ presenting: true, step: null });
+  });
+
   it('keeps the document when a change is rejected, and says why', async () => {
     const { store, backend } = setup();
     await store.getState().openWorkspace(backend);

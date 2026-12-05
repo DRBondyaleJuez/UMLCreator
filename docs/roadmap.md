@@ -578,7 +578,7 @@ Add optional animation properties to relations and steps in the schema: flow (an
 
 **Commit:** `feat(render): add flow, pulse and path-highlight animations`
 
-### [ ] 6.3 Presentation mode
+### [x] 6.3 Presentation mode
 
 **Done when:** arrow keys step through, and the camera move is smooth and never disorienting.
 

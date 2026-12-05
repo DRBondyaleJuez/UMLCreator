@@ -57,6 +57,8 @@ export interface StudioState {
   step: number | null;
   /** "Trace path": the shortest chain of relations between two elements, lit up on the canvas. */
   trace: { from: string; to: string } | null;
+  /** Presentation mode: full screen, editing UI hidden, steps played with camera moves. */
+  presenting: boolean;
   /** Problems in source text that could not be applied; null when the text is in sync. */
   sourceIssues: Issue[] | null;
   /** The open file changed on disk while you had unsaved edits: which version to keep? */
@@ -85,6 +87,8 @@ export interface StudioState {
   setStep(step: number | null): void;
   /** Light up the path between two elements, or stop (null). */
   setTrace(trace: { from: string; to: string } | null): void;
+  /** Start presenting (from the step being viewed, else the first) or stop. */
+  setPresenting(on: boolean): void;
   save(): Promise<void>;
   setAutosave(on: boolean): void;
   /** The current document as file text. */
@@ -106,6 +110,7 @@ const empty = {
   selection: [],
   step: null,
   trace: null,
+  presenting: false,
   sourceIssues: null,
   conflict: null,
   externalEdits: [],
@@ -253,6 +258,7 @@ export function createStudioStore({
           selection: [],
           step: null,
           trace: null,
+          presenting: false,
           undoStack: [],
           redoStack: [],
           dirty: false,
@@ -399,6 +405,22 @@ export function createStudioStore({
 
       setTrace(trace) {
         set({ trace });
+      },
+
+      setPresenting(on) {
+        if (on === get().presenting || (on && !get().doc)) return;
+        if (on) {
+          const hasSteps = (get().doc?.steps?.length ?? 0) > 0;
+          // Selection outlines and traces are editing aids; a presentation shows the story.
+          set({
+            presenting: true,
+            selection: [],
+            trace: null,
+            step: hasSteps ? (get().step ?? 0) : null,
+          });
+        } else {
+          set({ presenting: false, step: null });
+        }
       },
 
       setStep(step) {

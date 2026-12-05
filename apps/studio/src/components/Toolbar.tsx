@@ -84,6 +84,13 @@ export function Toolbar() {
       >
         Re-layout
       </button>
+      <button
+        disabled={!hasDoc}
+        title="Present the diagram full screen, one step at a time (P)"
+        onClick={() => studioStore.getState().setPresenting(true)}
+      >
+        ▶ Present
+      </button>
       <span className="spacer" />
       {path && (
         <span className={`save-state ${saveState}`} title={SAVE_STATE_HELP[saveState]}>

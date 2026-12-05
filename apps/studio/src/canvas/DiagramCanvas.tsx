@@ -47,11 +47,18 @@ import {
   newElementOps,
   newRelationOps,
 } from '../editing/create.js';
+import {
+  moveStep,
+  NEXT_KEYS,
+  PresentationOverlay,
+  PREVIOUS_KEYS,
+  useFullscreen,
+} from '../components/Presentation.js';
 import { StepPlayer } from '../components/StepPlayer.js';
 import { TraceBar } from '../components/TraceBar.js';
 import { currentStep, studioStore, useStudio } from '../store.js';
 import { useColorScheme } from '../useColorScheme.js';
-import { prefersReducedMotion, stepFocus, viewportToFit } from './camera.js';
+import { prefersReducedMotion, presentFocus, stepFocus, viewportToFit } from './camera.js';
 import { CanvasActionsContext } from './canvasActions.js';
 import { ElementMenu } from './ElementMenu.js';
 import { ElementNodeView } from './ElementNodeView.js';
@@ -152,6 +159,12 @@ function Canvas() {
   const externalEdits = useStudio((s) => s.externalEdits);
   // The storyboard step being viewed decides what is visible, dimmed or highlighted.
   const stepIndex = useStudio(currentStep);
+  const presenting = useStudio((s) => s.presenting);
+  const [laser, setLaser] = useState(false);
+  useEffect(() => {
+    if (!presenting) setLaser(false);
+  }, [presenting]);
+  useFullscreen(presenting);
   const states = useMemo(() => (doc ? stepStates(doc) : []), [doc]);
   const step = stepIndex === null ? null : (states[stepIndex] ?? null);
   // "Trace path" lights up the chain between two elements, on top of the step being viewed.
@@ -320,24 +333,38 @@ function Canvas() {
 
   // Moving to another step frames what it shows (its highlight, else everything visible); leaving
   // the steps frames the whole diagram again. Only step changes move the camera, not edits.
+  // Presenting frames what each step brings in and highlights, a little slower (600 ms, the
+  // viewport's ease-in-out), so the move reads as one calm motion.
   const stepRef = useRef(step);
   stepRef.current = step;
-  const shownStep = useRef<number | null>(null);
+  const shownStep = useRef<string | null>(null);
   useEffect(() => {
+    const key = `${presenting}:${stepIndex}`;
     const previous = shownStep.current;
-    shownStep.current = stepIndex;
-    if (stepIndex === previous) return;
-    const duration = prefersReducedMotion() ? 0 : 500;
-    if (stepIndex === null) {
-      fit(undefined, duration);
-      return;
-    }
-    const current = layoutRef.current;
-    const box = wrapper.current?.getBoundingClientRect();
-    const rect = current && stepRef.current ? stepFocus(stepRef.current, current) : null;
-    if (!rect || !box) return;
-    void flow.setViewport(viewportToFit(rect, box, { padding: 0.2, maxZoom: 1.25 }), { duration });
-  }, [stepIndex, fit, flow]);
+    shownStep.current = key;
+    if (key === previous) return;
+    const move = () => {
+      const duration = prefersReducedMotion() ? 0 : presenting ? 600 : 500;
+      if (stepIndex === null) {
+        fit(undefined, duration);
+        return;
+      }
+      const current = layoutRef.current;
+      const box = wrapper.current?.getBoundingClientRect();
+      const state = stepRef.current;
+      const rect =
+        current && state ? (presenting ? presentFocus : stepFocus)(state, current) : null;
+      if (!rect || !box) return;
+      const options = presenting
+        ? { padding: 0.15, maxZoom: 1.6 }
+        : { padding: 0.2, maxZoom: 1.25 };
+      void flow.setViewport(viewportToFit(rect, box, options), { duration });
+    };
+    // Entering or leaving presentation resizes the canvas: frame once the new size is in place.
+    if (previous?.split(':')[0] !== String(presenting)) {
+      requestAnimationFrame(() => requestAnimationFrame(move));
+    } else move();
+  }, [stepIndex, presenting, fit, flow]);
 
   // A new trace frames its path.
   useEffect(() => {
@@ -492,6 +519,25 @@ function Canvas() {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (isTyping(event.target)) return;
+      const state = studioStore.getState();
+      if (state.presenting) {
+        if (event.ctrlKey || event.metaKey || event.altKey) return;
+        if (NEXT_KEYS.has(event.key)) moveStep(1);
+        else if (PREVIOUS_KEYS.has(event.key)) moveStep(-1);
+        else if (event.key === 'Home') state.setStep(0);
+        else if (event.key === 'End') state.setStep((state.doc?.steps?.length ?? 1) - 1);
+        else if (event.key === 'l' || event.key === 'L') setLaser((on) => !on);
+        else if (event.key === 'Escape' || event.key === 'p' || event.key === 'P')
+          state.setPresenting(false);
+        else return;
+        event.preventDefault();
+        return;
+      }
+      if ((event.key === 'p' || event.key === 'P') && !event.ctrlKey && !event.metaKey) {
+        event.preventDefault();
+        state.setPresenting(true);
+        return;
+      }
       if (editShortcut(event, currentRects)) {
         event.preventDefault();
         return;
@@ -565,12 +611,19 @@ function Canvas() {
           edgeTypes={edgeTypes}
           onSelectionChange={onSelectionChange}
           // In sequence diagrams position means order, so boxes don't move freely.
-          nodesDraggable={family === 'graph'}
+          nodesDraggable={family === 'graph' && !presenting}
+          elementsSelectable={!presenting}
+          // While presenting, the steps drive the camera: no panning or zooming by hand.
+          panOnDrag={!presenting}
+          zoomOnScroll={!presenting}
+          zoomOnPinch={!presenting}
           snapToGrid
           snapGrid={[8, 8]}
           onNodeDragStop={onNodeDragStop}
+          onNodeClick={() => presenting && moveStep(1)}
           onNodeContextMenu={(event, node) => {
             event.preventDefault();
+            if (presenting) return;
             const box = wrapper.current?.getBoundingClientRect();
             setMenu({
               id: node.id,
@@ -578,14 +631,15 @@ function Canvas() {
               y: event.clientY - (box?.y ?? 0),
             });
           }}
-          onPaneClick={() => setMenu(null)}
+          onPaneClick={() => (presenting ? moveStep(1) : setMenu(null))}
           onMoveStart={() => setMenu(null)}
           selectionKeyCode="Shift"
           multiSelectionKeyCode={['Shift', 'Control', 'Meta']}
-          nodesConnectable
+          nodesConnectable={!presenting}
           connectionMode={ConnectionMode.Loose}
           onConnect={onConnect}
           onNodeDoubleClick={(_event, node) => {
+            if (presenting) return;
             // C4: double-click zooms into a system or container, or back out of the one you're in.
             if (node.id === focus) {
               const current = studioStore.getState().doc;
@@ -607,7 +661,7 @@ function Canvas() {
           colorMode={scheme}
           proOptions={{ hideAttribution: true }}
         >
-          <Background variant={BackgroundVariant.Dots} gap={16} size={1} />
+          {!presenting && <Background variant={BackgroundVariant.Dots} gap={16} size={1} />}
           <ViewportPortal>
             {extras && (
               <svg className="ds-extras" width="1" height="1" aria-hidden="true">
@@ -632,8 +686,14 @@ function Canvas() {
               />
             ))}
           </ViewportPortal>
-          <MiniMap pannable zoomable nodeStrokeWidth={2} style={{ width: 160, height: 100 }} />
-          <Controls showInteractive={false} showFitView={false}>
+          {!presenting && (
+            <MiniMap pannable zoomable nodeStrokeWidth={2} style={{ width: 160, height: 100 }} />
+          )}
+          <Controls
+            showInteractive={false}
+            showFitView={false}
+            style={presenting ? { display: 'none' } : undefined}
+          >
             <ControlButton
               onClick={() => fit(undefined, 200)}
               title="Fit to screen (0)"
@@ -643,10 +703,16 @@ function Canvas() {
             </ControlButton>
           </Controls>
         </ReactFlow>
-        <Palette onAdd={(kind) => addElement(kind, viewCenter())} />
-        <StepPlayer />
-        {trace && <TraceBar trace={trace} path={traced} />}
-        {doc?.type === 'c4' && <C4Breadcrumb doc={doc} focus={focus} onFocus={setFocus} />}
+        {presenting ? (
+          <PresentationOverlay laser={laser} />
+        ) : (
+          <>
+            <Palette onAdd={(kind) => addElement(kind, viewCenter())} />
+            <StepPlayer />
+            {trace && <TraceBar trace={trace} path={traced} />}
+            {doc?.type === 'c4' && <C4Breadcrumb doc={doc} focus={focus} onFocus={setFocus} />}
+          </>
+        )}
         {menu && (
           <ElementMenu
             id={menu.id}

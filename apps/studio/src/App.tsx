@@ -12,6 +12,11 @@ import { studioStore, useStudio } from './store.js';
 import { connectServer } from './workspace/serverBackend.js';
 import { stressCountFromUrl, stressWorkspace } from './workspace/stress.js';
 
+const PRESENTING_GRID = {
+  columns: '0px 0px minmax(0, 1fr) 0px 0px',
+  rows: '0px minmax(0, 1fr) 0px 0px 0px',
+};
+
 /**
  * The app shell: toolbar, then file list | canvas | source panel, the inspector underneath, and the
  * status bar. Every panel can be hidden and resized; see layout/panels.ts.
@@ -19,6 +24,7 @@ import { stressCountFromUrl, stressWorkspace } from './workspace/stress.js';
 export function App() {
   const message = useStudio((s) => s.message);
   const panels = usePanels((s) => s.panels);
+  const presenting = useStudio((s) => s.presenting);
 
   useEffect(() => {
     const count = stressCountFromUrl(window.location.search);
@@ -53,15 +59,17 @@ export function App() {
     };
   }, []);
 
-  const grid = gridTemplate(panels);
+  // Presenting gives the whole window to the canvas; the panels come back as they were.
+  const grid = presenting ? PRESENTING_GRID : gridTemplate(panels);
+  const show = (id: keyof typeof panels) => !presenting && panels[id].open;
 
   return (
     <div
-      className="studio"
+      className={`studio${presenting ? ' presenting' : ''}`}
       style={{ gridTemplateColumns: grid.columns, gridTemplateRows: grid.rows }}
     >
-      <Toolbar />
-      {panels.files.open && (
+      {!presenting && <Toolbar />}
+      {show('files') && (
         <>
           <FileList />
           <Splitter panel="files" />
@@ -73,21 +81,23 @@ export function App() {
           <DiagramCanvas />
         </CanvasArea>
       </main>
-      {panels.source.open && (
+      {show('source') && (
         <>
           <Splitter panel="source" />
           <SourcePanel />
         </>
       )}
-      {panels.inspector.open && (
+      {show('inspector') && (
         <>
           <Splitter panel="inspector" />
           <Inspector />
         </>
       )}
-      <footer className="status" role="status">
-        {message}
-      </footer>
+      {!presenting && (
+        <footer className="status" role="status">
+          {message}
+        </footer>
+      )}
     </div>
   );
 }

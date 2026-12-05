@@ -46,6 +46,21 @@ export function stepFocus(step: StepState, layout: LayoutResult): Rect | null {
 }
 
 /**
+ * What presentation mode frames: what the step brings in and what it highlights (relations
+ * through their ends), so the audience looks at what is new; everything visible when the step
+ * adds and highlights nothing.
+ */
+export function presentFocus(step: StepState, layout: LayoutResult): Rect | null {
+  const ids = new Set([...step.entering, ...step.highlighted]);
+  if (ids.size === 0) return stepFocus(step, layout);
+  const endpoints = [...ids].flatMap((id) => {
+    const edge = layout.edges[id];
+    return edge ? [edge.from, edge.to] : [id];
+  });
+  return boundsOf(layout, endpoints) ?? stepFocus(step, layout);
+}
+
+/**
  * The viewport that centres `rect` in a screen of `size`, leaving `padding` (a share of the
  * screen) around it, and never zooming past `maxZoom`, so a single small box isn't blown up.
  */
