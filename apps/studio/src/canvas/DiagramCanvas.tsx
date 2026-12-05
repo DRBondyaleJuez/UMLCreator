@@ -2,6 +2,7 @@ import {
   c4View,
   c4Zoomable,
   DIAGRAM_TYPES,
+  stepStates,
   type DiagramDocument,
   type DiagramElement,
 } from '@diagram/core';
@@ -43,8 +44,10 @@ import {
   newElementOps,
   newRelationOps,
 } from '../editing/create.js';
-import { studioStore, useStudio } from '../store.js';
+import { StepPlayer } from '../components/StepPlayer.js';
+import { currentStep, studioStore, useStudio } from '../store.js';
 import { useColorScheme } from '../useColorScheme.js';
+import { prefersReducedMotion, stepFocus, viewportToFit } from './camera.js';
 import { CanvasActionsContext } from './canvasActions.js';
 import { ElementMenu } from './ElementMenu.js';
 import { ElementNodeView } from './ElementNodeView.js';
@@ -143,6 +146,10 @@ function Canvas() {
   const issues = useStudio((s) => s.issues);
   const [editing, setEditing] = useState<string | null>(null);
   const externalEdits = useStudio((s) => s.externalEdits);
+  // The storyboard step being viewed decides what is visible, dimmed or highlighted.
+  const stepIndex = useStudio(currentStep);
+  const states = useMemo(() => (doc ? stepStates(doc) : []), [doc]);
+  const step = stepIndex === null ? null : (states[stepIndex] ?? null);
   const canvasState = useMemo(
     () => ({
       selection: new Set(selection),
@@ -151,8 +158,9 @@ function Canvas() {
       externalEdits: new Set(externalEdits),
       collapsed,
       hiddenCount: view?.hiddenCount ?? new Map(),
+      step,
     }),
-    [doc, selection, issues, editing, externalEdits, collapsed, view],
+    [doc, selection, issues, editing, externalEdits, collapsed, view, step],
   );
   const [nodes, setNodes] = useState<ElementNode[]>([]);
   const [edges, setEdges] = useState<RelationEdge[]>([]);
@@ -257,6 +265,7 @@ function Canvas() {
   // elements rendered, off-screen nodes are never measured.
   const layoutRef = useRef(layout);
   layoutRef.current = layout;
+  const wrapper = useRef<HTMLDivElement>(null);
   const fit = useCallback(
     (ids?: ReadonlySet<string>, duration = 0) => {
       const current = layoutRef.current;
@@ -285,6 +294,27 @@ function Canvas() {
       requestAnimationFrame(() => fit());
     }
   }, [layout, fresh, path, fit]);
+
+  // Moving to another step frames what it shows (its highlight, else everything visible); leaving
+  // the steps frames the whole diagram again. Only step changes move the camera, not edits.
+  const stepRef = useRef(step);
+  stepRef.current = step;
+  const shownStep = useRef<number | null>(null);
+  useEffect(() => {
+    const previous = shownStep.current;
+    shownStep.current = stepIndex;
+    if (stepIndex === previous) return;
+    const duration = prefersReducedMotion() ? 0 : 500;
+    if (stepIndex === null) {
+      fit(undefined, duration);
+      return;
+    }
+    const current = layoutRef.current;
+    const box = wrapper.current?.getBoundingClientRect();
+    const rect = current && stepRef.current ? stepFocus(stepRef.current, current) : null;
+    if (!rect || !box) return;
+    void flow.setViewport(viewportToFit(rect, box, { padding: 0.2, maxZoom: 1.25 }), { duration });
+  }, [stepIndex, fit, flow]);
 
   // --- Creating and editing -------------------------------------------------------------------
 
@@ -321,7 +351,6 @@ function Canvas() {
     [apply, select, theme],
   );
 
-  const wrapper = useRef<HTMLDivElement>(null);
   const viewCenter = useCallback(() => {
     const box = wrapper.current?.getBoundingClientRect();
     return flow.screenToFlowPosition(
@@ -575,6 +604,7 @@ function Canvas() {
           </Controls>
         </ReactFlow>
         <Palette onAdd={(kind) => addElement(kind, viewCenter())} />
+        <StepPlayer />
         {doc?.type === 'c4' && <C4Breadcrumb doc={doc} focus={focus} onFocus={setFocus} />}
         {menu && (
           <ElementMenu

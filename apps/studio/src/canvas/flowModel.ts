@@ -5,7 +5,13 @@
  * React Flow ("@xyflow/react") is the canvas library: it handles pan, zoom, selection and dragging,
  * and asks us to draw each node and edge. We draw them with the same SVG code as the exporter.
  */
-import type { DiagramDocument, DiagramElement, DiagramRelation, Issue } from '@diagram/core';
+import type {
+  DiagramDocument,
+  DiagramElement,
+  DiagramRelation,
+  Issue,
+  StepState,
+} from '@diagram/core';
 import type { LayoutResult, RoutedEdge } from '@diagram/layout';
 import { drawingOrder, elementVisual, renderElementSvg, type Theme } from '@diagram/render';
 import type { Edge, Node } from '@xyflow/react';
@@ -54,6 +60,33 @@ export interface CanvasState {
   /** Collapsed containers, and how many elements each hides. */
   collapsed?: ReadonlySet<string>;
   hiddenCount?: ReadonlyMap<string, number>;
+  /** The storyboard step being viewed; null shows everything. */
+  step?: StepState | null;
+}
+
+export type StepLook = 'hidden' | 'dim' | 'highlight' | 'normal';
+
+/** How an item looks in a step: not there yet, dimmed behind the highlight, emphasised, or plain. */
+export function stepLook(id: string, step: StepState | null | undefined): StepLook {
+  if (!step) return 'normal';
+  if (!step.visible.has(id)) return 'hidden';
+  if (step.highlighted.size === 0) return 'normal';
+  return step.highlighted.has(id) ? 'highlight' : 'dim';
+}
+
+/**
+ * React Flow props for an item's step look. Hidden items stay in the DOM (so they can fade in)
+ * but can't be clicked, dragged or connected; the CSS classes drive the transitions.
+ */
+function stepProps(id: string, step: StepState | null | undefined) {
+  const look = stepLook(id, step);
+  if (look === 'normal') return {};
+  return {
+    className: `step-${look}`,
+    ...(look === 'hidden'
+      ? { selectable: false, draggable: false, connectable: false, focusable: false }
+      : {}),
+  };
 }
 
 export type ElementNode = Node<ElementNodeData, 'element'>;
@@ -70,6 +103,7 @@ export function buildNodes(
     externalEdits = new Set(),
     collapsed = new Set(),
     hiddenCount = new Map(),
+    step = null,
   }: CanvasState,
 ): ElementNode[] {
   // Containers first and lowest, so the elements inside them are drawn (and clicked) on top.
@@ -89,6 +123,7 @@ export function buildNodes(
         height: box.height,
         selected: selection.has(element.id),
         zIndex: container ? order : 1000,
+        ...stepProps(element.id, step),
         data: {
           element,
           markup: renderElementSvg(
@@ -118,7 +153,7 @@ export function buildEdges(
   doc: DiagramDocument,
   layout: LayoutResult,
   theme: Theme,
-  { selection, issues, externalEdits = new Set() }: CanvasState,
+  { selection, issues, externalEdits = new Set(), step = null }: CanvasState,
 ): RelationEdge[] {
   return doc.relations.flatMap((relation): RelationEdge[] => {
     const route = layout.edges[relation.id];
@@ -130,6 +165,7 @@ export function buildEdges(
         source: relation.from,
         target: relation.to,
         selected: selection.has(relation.id),
+        ...stepProps(relation.id, step),
         data: {
           relation,
           doc,

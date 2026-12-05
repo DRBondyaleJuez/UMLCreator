@@ -558,7 +558,7 @@ Add `dstudio import mermaid <file.mmd|.md>` and `dstudio export <file> --format 
 Tracks: Human UI, Export. Goal: diagrams that explain step by step. Exit: you present the class example
 as a 3-step story, then export it as an animated SVG.
 
-### [ ] 6.1 Step player
+### [x] 6.1 Step player
 
 **Done when:** next and previous step work, and a step editor records steps from the current selection.
 

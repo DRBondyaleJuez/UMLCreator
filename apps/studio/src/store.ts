@@ -53,6 +53,8 @@ export interface StudioState {
   message: string | null;
   /** Ids of selected elements and relations. */
   selection: string[];
+  /** The storyboard step being viewed (0-based), or null to show the whole diagram. */
+  step: number | null;
   /** Problems in source text that could not be applied; null when the text is in sync. */
   sourceIssues: Issue[] | null;
   /** The open file changed on disk while you had unsaved edits: which version to keep? */
@@ -77,6 +79,8 @@ export interface StudioState {
   /** Answer a conflict: load the version on disk, or keep yours (saving will overwrite it). */
   resolveConflict(choice: 'theirs' | 'mine'): void;
   select(ids: string[]): void;
+  /** View one step of the storyboard, or the whole diagram (null). */
+  setStep(step: number | null): void;
   save(): Promise<void>;
   setAutosave(on: boolean): void;
   /** The current document as file text. */
@@ -96,6 +100,7 @@ const empty = {
   loadFailure: null,
   message: null,
   selection: [],
+  step: null,
   sourceIssues: null,
   conflict: null,
   externalEdits: [],
@@ -241,6 +246,7 @@ export function createStudioStore({
         const result = readDiagram(text);
         const fresh = {
           selection: [],
+          step: null,
           undoStack: [],
           redoStack: [],
           dirty: false,
@@ -385,6 +391,11 @@ export function createStudioStore({
         set({ selection: ids });
       },
 
+      setStep(step) {
+        const count = get().doc?.steps?.length ?? 0;
+        set({ step: step === null || count === 0 ? null : Math.max(0, Math.min(count - 1, step)) });
+      },
+
       async save() {
         const { backend, path, doc, saveState } = get();
         if (!backend || !path || !doc || saveState === 'saving') return;
@@ -430,6 +441,12 @@ export type StudioStore = ReturnType<typeof createStudioStore>;
 
 /** The app's single store. Tests create their own with createStudioStore(). */
 export const studioStore = createStudioStore();
+
+/** The step being viewed, or null when there is none (or it no longer exists). */
+export function currentStep(state: Pick<StudioState, 'step' | 'doc'>): number | null {
+  const count = state.doc?.steps?.length ?? 0;
+  return state.step !== null && state.step < count ? state.step : null;
+}
 
 /** React hook: read part of the store, re-rendering when it changes. */
 export function useStudio<T>(selector: (state: StudioState) => T): T {

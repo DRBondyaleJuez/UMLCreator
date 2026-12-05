@@ -327,6 +327,16 @@ Each step is one frame of a presentation, applied in order:
 | `highlight` | list of ids | Ones emphasised in this step; others dim.       |
 | `note`      | text        | Caption shown with the step.                    |
 
+How a step is played (the studio, presentation mode and animated exports all follow these rules):
+
+- An item listed in some step's `show` stays hidden until that step. Items no step shows are
+  context: visible from the first step.
+- `hide` removes an item from that step on; a later `show` brings it back.
+- An element inside a hidden container is hidden too, and a relation appears as soon as both of its
+  ends are visible, so steps rarely need to list relations.
+- `highlight` lasts one step. While it is set, every other visible item is dimmed. A highlighted
+  relation keeps its two ends lit.
+
 ## How files are written
 
 `writeDiagram` always produces the same bytes for the same document, so saving an unchanged diagram
@@ -367,5 +377,5 @@ operations such as:
 
 Available operations: `addElement`, `updateElement`, `removeElement`, `renameElement`,
 `addRelation`, `updateRelation`, `removeRelation`, `pin`, `unpin`, `setStyle`, `setLayout`,
-`setMeta`, `addStep`, `updateStep`, `removeStep`, `moveElement` and `moveRelation` (change the order: participant columns and message rows in sequence diagrams), `addFragment`, `updateFragment`, `removeFragment` (sequence diagrams), and `replaceDocument` (the whole document at once, used when the file text is edited). In `changes`, `null` removes a field. A batch is
+`setMeta`, `addStep`, `updateStep`, `removeStep`, `moveStep` (`{ "op": "moveStep", "index": 2, "to": 0 }` reorders the storyboard), `moveElement` and `moveRelation` (change the order: participant columns and message rows in sequence diagrams), `addFragment`, `updateFragment`, `removeFragment` (sequence diagrams), and `replaceDocument` (the whole document at once, used when the file text is edited). In `changes`, `null` removes a field. A batch is
 all-or-nothing, and the result includes the inverse operations for undo.

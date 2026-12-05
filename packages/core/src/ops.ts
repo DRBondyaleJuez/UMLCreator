@@ -43,6 +43,8 @@ export const OperationSchema = z.discriminatedUnion('op', [
   z.object({ op: z.literal('addStep'), step: Item, index: Index.optional() }).strict(),
   z.object({ op: z.literal('updateStep'), index: Index, changes: Changes }).strict(),
   z.object({ op: z.literal('removeStep'), index: Index }).strict(),
+  /** Moves the step at `index` so it becomes step `to` (reordering the storyboard). */
+  z.object({ op: z.literal('moveStep'), index: Index, to: Index }).strict(),
   /** Moves an element or relation to a position in its list (participant or message order). */
   z.object({ op: z.literal('moveElement'), id: Id, index: Index }).strict(),
   z.object({ op: z.literal('moveRelation'), id: Id, index: Index }).strict(),
@@ -478,6 +480,15 @@ function applyOne(doc: Working, op: Operation): Operation[] {
       const step = stepAt(doc, op.index);
       doc.steps!.splice(op.index, 1);
       return [{ op: 'addStep', step: clone(step) as Plain, index: op.index }];
+    }
+
+    case 'moveStep': {
+      const step = stepAt(doc, op.index);
+      const steps = doc.steps!;
+      const target = Math.min(op.to, steps.length - 1);
+      steps.splice(op.index, 1);
+      steps.splice(target, 0, step);
+      return [{ op: 'moveStep', index: target, to: op.index }];
     }
     case 'replaceDocument': {
       const parsed = DiagramDocumentSchema.safeParse(op.document);

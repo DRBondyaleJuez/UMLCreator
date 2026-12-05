@@ -812,3 +812,197 @@ fieldset.field legend {
   margin: 0;
   display: inline;
 }
+
+/* Storyboard steps. Items not shown yet fade and scale in; others dim behind a highlight. The
+   classes come from flowModel.ts (stepLook). */
+.react-flow__node .ds-node,
+.react-flow__edge {
+  transition:
+    opacity 320ms ease-out,
+    transform 320ms ease-out,
+    filter 320ms ease-out;
+}
+
+.react-flow__node.step-hidden,
+.react-flow__edge.step-hidden {
+  pointer-events: none;
+}
+
+.react-flow__node.step-hidden .ds-node {
+  opacity: 0;
+  transform: scale(0.9);
+}
+
+.react-flow__edge.step-hidden {
+  opacity: 0;
+}
+
+.react-flow__node.step-dim .ds-node,
+.react-flow__edge.step-dim {
+  opacity: 0.3;
+}
+
+.react-flow__node.step-highlight .ds-node {
+  filter: drop-shadow(0 0 6px var(--ds-status-info));
+}
+
+.react-flow__edge.step-highlight .ds-line {
+  stroke: var(--ds-status-info);
+  stroke-width: 3;
+}
+
+/* People who ask their system for less motion get the same steps without the movement. */
+@media (prefers-reduced-motion: reduce) {
+  .react-flow__node .ds-node,
+  .react-flow__edge {
+    transition: none;
+  }
+
+  .react-flow__node.step-hidden .ds-node {
+    transform: none;
+  }
+}
+
+.step-player {
+  position: absolute;
+  left: 50%;
+  bottom: var(--ds-space-md);
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ds-space-xs);
+  max-width: min(640px, calc(100% - 2 * var(--ds-space-md)));
+}
+
+.step-player > button,
+.step-controls {
+  background: var(--ds-color-surface);
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-md);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
+}
+
+.step-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-xs);
+  padding: 3px;
+}
+
+.step-controls button {
+  white-space: nowrap;
+  border-color: transparent;
+}
+
+.step-counter {
+  font-size: var(--ds-font-size-sm);
+  padding: 0 var(--ds-space-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.step-caption {
+  margin: 0;
+  padding: var(--ds-space-xs) var(--ds-space-md);
+  background: var(--ds-color-text);
+  color: var(--ds-color-background);
+  border-radius: var(--ds-radius-md);
+  text-align: center;
+  line-height: 1.4;
+}
+
+.steps-editor {
+  padding: var(--ds-space-sm) var(--ds-space-md);
+}
+
+.steps-actions {
+  margin-bottom: var(--ds-space-sm);
+}
+
+.steps-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-sm);
+}
+
+.steps-list li {
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-md);
+  padding: var(--ds-space-xs) var(--ds-space-sm) var(--ds-space-sm);
+  background: var(--ds-color-background);
+}
+
+.steps-list li.current {
+  border-color: var(--ds-status-info);
+  box-shadow: 0 0 0 1px var(--ds-status-info);
+}
+
+.steps-list li.drop-target {
+  border-top: 3px solid var(--ds-status-info);
+}
+
+.step-head {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-xs);
+  font-size: var(--ds-font-size-sm);
+}
+
+.step-head .spacer {
+  flex: 1;
+}
+
+.step-head button {
+  padding: 1px 6px;
+  font-size: var(--ds-font-size-sm);
+}
+
+.step-head .step-title {
+  border: 0;
+  background: none;
+  font-weight: 600;
+  padding: 1px 2px;
+}
+
+.step-head .step-title[aria-current='true'] {
+  color: var(--ds-status-info);
+}
+
+.drag-handle {
+  cursor: grab;
+  color: var(--ds-color-text-muted);
+  letter-spacing: -2px;
+  user-select: none;
+}
+
+.step-summary {
+  font-size: var(--ds-font-size-sm);
+  color: var(--ds-color-text-muted);
+  margin: var(--ds-space-xs) 0;
+  line-height: 1.4;
+}
+
+.step-summary strong {
+  color: var(--ds-color-text);
+  font-weight: 600;
+}
+
+button.danger:hover:not(:disabled) {
+  border-color: var(--ds-status-danger);
+  color: var(--ds-status-danger);
+}
+
+.steps-context {
+  margin-top: var(--ds-space-md);
+  padding-top: var(--ds-space-sm);
+  border-top: 1px dashed var(--ds-color-border);
+}
+
+.steps-context .hint {
+  margin: 0 0 var(--ds-space-xs);
+}

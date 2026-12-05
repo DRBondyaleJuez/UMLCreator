@@ -11,3 +11,5 @@ export type { ReadDiagramResult, WriteDiagramOptions } from './yaml.js';
 export { C4_BOUNDARY_KIND, c4View, c4Zoomable } from './c4.js';
 export { exportMermaid, importMermaid, mermaidBlocks } from './mermaid.js';
 export type { MermaidImport, MermaidImportOptions } from './mermaid.js';
+export { contextIds, stepFromSelection, stepStates } from './steps.js';
+export type { StepState } from './steps.js';

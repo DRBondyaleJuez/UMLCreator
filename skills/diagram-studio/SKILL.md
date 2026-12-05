@@ -78,7 +78,7 @@ The file format is documented in `docs/format.md` of the Diagram Studio repo.
 ```
 
 Also: `updateRelation`, `removeRelation`, `pin`/`unpin` (hand placement; leave layout to the
-engine), `setStyle` (`legend: true`), `updateStep`, `removeStep`. In `changes`, `null` removes a
+engine), `setStyle` (`legend: true`), `updateStep`, `removeStep`, `moveStep` (`index` → `to`). In `changes`, `null` removes a
 field. A batch is all or nothing: if one operation fails, nothing changes and the output says why
 and how to fix it (e.g. "targets 'prodcto', which doesn't exist. Did you mean 'producto'?").
 Removing an element also removes its relations, step references and pin.
