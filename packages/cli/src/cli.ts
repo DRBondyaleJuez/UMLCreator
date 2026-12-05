@@ -8,7 +8,7 @@
  *   2  a file could not be read or written, or the command line was wrong
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { basename, dirname, relative, resolve } from 'node:path';
+import { basename, dirname, join, relative, resolve } from 'node:path';
 import {
   pngWithSource,
   readDiagram,
@@ -29,6 +29,7 @@ import {
   parseOpsJson,
   schemaFor,
 } from './agent.js';
+import { diffComment, findDiagrams, renderChanges, renderFiles } from './ci.js';
 import { exportMermaidFile, importMermaidFile, type ImportFlags } from './interop.js';
 import { svgToPng } from './png.js';
 import { installSkill } from './skill.js';
@@ -620,6 +621,105 @@ export function createProgram(io: CliIo, setExit: (code: number) => void): Comma
         setExit(reportError(io, error, flags.json));
       }
     });
+
+  const ci = program
+    .command('ci')
+    .description('for continuous integration: render every diagram, or the changes of a PR');
+
+  ci.command('render')
+    .description('validate every *.diagram.yaml under the folders and draw it into --out')
+    .argument('[folders...]', 'folders to search (default: the current one)')
+    .option('-o, --out <dir>', 'where the images go, mirroring the folders', 'rendered-diagrams')
+    .addOption(
+      new Option('-f, --format <format>', 'image format').choices(['svg', 'png']).default('svg'),
+    )
+    .addOption(
+      new Option('-t, --theme <theme>', "colour theme (default: each file's)").choices(THEME_NAMES),
+    )
+    .option('--json', 'print machine-readable JSON')
+    .action(
+      async (
+        folders: string[],
+        flags: { out: string; format: 'svg' | 'png'; theme?: ThemeName; json?: boolean },
+      ) => {
+        const files = await findDiagrams(io.cwd, folders);
+        const results = await renderFiles(io.cwd, files, flags.out, {
+          format: flags.format,
+          ...(flags.theme ? { theme: flags.theme } : {}),
+        });
+        const failed = results.filter((r) => !r.ok);
+        if (flags.json) {
+          printJson(io, { ok: failed.length === 0, out: flags.out, files: results });
+        } else {
+          for (const result of results) {
+            for (const issue of result.issues) io.stdout(formatIssue(result.file, issue));
+            if (result.error) io.stdout(`${result.file}: error ${result.error}\n`);
+            if (result.out) io.stdout(`${result.file} → ${result.out}\n`);
+          }
+          io.stdout(
+            `${results.length} diagram${results.length === 1 ? '' : 's'} found, ` +
+              `${results.length - failed.length} drawn into ${flags.out}, ${failed.length} with errors\n`,
+          );
+        }
+        if (failed.length > 0) setExit(EXIT.diagramErrors);
+      },
+    );
+
+  ci.command('diff')
+    .description('draw before/after PNGs of the diagrams changed since --base, plus a PR comment')
+    .requiredOption('--base <ref>', 'the commit to compare with, e.g. the PR base sha')
+    .option('-o, --out <dir>', 'where the PNGs and comment.md go', 'diagram-diff')
+    .option(
+      '--image-url <prefix>',
+      'address the PNGs will be published under (the comment links to <prefix>/<name>.png)',
+    )
+    .option('--commit <sha>', 'named at the end of the comment')
+    .addOption(
+      new Option('-t, --theme <theme>', "colour theme (default: each file's)").choices(THEME_NAMES),
+    )
+    .option('--json', 'print machine-readable JSON')
+    .action(
+      async (flags: {
+        base: string;
+        out: string;
+        imageUrl?: string;
+        commit?: string;
+        theme?: ThemeName;
+        json?: boolean;
+      }) => {
+        let changes;
+        try {
+          changes = await renderChanges(io.cwd, flags.base, flags.out, {
+            ...(flags.theme ? { theme: flags.theme } : {}),
+          });
+        } catch (error) {
+          const message = error instanceof Error ? error.message : String(error);
+          if (flags.json) printJson(io, { ok: false, error: message });
+          else io.stderr(`Could not compare with ${flags.base}: ${message}\n`);
+          setExit(EXIT.failure);
+          return;
+        }
+        const prefix = (flags.imageUrl ?? '.').replace(/\/$/, '');
+        const comment = diffComment(
+          changes,
+          (image) => `${prefix}/${image.split('/').pop()}`,
+          flags.commit ? { commit: flags.commit } : {},
+        );
+        const commentPath = join(flags.out, 'comment.md');
+        await mkdir(resolve(io.cwd, flags.out), { recursive: true });
+        await writeFile(resolve(io.cwd, commentPath), comment, 'utf8');
+        if (flags.json) {
+          printJson(io, { ok: true, changes, comment: commentPath });
+        } else {
+          for (const change of changes) io.stdout(`${change.status}: ${change.path}\n`);
+          io.stdout(
+            changes.length
+              ? `${changes.length} changed diagram${changes.length === 1 ? '' : 's'}; comment in ${commentPath}\n`
+              : 'No diagram changed.\n',
+          );
+        }
+      },
+    );
 
   program
     .command('studio')

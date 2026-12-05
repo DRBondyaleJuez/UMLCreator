@@ -1,0 +1,125 @@
+# Diagram Studio as a GitHub Action: validates and renders every *.diagram.yaml in the repository,
+# and on pull requests posts (and keeps up to date) one comment showing each changed diagram before
+# and after. Usage and permissions: docs/ci.md.
+#
+# A "composite" action is a list of steps that runs inside the calling workflow's job. It builds the
+# dstudio CLI from this repository (github.action_path) and runs `dstudio ci`.
+name: Diagram Studio
+description: Validate and render *.diagram.yaml files; on pull requests, comment with before/after images.
+branding:
+  icon: git-pull-request
+  color: blue
+
+inputs:
+  paths:
+    description: Folders to search for *.diagram.yaml files, separated by spaces.
+    default: .
+  output-dir:
+    description: Where the rendered images go (mirroring the folders). Upload it as an artifact to keep it.
+    default: rendered-diagrams
+  format:
+    description: Image format for output-dir, svg or png.
+    default: svg
+  comment:
+    description: On pull requests, post a comment with before/after images of the changed diagrams.
+    default: 'true'
+  previews-branch:
+    description: Branch the comment's images are pushed to (created if missing).
+    default: diagram-previews
+  github-token:
+    description: Token used to push the images and write the comment.
+    default: ${{ github.token }}
+
+outputs:
+  changed:
+    description: Number of diagrams changed by the pull request (empty outside pull requests).
+    value: ${{ steps.diff.outputs.changed }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+
+    - name: Build Diagram Studio
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        npm install --global --silent pnpm@9.15.0
+        pnpm install --frozen-lockfile --filter . --filter "@diagram/cli..."
+        pnpm exec tsc -b packages/cli
+
+    - name: Validate and render diagrams
+      shell: bash
+      env:
+        DSTUDIO: ${{ github.action_path }}/packages/cli/dist/bin.js
+        PATHS: ${{ inputs.paths }}
+      run: |
+        # shellcheck disable=SC2086 # PATHS is a space-separated list on purpose.
+        node "$DSTUDIO" ci render $PATHS --out "${{ inputs.output-dir }}" --format "${{ inputs.format }}"
+
+    - name: Draw the changed diagrams
+      id: diff
+      if: github.event_name == 'pull_request' && inputs.comment == 'true'
+      shell: bash
+      env:
+        DSTUDIO: ${{ github.action_path }}/packages/cli/dist/bin.js
+        BASE: ${{ github.event.pull_request.base.sha }}
+        HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        PR: ${{ github.event.pull_request.number }}
+        BRANCH: ${{ inputs.previews-branch }}
+        REPO: ${{ github.repository }}
+      run: |
+        git fetch --no-tags --depth=1 origin "$BASE"
+        folder="pr-$PR/${HEAD_SHA:0:7}"
+        echo "folder=$folder" >> "$GITHUB_OUTPUT"
+        node "$DSTUDIO" ci diff --base "$BASE" --out "$RUNNER_TEMP/diagram-diff" \
+          --image-url "https://github.com/$REPO/raw/$BRANCH/$folder" --commit "$HEAD_SHA" \
+          --json > "$RUNNER_TEMP/diagram-diff.json"
+        changed=$(node -e "console.log(require(process.argv[1]).changes.length)" "$RUNNER_TEMP/diagram-diff.json")
+        echo "changed=$changed" >> "$GITHUB_OUTPUT"
+        echo "$changed changed diagram(s)."
+
+    - name: Publish the images and the comment
+      if: steps.diff.outputs.changed != '' && steps.diff.outputs.changed != '0'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        PR: ${{ github.event.pull_request.number }}
+        BRANCH: ${{ inputs.previews-branch }}
+        REPO: ${{ github.repository }}
+        FOLDER: ${{ steps.diff.outputs.folder }}
+      run: |
+        set -euo pipefail
+        # Pull requests from forks get a read-only token: say so instead of failing the build.
+        warn() { echo "::warning::Diagram previews not posted: $1"; exit 0; }
+
+        work="$RUNNER_TEMP/diagram-previews"
+        rm -rf "$work" && mkdir -p "$work" && cd "$work"
+        git init -q
+        git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
+        if git fetch -q --depth=1 origin "$BRANCH" 2>/dev/null; then
+          git checkout -q -b "$BRANCH" FETCH_HEAD
+        else
+          git checkout -q --orphan "$BRANCH"
+          printf 'Images for Diagram Studio pull request comments. Safe to delete.\n' > README.md
+        fi
+        mkdir -p "$FOLDER"
+        cp "$RUNNER_TEMP"/diagram-diff/*.png "$FOLDER"/
+        git add -A
+        git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+          commit -q -m "Diagram previews for #$PR"
+        git push -q origin "HEAD:$BRANCH" || warn "cannot push to $BRANCH (a fork, or missing 'contents: write')."
+
+        body="$RUNNER_TEMP/diagram-diff/comment.md"
+        existing=$(gh api "repos/$REPO/issues/$PR/comments" --paginate \
+          --jq '.[] | select(.body | startswith("<!-- diagram-studio-diff -->")) | .id' | head -n 1)
+        if [ -n "$existing" ]; then
+          gh api --method PATCH "repos/$REPO/issues/comments/$existing" -F "body=@$body" > /dev/null \
+            || warn "cannot edit the comment (missing 'pull-requests: write')."
+        else
+          gh api --method POST "repos/$REPO/issues/$PR/comments" -F "body=@$body" > /dev/null \
+            || warn "cannot comment (missing 'pull-requests: write')."
+        fi
+        echo "Posted previews of the changed diagrams on #$PR."

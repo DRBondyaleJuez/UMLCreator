@@ -57,6 +57,7 @@ pnpm dstudio render docs/pagos.diagram.yaml --embed-source  # pagos.diagram.svg:
 
 For Claude Code and Claude Desktop there is also an MCP server: see [docs/mcp.md](docs/mcp.md).
 To show diagrams in other pages (a `<diagram-view>` tag or an iframe), see [docs/embed.md](docs/embed.md).
+To render diagrams in GitHub Actions and get before/after images on pull requests, see [docs/ci.md](docs/ci.md).
 To let Claude Code make diagrams in another project with the CLI instead, install the skill there (after `pnpm build`):
 
 ````sh

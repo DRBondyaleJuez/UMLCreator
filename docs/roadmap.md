@@ -633,7 +633,7 @@ Embed the diagram source in exported SVGs (a <metadata> element with the YAML, b
 
 **Commit:** `feat(export): embed diagram source in SVG and PNG`
 
-### [ ] 7.4 CI rendering and visual diffs
+### [x] 7.4 CI rendering and visual diffs
 
 **Done when:** a PR that edits a diagram gets a comment with both versions.
 
