@@ -4,14 +4,40 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Diagram Studio</title>
+    <meta
+      name="description"
+      content="Diagrams as code for explaining codebases: open any .diagram.yaml file, or browse the examples."
+    />
   </head>
-  <body>
-    <h1>Diagram Studio</h1>
-    <ul>
-      <li><a href="./demo/">Embedding demo: the web component and the iframe</a></li>
-      <li>
-        <a href="./embed/?src=../examples/class-tienda-pedidos.diagram.yaml">/embed</a>
-      </li>
-    </ul>
+  <body class="site">
+    <header class="site-header">
+      <a class="site-name" href="./">Diagram Studio</a>
+      <nav>
+        <a href="./">Gallery</a>
+        <a href="./docs/">Docs</a>
+        <a href="./demo/">Embedding demo</a>
+      </nav>
+    </header>
+    <main class="site-main">
+      <section class="hero">
+        <h1>Diagram Studio</h1>
+        <p>
+          Diagrams for explaining codebases, kept as <code>.diagram.yaml</code> files next to the
+          code. Open one from anywhere on the web, or start from an example.
+        </p>
+        <form id="open" class="open-form">
+          <input
+            name="src"
+            type="url"
+            required
+            placeholder="https://raw.githubusercontent.com/user/repo/main/docs/a.diagram.yaml"
+            aria-label="Address of a .diagram.yaml file"
+          />
+          <button type="submit">Open</button>
+        </form>
+      </section>
+      <ul id="gallery" class="gallery" aria-label="Examples"></ul>
+    </main>
+    <script type="module" src="/src/home.ts"></script>
   </body>
 </html>

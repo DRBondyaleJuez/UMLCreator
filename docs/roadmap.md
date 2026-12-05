@@ -643,7 +643,7 @@ Create a composite GitHub Action (action.yml at repo root) that finds *.diagram.
 
 **Commit:** `ci: add action to render diagrams and post visual diffs`
 
-### [ ] 7.5 Hosted viewer and gallery
+### [x] 7.5 Hosted viewer and gallery
 
 **Done when:** the site deploys on each push to main, and `/?src=<raw GitHub URL>` works.
 

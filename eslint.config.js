@@ -32,7 +32,7 @@ export default tseslint.config(
     languageOptions: { globals: globals.browser },
   },
   {
-    files: ['apps/site/vite.config.ts'],
+    files: ['apps/site/vite.config.ts', 'apps/site/scripts/**/*.ts'],
     languageOptions: { globals: globals.node },
   },
   // React rules for the studio app, which runs in the browser.

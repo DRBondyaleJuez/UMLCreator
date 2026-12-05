@@ -15,6 +15,11 @@ function examples(): Plugin {
   return {
     name: 'diagram-examples',
     configureServer(server) {
+      // public/docs/ is generated HTML; serve its index for /docs/, as GitHub Pages does.
+      server.middlewares.use((req, _res, next) => {
+        if (req.url === '/docs' || req.url === '/docs/') req.url = '/docs/index.html';
+        next();
+      });
       server.middlewares.use('/examples', (req, res, next) => {
         const name = decodeURIComponent((req.url ?? '').split('?')[0]!.replace(/^\//, ''));
         const file = join(examplesDir, name);
@@ -37,6 +42,9 @@ function examples(): Plugin {
 }
 
 export default defineConfig({
+  // Relative addresses, so the build works wherever it is hosted (GitHub Pages serves it from
+  // /<repository>/, not from the root).
+  base: './',
   plugins: [examples()],
   resolve: {
     alias: [
@@ -50,6 +58,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         index: page('./index.html'),
+        view: page('./view/index.html'),
         embed: page('./embed/index.html'),
         demo: page('./demo/index.html'),
         'diagram-view': page('./src/diagram-view.ts'),

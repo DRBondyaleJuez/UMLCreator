@@ -6,8 +6,9 @@ reader's browser:
 - **The `<diagram-view>` web component**: a tag you add to any HTML page or Markdown docs site.
 - **An iframe** pointing at the hosted viewer's `/embed` page: works wherever iframes are allowed.
 
-In the snippets, `SITE` stands for the address where `apps/site` is published (see the README); run
-`pnpm dev:site` to try everything locally at `http://localhost:5174`, where `/demo/` shows both.
+The snippets use the hosted site, `https://drbondyalejuez.github.io/UMLCreator` (published from
+`apps/site` on every push to main; a fork publishes its own). Run `pnpm dev:site` to try everything
+locally at `http://localhost:5174`, where `/demo/` shows both.
 
 The file must be on **https**, or on the same site as the page, and its server must let other sites
 read it (CORS). Raw GitHub files do: use `https://raw.githubusercontent.com/<user>/<repo>/<branch>/<path>`,
@@ -17,7 +18,7 @@ repositories can't be read.
 ## Web component
 
 ```html
-<script type="module" src="SITE/diagram-view.js"></script>
+<script type="module" src="https://drbondyalejuez.github.io/UMLCreator/diagram-view.js"></script>
 
 <diagram-view
   src="https://raw.githubusercontent.com/user/repo/main/docs/tienda.diagram.yaml"
@@ -74,7 +75,7 @@ The element's `step` property reads and sets the current step:
 
 ```html
 <iframe
-  src="SITE/embed/?src=https://raw.githubusercontent.com/user/repo/main/docs/tienda.diagram.yaml"
+  src="https://drbondyalejuez.github.io/UMLCreator/embed/?src=https://raw.githubusercontent.com/user/repo/main/docs/tienda.diagram.yaml"
   title="Tienda online – modelo de pedidos"
   width="100%"
   height="480"
