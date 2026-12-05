@@ -613,7 +613,7 @@ Create a lightweight read-only viewer bundle in packages/embed (no editing code)
 
 **Commit:** `feat(export): export self-contained interactive HTML`
 
-### [ ] 7.2 Embeddable viewer
+### [x] 7.2 Embeddable viewer
 
 **Done when:** both the web component and the iframe work in a plain HTML page and in a Markdown docs site.
 

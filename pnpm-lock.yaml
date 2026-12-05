@@ -45,6 +45,25 @@ importers:
         specifier: 2.1.8
         version: 2.1.8(@types/node@22.10.2)(happy-dom@15.11.7)
 
+  apps/site:
+    dependencies:
+      '@diagram/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@diagram/embed':
+        specifier: workspace:*
+        version: link:../../packages/embed
+      '@diagram/layout':
+        specifier: workspace:*
+        version: link:../../packages/layout
+      '@diagram/render':
+        specifier: workspace:*
+        version: link:../../packages/render
+    devDependencies:
+      vite:
+        specifier: 5.4.11
+        version: 5.4.11(@types/node@22.10.2)
+
   apps/studio:
     dependencies:
       '@codemirror/autocomplete':

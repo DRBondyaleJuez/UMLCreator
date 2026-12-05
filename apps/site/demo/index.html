@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Embedding demo · Diagram Studio</title>
+    <style>
+      body {
+        max-width: 860px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        font-family: system-ui, sans-serif;
+        line-height: 1.5;
+      }
+      iframe {
+        width: 100%;
+        height: 420px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+      }
+    </style>
+    <script type="module" src="/src/diagram-view.ts"></script>
+  </head>
+  <body>
+    <h1>Embedding demo</h1>
+    <p>A plain HTML page, no framework. Each block below is what the docs tell you to paste.</p>
+
+    <h2>Web component, from a file</h2>
+    <diagram-view
+      id="from-file"
+      src="../examples/class-tienda-pedidos.diagram.yaml"
+      theme="auto"
+      steps
+      controls
+    ></diagram-view>
+    <p>Last event: <output id="component-event">none yet</output></p>
+
+    <h2>Web component, YAML written in the page</h2>
+    <diagram-view style="height: 260px">
+      <script type="text/yaml">
+        version: 1
+        id: hola
+        type: flowchart
+        title: ¿Cómo embeber?
+        elements:
+          - id: inicio
+            kind: start
+            name: Inicio
+          - id: pegar
+            kind: process
+            name: Pegar el fragmento
+          - id: fin
+            kind: end
+            name: Listo
+        relations:
+          - id: r1
+            kind: flow
+            from: inicio
+            to: pegar
+          - id: r2
+            kind: flow
+            from: pegar
+            to: fin
+      </script>
+    </diagram-view>
+
+    <h2>iframe</h2>
+    <iframe
+      id="frame"
+      src="../embed/?src=../examples/sequence-pago-rechazado.diagram.yaml&step=1"
+      title="Pago rechazado"
+    ></iframe>
+    <p>Last message: <output id="frame-event">none yet</output></p>
+
+    <h2>A file that cannot be shown</h2>
+    <diagram-view src="http://example.com/a.diagram.yaml" style="height: 160px"></diagram-view>
+
+    <script>
+      document.getElementById('from-file').addEventListener('diagram-step', (event) => {
+        document.getElementById('component-event').textContent =
+          'diagram-step ' + JSON.stringify(event.detail);
+      });
+      window.addEventListener('message', (event) => {
+        if (String(event.data?.type).startsWith('diagram-view:')) {
+          document.getElementById('frame-event').textContent = JSON.stringify(event.data);
+        }
+      });
+    </script>
+  </body>
+</html>

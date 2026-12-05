@@ -55,6 +55,7 @@ pnpm dstudio export docs/pagos.diagram.yaml --format html   # one interactive pa
 ````
 
 For Claude Code and Claude Desktop there is also an MCP server: see [docs/mcp.md](docs/mcp.md).
+To show diagrams in other pages (a `<diagram-view>` tag or an iframe), see [docs/embed.md](docs/embed.md).
 To let Claude Code make diagrams in another project with the CLI instead, install the skill there (after `pnpm build`):
 
 ````sh
@@ -76,6 +77,7 @@ on every machine.
 | `packages/mcp-server` | MCP server exposing diagram tools to AI agents                    |
 | `packages/embed`      | Read-only viewer (web component, iframe)                          |
 | `apps/studio`         | The editor (Vite + React)                                         |
+| `apps/site`           | Hosted read-only viewer: `/embed`, `diagram-view.js`              |
 | `examples/`           | One example `.diagram.yaml` per diagram type                      |
 | `docs/`               | Brief, roadmap, file format, decisions (ADRs), reference examples |
 

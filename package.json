@@ -7,8 +7,8 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "tsc -b && pnpm --filter @diagram/studio build",
-    "typecheck": "tsc -p tsconfig.check.json && tsc -p packages/embed/browser/tsconfig.json && pnpm --filter @diagram/studio typecheck",
+    "build": "tsc -b && pnpm --filter @diagram/studio build && pnpm --filter @diagram/site build",
+    "typecheck": "tsc -p tsconfig.check.json && tsc -p packages/embed/browser/tsconfig.json && pnpm --filter @diagram/studio typecheck && pnpm --filter @diagram/site typecheck",
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -17,6 +17,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "dev": "pnpm --filter @diagram/studio dev",
+    "dev:site": "pnpm --filter @diagram/site dev",
     "schema": "pnpm --filter @diagram/core schema",
     "viewer": "pnpm --filter @diagram/embed viewer",
     "dstudio": "tsx --tsconfig tsconfig.check.json packages/cli/src/bin.ts",

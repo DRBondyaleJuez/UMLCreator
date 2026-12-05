@@ -55,6 +55,7 @@ export function mountViewer(
   let size = { width: 0, height: 0 };
   /** True once the reader pans or zooms: then resizing no longer re-fits. */
   let moved = false;
+  let mounted = false;
 
   // ---- toolbar
   const button = (label: string, title: string, onClick: () => void) => {
@@ -129,7 +130,7 @@ export function mountViewer(
     if (clamped === step || steps.length === 0) return;
     step = clamped;
     applyStep();
-    options.onStep?.(step);
+    if (mounted) options.onStep?.(step);
   }
 
   function go(delta: number) {
@@ -270,7 +271,9 @@ export function mountViewer(
   resize?.observe(viewport);
 
   draw();
+  // The starting step is not a change: onStep only reports what the reader does afterwards.
   if (options.step !== undefined && options.step !== null) setStep(options.step);
+  mounted = true;
   fit();
 
   return {

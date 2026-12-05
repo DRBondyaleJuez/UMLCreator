@@ -1,0 +1,19 @@
+// Type-checking for the site. Vite does the compiling; it needs browser types, which the shared
+// packages must not use. The viewer's browser code is checked here too, through its imports.
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "noEmit": true,
+    "declaration": false,
+    "declarationMap": false,
+    "types": ["vite/client", "node"],
+    "paths": {
+      "@diagram/embed/browser": ["../../packages/embed/browser/index.ts"],
+      "@diagram/*": ["../../packages/*/src/index.ts"]
+    }
+  },
+  "include": ["src", "vite.config.ts"]
+}

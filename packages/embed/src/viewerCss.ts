@@ -47,5 +47,15 @@ export function viewerCss(): string {
     '.ds-tooltip-kind{color:var(--ds-v-muted)}',
     '.ds-tooltip p{margin:4px 0 0}',
     '.ds-viewer [hidden]{display:none}',
+    // Shown instead of the viewer while loading, or when a file can't be shown.
+    `.ds-viewer-loading,.ds-viewer-error{${tokens(lightTheme)}box-sizing:border-box;height:100%;` +
+      'display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;' +
+      `padding:16px;text-align:center;font-family:${lightTheme.font.family};font-size:14px;` +
+      'background:var(--ds-v-surface);color:var(--ds-v-muted)}',
+    '.ds-viewer-error{color:var(--ds-v-text)}',
+    '.ds-viewer-error p{margin:0;max-width:60ch}',
+    '.ds-viewer-error-fix{color:var(--ds-v-muted)}',
+    '@media (prefers-color-scheme: dark){.ds-viewer-loading,.ds-viewer-error' +
+      `{${tokens(darkTheme)}}}`,
   ].join('\n');
 }

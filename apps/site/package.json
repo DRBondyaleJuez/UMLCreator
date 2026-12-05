@@ -1,0 +1,22 @@
+{
+  "name": "@diagram/site",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The hosted read-only viewer: /embed for iframes and the <diagram-view> script.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@diagram/core": "workspace:*",
+    "@diagram/embed": "workspace:*",
+    "@diagram/layout": "workspace:*",
+    "@diagram/render": "workspace:*"
+  },
+  "devDependencies": {
+    "vite": "5.4.11"
+  }
+}
