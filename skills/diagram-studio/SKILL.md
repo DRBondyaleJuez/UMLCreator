@@ -36,6 +36,7 @@ All commands accept `--json`; use it, and read the output.
 | `dstudio render <file> --format png --out <png>`            | draws the diagram so you can look at it                     |
 | `dstudio import mermaid <file> --json`                      | Mermaid (.mmd or .md) to .diagram.yaml; lists skipped lines |
 | `dstudio export <file> --format mermaid`                    | prints the diagram as Mermaid (for Markdown on GitHub)      |
+| `dstudio export <file> --format animated-svg --json`        | writes `<name>.animated.svg`, the steps playing in a loop   |
 
 The file format is documented in `docs/format.md` of the Diagram Studio repo.
 
@@ -118,7 +119,8 @@ Removing an element also removes its relations, step references and pin.
   few new items with a one-sentence `note`. To follow a request or a data flow, use a step with
   `highlightPath: { from: a, to: b }`; `flow` and `pulse` animate lines and boxes for one step,
   and a relation's `animate: { flow: forward }` animates it always. Check a step with
-  `dstudio render <file> --step 2`.
+  `dstudio render <file> --step 2`, and share the whole story with
+  `dstudio export <file> --format animated-svg`.
 - Turn the legend on (`setStyle` `{ "legend": true }`) when readers may not know UML.
 
 ## Worked example 1: the order model of an online shop

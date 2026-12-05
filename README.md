@@ -50,6 +50,7 @@ pnpm dstudio ops docs/pagos.diagram.yaml --ops '[{"op":"addElement","element":{"
 pnpm dstudio describe docs/pagos.diagram.yaml --json   # ids, kinds, names, relations, problems
 pnpm dstudio import mermaid diagrama.mmd               # Mermaid in (flowchart, class, sequence)
 pnpm dstudio export docs/pagos.diagram.yaml --format mermaid   # and out
+pnpm dstudio export docs/pagos.diagram.yaml --format animated-svg   # steps as a looping SVG
 ````
 
 For Claude Code and Claude Desktop there is also an MCP server: see [docs/mcp.md](docs/mcp.md).

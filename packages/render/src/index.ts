@@ -14,7 +14,14 @@ export {
   wrapText,
 } from './geometry.js';
 export type { ClassGeometry, ClassSection, ElementGeometry, ShapeGeometry } from './geometry.js';
-export { effectsCss, hasEffects, relationAnimateClasses, stepClasses } from './effects.js';
+export {
+  effectsCss,
+  hasEffects,
+  MIN_STEP_INTERVAL,
+  relationAnimateClasses,
+  stepClasses,
+  storyboardCss,
+} from './effects.js';
 export { LEGEND_TITLE, legendEntries, measureLegend, renderLegend } from './legend.js';
 export type { LegendEntry, LegendSvg } from './legend.js';
 export {

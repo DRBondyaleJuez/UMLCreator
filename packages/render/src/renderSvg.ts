@@ -13,6 +13,7 @@ import {
   type DiagramElement,
   type DiagramType,
   type Point,
+  type StepState,
 } from '@diagram/core';
 import { layoutDiagram, type LayoutResult, type Rect, type RoutedEdge } from '@diagram/layout';
 import {
@@ -22,8 +23,15 @@ import {
   type ClassGeometry,
   relationCenterText,
   type ShapeGeometry,
+  wrapText,
 } from './geometry.js';
-import { effectsCss, hasEffects, relationAnimateClasses, stepClasses } from './effects.js';
+import {
+  effectsCss,
+  hasEffects,
+  relationAnimateClasses,
+  stepClasses,
+  storyboardCss,
+} from './effects.js';
 import { legendEntries, renderLegend } from './legend.js';
 import { renderLayoutExtras } from './extrasSvg.js';
 import {
@@ -54,6 +62,11 @@ export interface RenderOptions {
    * dimmed or highlighted, and its flow and pulse effects animate.
    */
   step?: number;
+  /**
+   * Draw the whole storyboard as one animated SVG: each step is a frame shown for `interval` ms
+   * (default 2000), looping, with CSS only. Viewers without animation show the whole diagram.
+   */
+  animate?: { interval?: number };
 }
 
 function resolveTheme(doc: DiagramDocument, option: RenderOptions['theme']): Theme {
@@ -86,46 +99,105 @@ export function renderSvg(
       legend.width > 0 ? legendX + legend.width + margin : margin * 2 + content.width,
     ),
   );
-  const height = Math.ceil(margin * 2 + titleBlock + Math.max(content.height, legend.height));
+  const diagramHeight = margin * 2 + titleBlock + Math.max(content.height, legend.height);
   // Move layout coordinates so the drawing starts below the title, inside the margin.
   const dx = margin - content.x;
   const dy = margin + titleBlock - content.y;
 
-  const step = options.step === undefined ? null : stepAt(doc, options.step);
-  /** Leaves out what the step hides; wraps the rest in the step's effect classes. */
-  const inStep = (id: string, svg: string) => {
-    if (step && !step.visible.has(id)) return '';
-    const classes = stepClasses(id, step);
-    if (classes.length === 0 || svg === '') return svg;
-    // The opacity attribute dims the item even in tools that ignore CSS (resvg, Inkscape).
-    const dim = classes.includes('ds-step-dim') ? ' opacity="0.3"' : '';
-    return `<g class="${classes.join(' ')}"${dim}>\n${svg}\n</g>`;
-  };
+  // An animated storyboard has every step as a frame, with the step's note as a caption below.
+  const story = options.animate ? storyStates(doc) : null;
+  const captionSize = font.size.lg;
+  const captionLineHeight = captionSize * font.lineHeight;
+  const captions = (story ?? []).map((state) =>
+    state.note ? wrapText(state.note, width - margin * 2, { size: captionSize }) : [],
+  );
+  const captionLines = Math.max(0, ...captions.map((lines) => lines.length));
+  const captionBlock = captionLines > 0 ? Math.ceil(captionLines * captionLineHeight) : 0;
+  const height = Math.ceil(diagramHeight + captionBlock);
 
   const nodesById = layout.nodes;
-  const lines: string[] = [];
-  const labels: string[] = [];
-  for (const relation of doc.relations) {
-    const edge = layout.edges[relation.id];
-    if (!edge) continue;
-    const drawn = renderRelationSvg(doc, relation, edge, nodesById, theme);
-    if (!drawn) continue;
-    lines.push(inStep(relation.id, drawn.line));
-    labels.push(...drawn.labels.map((label) => inStep(relation.id, label)));
+  const ordered = drawingOrder(doc);
+  const isContainer = (element: DiagramElement) => elementVisual(doc.type, element.kind).container;
+  const sequence = renderLayoutExtras(doc, layout, theme);
+
+  /** The diagram itself, as one step shows it (everything when `step` is null). */
+  const drawDiagram = (step: StepState | null) => {
+    /** Leaves out what the step hides; wraps the rest in the step's effect classes. */
+    const inStep = (id: string, svg: string) => {
+      if (step && !step.visible.has(id)) return '';
+      const classes = stepClasses(id, step);
+      if (classes.length === 0 || svg === '') return svg;
+      // The opacity attribute dims the item even in tools that ignore CSS (resvg, Inkscape).
+      const dim = classes.includes('ds-step-dim') ? ' opacity="0.3"' : '';
+      return `<g class="${classes.join(' ')}"${dim}>\n${svg}\n</g>`;
+    };
+
+    const lines: string[] = [];
+    const labels: string[] = [];
+    for (const relation of doc.relations) {
+      const edge = layout.edges[relation.id];
+      if (!edge) continue;
+      const drawn = renderRelationSvg(doc, relation, edge, nodesById, theme);
+      if (!drawn) continue;
+      lines.push(inStep(relation.id, drawn.line));
+      labels.push(...drawn.labels.map((label) => inStep(relation.id, label)));
+    }
+
+    // Containers first, outermost first, behind the lines; then the lines; then the other boxes.
+    const draw = (element: DiagramElement) => {
+      const node = nodesById[element.id];
+      return node ? inStep(element.id, renderElementSvg(doc.type, element, node, theme)) : '';
+    };
+    const containers = ordered.filter(isContainer).map(draw);
+    const elements = ordered.filter((e) => !isContainer(e)).map(draw);
+
+    return [
+      `<g class="ds-diagram" transform="translate(${num(dx)} ${num(dy)})">`,
+      `<g class="ds-containers">\n${joined(containers)}\n</g>`,
+      sequence.back,
+      `<g class="ds-relations">\n${joined(lines)}\n</g>`,
+      `<g class="ds-elements">\n${joined(elements)}\n</g>`,
+      `<g class="ds-labels">\n${joined(labels)}\n</g>`,
+      sequence.front,
+      `</g>`,
+    ];
+  };
+
+  const caption = (lines: string[]) =>
+    lines.map((line, i) =>
+      textSvg(line, {
+        x: width / 2,
+        y: diagramHeight - margin / 2 + captionSize + i * captionLineHeight,
+        size: captionSize,
+        fill: colors.text,
+        anchor: 'middle',
+        className: 'ds-text ds-caption',
+      }),
+    );
+
+  let body: string[];
+  let effects: string;
+  if (story) {
+    // Every frame starts hidden (opacity="0"): viewers that skip CSS or animation, or readers who
+    // asked for less motion, see the static frame, which is the whole diagram.
+    body = [
+      `<g class="ds-frame-static">`,
+      ...drawDiagram(null),
+      `</g>`,
+      ...story.flatMap((state, i) => [
+        `<g class="ds-frame ds-frame-${i + 1}" opacity="0">`,
+        ...drawDiagram(state),
+        ...caption(captions[i] ?? []),
+        `</g>`,
+      ]),
+    ];
+    effects = `${effectsCss(theme)}\n${storyboardCss(story.length, options.animate?.interval)}`;
+  } else {
+    const step = options.step === undefined ? null : stepAt(doc, options.step);
+    body = drawDiagram(step);
+    effects = hasEffects(doc.relations, step) ? effectsCss(theme) : '';
   }
 
-  // Containers first, outermost first, so what is inside them is drawn on top.
-  // Containers first, outermost first, behind the lines; then the lines; then the other boxes.
-  const ordered = drawingOrder(doc);
-  const draw = (element: DiagramElement) => {
-    const node = nodesById[element.id];
-    return node ? inStep(element.id, renderElementSvg(doc.type, element, node, theme)) : '';
-  };
-  const isContainer = (element: DiagramElement) => elementVisual(doc.type, element.kind).container;
-  const containers = ordered.filter(isContainer).map(draw);
-  const elements = ordered.filter((e) => !isContainer(e)).map(draw);
-
-  const sequence = renderLayoutExtras(doc, layout, theme);
   const description = doc.description ? `<desc>${escapeXml(doc.description)}</desc>` : '';
   const titleText = showTitle
     ? textSvg(doc.title, {
@@ -145,18 +217,11 @@ export function renderSvg(
       `role="img" aria-labelledby="ds-title">`,
     `<title id="ds-title">${escapeXml(doc.title)}</title>${description}`,
     svgStyles(theme),
-    hasEffects(doc.relations, step) ? `<style>\n${effectsCss(theme)}\n</style>` : '',
+    effects ? `<style>\n${effects}\n</style>` : '',
     `<defs>\n${markerDefs(theme)}\n</defs>`,
     `<rect class="ds-background" width="${width}" height="${height}" fill="${colors.background}"/>`,
     titleText,
-    `<g class="ds-diagram" transform="translate(${num(dx)} ${num(dy)})">`,
-    `<g class="ds-containers">\n${joined(containers)}\n</g>`,
-    sequence.back,
-    `<g class="ds-relations">\n${joined(lines)}\n</g>`,
-    `<g class="ds-elements">\n${joined(elements)}\n</g>`,
-    `<g class="ds-labels">\n${joined(labels)}\n</g>`,
-    sequence.front,
-    `</g>`,
+    ...body,
     legend.svg,
     `</svg>`,
     '',
@@ -168,6 +233,14 @@ export function renderSvg(
 /** Parts left out by a step are empty strings; skip them so the output has no blank lines. */
 function joined(parts: string[]): string {
   return parts.filter((part) => part !== '').join('\n');
+}
+
+function storyStates(doc: DiagramDocument): StepState[] {
+  const states = stepStates(doc);
+  if (states.length === 0) {
+    throw new Error(`'${doc.id}' has no steps to animate: add a steps list first.`);
+  }
+  return states;
 }
 
 function stepAt(doc: DiagramDocument, index: number) {

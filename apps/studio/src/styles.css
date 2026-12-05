@@ -1145,3 +1145,14 @@ button.danger:hover:not(:disabled) {
     animation: none;
   }
 }
+
+.export-menu {
+  position: relative;
+}
+
+.export-menu .kind-menu {
+  top: calc(100% + 4px);
+  left: 0;
+  transform: none;
+  white-space: nowrap;
+}

@@ -363,6 +363,14 @@ How a step is played (the studio, presentation mode and animated exports all fol
 two elements and press **T** (or **Trace path** in the inspector) to light up the path between them
 without changing the file; **Add as step** keeps it as a `highlightPath` step.
 
+Press **P** (or **Present**) to show the steps full screen: arrow keys, Space or a click move on,
+**L** turns on a laser pointer and **Esc** ends. To share the story as a picture that plays by
+itself, run `dstudio export <file> --format animated-svg --interval 2000` (or **Export → Animated
+SVG** in the studio). It writes `<name>.animated.svg`: each step is a frame shown for `interval` ms,
+with its `note` as a caption, looping. It uses CSS only, no script, so GitHub and browsers play it
+in an `<img>`; viewers without animation, and readers who ask for reduced motion, see the whole
+diagram instead.
+
 ## How files are written
 
 `writeDiagram` always produces the same bytes for the same document, so saving an unchanged diagram

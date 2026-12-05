@@ -211,6 +211,25 @@ describe('dstudio import mermaid / export --format mermaid', () => {
     expect(stdout).toContain('*--');
   });
 
+  it('exports the storyboard as an animated SVG next to the input', async () => {
+    const dir = tempDir();
+    writeFileSync(join(dir, 'tienda.diagram.yaml'), readFileSync(join(repoRoot, CLASS)));
+    const { code, stdout } = await run(
+      ['export', 'tienda.diagram.yaml', '--format', 'animated-svg', '--interval', '1500'],
+      dir,
+    );
+    expect(code).toBe(EXIT.ok);
+    expect(stdout).toMatch(/Wrote tienda\.animated\.svg \(animated svg, 3 steps × 1500 ms/);
+    const svg = readFileSync(join(dir, 'tienda.animated.svg'), 'utf8');
+    expect(svg).toContain('animation:4500ms');
+
+    const still = await run(['export', FLOWCHART, '--format', 'animated-svg', '--json']);
+    expect(still.code).toBe(EXIT.failure);
+    expect(JSON.parse(still.stdout)).toMatchObject({ ok: false, fix: expect.any(String) });
+    const fast = await run(['export', CLASS, '--format', 'animated-svg', '--interval', '50']);
+    expect(fast.stderr).toContain('Use a number of milliseconds from 500');
+  });
+
   it('refuses types Mermaid export does not cover', async () => {
     const { code, stdout } = await run([
       'export',

@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { relayoutOps } from '../editing/arrange.js';
 import { PanelToggles } from '../layout/PanelControls.js';
+import { ExportMenu } from './ExportMenu.js';
 import { studioStore, useStudio, type SaveState } from '../store.js';
 import {
   canOpenFolder,
@@ -91,6 +92,7 @@ export function Toolbar() {
       >
         ▶ Present
       </button>
+      <ExportMenu />
       <span className="spacer" />
       {path && (
         <span className={`save-state ${saveState}`} title={SAVE_STATE_HELP[saveState]}>

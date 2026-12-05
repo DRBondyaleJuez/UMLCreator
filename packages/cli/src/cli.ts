@@ -10,7 +10,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, relative, resolve } from 'node:path';
 import { readDiagram, type DiagramDocument, type Issue } from '@diagram/core';
-import { renderDiagram, THEME_NAMES, type ThemeName } from '@diagram/render';
+import { MIN_STEP_INTERVAL, renderDiagram, THEME_NAMES, type ThemeName } from '@diagram/render';
 import { Command, CommanderError, InvalidArgumentError, Option } from 'commander';
 import {
   AgentError,
@@ -144,8 +144,74 @@ interface RenderFlags {
   json?: boolean;
 }
 
+interface ExportFlags {
+  format: 'mermaid' | 'animated-svg';
+  out?: string;
+  interval: number;
+  theme?: ThemeName;
+  json?: boolean;
+}
+
+/**
+ * `dstudio export --format animated-svg`: every step of the storyboard in one SVG that plays by
+ * itself (CSS only, so GitHub shows it moving). Returns the exit code.
+ */
+async function exportAnimatedSvg(io: CliIo, file: string, flags: ExportFlags): Promise<number> {
+  const check = await checkFile(io, file);
+  if (!check.ok || !check.doc) {
+    if (flags.json) io.stdout(`${JSON.stringify(jsonCheck(check), null, 2)}\n`);
+    else {
+      printChecks(io, [check], io.stderr);
+      io.stderr(`Not exported: fix the errors above first.\n`);
+    }
+    return check.error ? EXIT.failure : EXIT.diagramErrors;
+  }
+  if (!check.doc.steps?.length) {
+    const error = `${file} has no steps, so there is nothing to animate.`;
+    const fix = 'add a steps list (see docs/format.md), or use `dstudio render` for a still image';
+    if (flags.json) printJson(io, { ok: false, file, error, fix });
+    else io.stderr(`${error}\n    fix: ${fix}.\n`);
+    return EXIT.failure;
+  }
+  const svg = await renderDiagram(check.doc, {
+    animate: { interval: flags.interval },
+    ...(flags.theme ? { theme: flags.theme } : {}),
+  });
+  const out = flags.out ?? defaultOutPath(file, 'animated.svg');
+  try {
+    const outPath = resolve(io.cwd, out);
+    await mkdir(dirname(outPath), { recursive: true });
+    await writeFile(outPath, svg, 'utf8');
+  } catch (error) {
+    io.stderr(`${out}: error cannot write file (${errorCode(error)})\n`);
+    return EXIT.failure;
+  }
+  const steps = check.doc.steps.length;
+  const size = svgSize(svg);
+  const warnings = check.issues.filter((i) => i.severity === 'warning');
+  if (flags.json) {
+    printJson(io, {
+      ok: true,
+      file,
+      out,
+      format: 'animated-svg',
+      steps,
+      interval: flags.interval,
+      ...size,
+      bytes: Buffer.byteLength(svg),
+      issues: warnings,
+    });
+  } else {
+    for (const issue of warnings) io.stderr(formatIssue(file, issue));
+    io.stdout(
+      `Wrote ${out} (animated svg, ${steps} steps × ${flags.interval} ms, ${size.width}×${size.height})\n`,
+    );
+  }
+  return EXIT.ok;
+}
+
 /** `examples/a.diagram.yaml` → `examples/a.svg`. */
-export function defaultOutPath(file: string, format: 'svg' | 'png'): string {
+export function defaultOutPath(file: string, format: 'svg' | 'png' | 'animated.svg'): string {
   const base = file.replace(/\.diagram\.ya?ml$/i, '').replace(/\.ya?ml$/i, '');
   return `${base}.${format}`;
 }
@@ -470,11 +536,36 @@ export function createProgram(io: CliIo, setExit: (code: number) => void): Comma
     .description("write a diagram in another tool's format")
     .argument('<file>', 'a *.diagram.yaml file')
     .addOption(
-      new Option('--format <format>', 'output format').choices(['mermaid']).makeOptionMandatory(),
+      new Option('--format <format>', 'output format')
+        .choices(['mermaid', 'animated-svg'])
+        .makeOptionMandatory(),
     )
-    .option('--out <file>', 'write to this file (default: print it)')
+    .option(
+      '--out <file>',
+      'write to this file (default: print Mermaid; animated SVG goes next to the input)',
+    )
+    .option(
+      '--interval <ms>',
+      `animated-svg: how long each step stays on screen, in ms (at least ${MIN_STEP_INTERVAL})`,
+      (value) => {
+        const n = Number(value);
+        if (!Number.isFinite(n) || n < MIN_STEP_INTERVAL)
+          throw new InvalidArgumentError(`Use a number of milliseconds from ${MIN_STEP_INTERVAL}.`);
+        return n;
+      },
+      2000,
+    )
+    .addOption(
+      new Option('-t, --theme <theme>', "animated-svg: colour theme (default: the file's)").choices(
+        THEME_NAMES,
+      ),
+    )
     .option('--json', 'print machine-readable JSON')
-    .action(async (file: string, flags: { format: 'mermaid'; out?: string; json?: boolean }) => {
+    .action(async (file: string, flags: ExportFlags) => {
+      if (flags.format === 'animated-svg') {
+        setExit(await exportAnimatedSvg(io, file, flags));
+        return;
+      }
       try {
         const { text, issues } = await exportMermaidFile(resolve(io.cwd, file));
         if (text !== undefined && flags.out) {

@@ -588,7 +588,7 @@ Add presentation mode (P key): fullscreen, UI hidden, arrow keys and clicks step
 
 **Commit:** `feat(studio): add presentation mode with camera moves`
 
-### [ ] 6.4 Animated SVG export
+### [x] 6.4 Animated SVG export
 
 **Done when:** the exported SVG plays in Chrome, Firefox and Safari, and on GitHub.
 
