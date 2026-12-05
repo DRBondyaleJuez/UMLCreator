@@ -52,6 +52,7 @@ pnpm dstudio import mermaid diagrama.mmd               # Mermaid in (flowchart, 
 pnpm dstudio export docs/pagos.diagram.yaml --format mermaid   # and out
 pnpm dstudio export docs/pagos.diagram.yaml --format animated-svg   # steps as a looping SVG
 pnpm dstudio export docs/pagos.diagram.yaml --format html   # one interactive page, works offline
+pnpm dstudio render docs/pagos.diagram.yaml --embed-source  # pagos.diagram.svg: drop it on the studio to edit
 ````
 
 For Claude Code and Claude Desktop there is also an MCP server: see [docs/mcp.md](docs/mcp.md).

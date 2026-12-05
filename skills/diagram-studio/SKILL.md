@@ -38,6 +38,7 @@ All commands accept `--json`; use it, and read the output.
 | `dstudio export <file> --format mermaid`                    | prints the diagram as Mermaid (for Markdown on GitHub)      |
 | `dstudio export <file> --format animated-svg --json`        | writes `<name>.animated.svg`, the steps playing in a loop   |
 | `dstudio export <file> --format html --json`                | writes `<name>.html`: zoom, steps, tooltips; works offline  |
+| `dstudio render <file> --embed-source --json`               | writes `<name>.diagram.svg`, an image that carries the file |
 
 The file format is documented in `docs/format.md` of the Diagram Studio repo.
 

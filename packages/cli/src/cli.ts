@@ -9,7 +9,13 @@
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { basename, dirname, relative, resolve } from 'node:path';
-import { readDiagram, type DiagramDocument, type Issue } from '@diagram/core';
+import {
+  pngWithSource,
+  readDiagram,
+  svgWithSource,
+  type DiagramDocument,
+  type Issue,
+} from '@diagram/core';
 import { exportHtml } from '@diagram/embed';
 import { MIN_STEP_INTERVAL, renderDiagram, THEME_NAMES, type ThemeName } from '@diagram/render';
 import { Command, CommanderError, InvalidArgumentError, Option } from 'commander';
@@ -144,6 +150,7 @@ interface RenderFlags {
   view?: string;
   step?: number;
   scale: number;
+  embedSource?: boolean;
   json?: boolean;
 }
 
@@ -227,7 +234,7 @@ async function exportFile(
 /** `examples/a.diagram.yaml` → `examples/a.svg`. */
 export function defaultOutPath(
   file: string,
-  format: 'svg' | 'png' | 'animated.svg' | 'html',
+  format: 'svg' | 'png' | 'diagram.svg' | 'diagram.png' | 'animated.svg' | 'html',
 ): string {
   const base = file.replace(/\.diagram\.ya?ml$/i, '').replace(/\.ya?ml$/i, '');
   return `${base}.${format}`;
@@ -285,6 +292,10 @@ export function createProgram(io: CliIo, setExit: (code: number) => void): Comma
       ),
     )
     .option('-o, --out <path>', 'output file (default: next to the input, e.g. a.svg)')
+    .option(
+      '--embed-source',
+      'put the diagram file inside the image (a .diagram.svg or .diagram.png the studio can open)',
+    )
     .option('--view <id>', 'C4 models: the system or container to zoom into (default: top level)')
     .option(
       '--step <n>',
@@ -330,7 +341,9 @@ export function createProgram(io: CliIo, setExit: (code: number) => void): Comma
         return;
       }
       const format = flags.format ?? (flags.out?.toLowerCase().endsWith('.png') ? 'png' : 'svg');
-      const out = flags.out ?? defaultOutPath(file, format);
+      // A name like a.diagram.svg promises the source is inside, so it is put there.
+      const embed = flags.embedSource || /\.diagram\.(svg|png)$/i.test(flags.out ?? '');
+      const out = flags.out ?? defaultOutPath(file, embed ? `diagram.${format}` : format);
       const svg = await renderDiagram(check.doc, {
         ...(flags.step !== undefined ? { step: flags.step - 1 } : {}),
         ...(flags.theme ? { theme: flags.theme } : {}),
@@ -341,10 +354,10 @@ export function createProgram(io: CliIo, setExit: (code: number) => void): Comma
       let size: { width: number; height: number };
       if (format === 'png') {
         const result = svgToPng(svg, { scale: flags.scale });
-        bytes = result.png;
+        bytes = embed ? Buffer.from(pngWithSource(result.png, check.text!)) : result.png;
         size = { width: result.width, height: result.height };
       } else {
-        bytes = Buffer.from(svg, 'utf8');
+        bytes = Buffer.from(embed ? svgWithSource(svg, check.text!) : svg, 'utf8');
         size = svgSize(svg);
       }
       try {
@@ -359,7 +372,7 @@ export function createProgram(io: CliIo, setExit: (code: number) => void): Comma
       const warnings = check.issues.filter((i) => i.severity === 'warning');
       if (flags.json) {
         io.stdout(
-          `${JSON.stringify({ ok: true, file, out, format, ...size, bytes: bytes.length, issues: warnings }, null, 2)}\n`,
+          `${JSON.stringify({ ok: true, file, out, format, ...size, bytes: bytes.length, embeddedSource: embed, issues: warnings }, null, 2)}\n`,
         );
       } else {
         for (const issue of warnings) io.stderr(formatIssue(file, issue));

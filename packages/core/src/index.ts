@@ -15,3 +15,15 @@ export { addPath, contextIds, stepFromSelection, stepLook, stepStates } from './
 export type { FlowEffect, StepLook, StepState } from './steps.js';
 export { shortestPath } from './paths.js';
 export type { TracedPath } from './paths.js';
+export {
+  base64Decode,
+  base64Encode,
+  pngWithSource,
+  SOURCE_KEYWORD,
+  sourceFromImage,
+  sourceFromPng,
+  sourceFromSvg,
+  svgWithSource,
+  utf8Decode,
+  utf8Encode,
+} from './embedded.js';

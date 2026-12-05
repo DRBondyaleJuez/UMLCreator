@@ -2,6 +2,8 @@ import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { crc32 } from 'node:zlib';
+import { readDiagram, sourceFromImage } from '@diagram/core';
 import { describe, expect, it } from 'vitest';
 import { defaultOutPath, EXIT, runCli, type CliIo } from './cli.js';
 
@@ -142,6 +144,37 @@ describe('dstudio render', () => {
     expect(missing.stderr).toContain('has 3 steps, so there is no step 9');
     const bad = await run(['render', CLASS, '--step', '0']);
     expect(bad.stderr).toContain('Use a step number');
+  });
+
+  it('puts the diagram file inside .diagram.svg and .diagram.png images', async () => {
+    const dir = tempDir();
+    const source = readFileSync(join(repoRoot, CLASS), 'utf8');
+    writeFileSync(join(dir, 'tienda.diagram.yaml'), source);
+
+    const svgRun = await run(['render', 'tienda.diagram.yaml', '--embed-source', '--json'], dir);
+    expect(JSON.parse(svgRun.stdout)).toMatchObject({
+      out: 'tienda.diagram.svg',
+      embeddedSource: true,
+    });
+    const svg = readFileSync(join(dir, 'tienda.diagram.svg'));
+    expect(sourceFromImage(svg)).toBe(source);
+
+    // Naming the output .diagram.png is enough.
+    await run(
+      ['render', 'tienda.diagram.yaml', '--out', 'tienda.diagram.png', '--scale', '1'],
+      dir,
+    );
+    const png = readFileSync(join(dir, 'tienda.diagram.png'));
+    const restored = sourceFromImage(png)!;
+    expect(restored).toBe(source);
+    expect(readDiagram(restored).doc).toEqual(readDiagram(source).doc);
+    // The text chunk's checksum is right, so image tools accept the file.
+    const at = png.indexOf('iTXt');
+    const length = png.readUInt32BE(at - 4);
+    expect(png.readUInt32BE(at + 4 + length)).toBe(crc32(png.subarray(at, at + 4 + length)));
+
+    await run(['render', 'tienda.diagram.yaml', '--out', 'plain.svg'], dir);
+    expect(sourceFromImage(readFileSync(join(dir, 'plain.svg')))).toBeNull();
   });
 
   it('rejects an unknown theme', async () => {

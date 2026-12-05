@@ -1,3 +1,4 @@
+import { svgWithSource } from '@diagram/core';
 import { exportHtml } from '@diagram/embed';
 import { renderDiagram } from '@diagram/render';
 import { useEffect, useRef, useState } from 'react';
@@ -5,7 +6,7 @@ import { studioStore, useStudio } from '../store.js';
 import { downloadText } from '../workspace/backend.js';
 
 /** `diagrams/tienda.diagram.yaml` → `tienda.animated.svg`. */
-export function exportName(path: string | null, suffix: 'svg' | 'animated.svg' | 'html'): string {
+export function exportName(path: string | null, suffix: ExportKind): string {
   const base = (path ?? 'diagram')
     .split('/')
     .pop()!
@@ -13,10 +14,10 @@ export function exportName(path: string | null, suffix: 'svg' | 'animated.svg' |
   return `${base}.${suffix}`;
 }
 
-type ExportKind = 'svg' | 'animated.svg' | 'html';
+type ExportKind = 'diagram.svg' | 'animated.svg' | 'html';
 
 const MIME: Record<ExportKind, string> = {
-  svg: 'image/svg+xml',
+  'diagram.svg': 'image/svg+xml',
   'animated.svg': 'image/svg+xml',
   html: 'text/html',
 };
@@ -57,10 +58,10 @@ export function ExportMenu() {
               source: state.text(),
               ...(path ? { fileName: path.split('/').pop()! } : {}),
             })
-          : await renderDiagram(
-              doc,
-              kind === 'animated.svg' ? { animate: { interval: 2000 } } : {},
-            );
+          : kind === 'animated.svg'
+            ? await renderDiagram(doc, { animate: { interval: 2000 } })
+            : // The still image carries the file, so dropping it back here restores the diagram.
+              svgWithSource(await renderDiagram(doc), state.text());
       const name = exportName(path, kind);
       downloadText(name, text, MIME[kind]);
       studioStore.setState({ message: `Exported ${name}.` });
@@ -81,7 +82,11 @@ export function ExportMenu() {
       </button>
       {open && (
         <div className="kind-menu" role="menu">
-          <button role="menuitem" onClick={() => void download('svg')}>
+          <button
+            role="menuitem"
+            title="Carries the diagram file inside: drop it back into the studio to edit it"
+            onClick={() => void download('diagram.svg')}
+          >
             SVG image
           </button>
           <button

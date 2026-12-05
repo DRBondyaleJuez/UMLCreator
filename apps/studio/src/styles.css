@@ -1156,3 +1156,20 @@ button.danger:hover:not(:disabled) {
   transform: none;
   white-space: nowrap;
 }
+
+/* A file dragged over the window: drop it to open (see App.tsx). */
+.studio.dropping::after {
+  content: 'Drop a .diagram.svg, .diagram.png or .diagram.yaml to open it';
+  position: fixed;
+  inset: 8px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px dashed var(--ds-status-info);
+  border-radius: var(--ds-radius-md);
+  background: rgb(255 255 255 / 0.7);
+  color: var(--ds-color-text);
+  font-size: var(--ds-font-size-xl);
+  pointer-events: none;
+}

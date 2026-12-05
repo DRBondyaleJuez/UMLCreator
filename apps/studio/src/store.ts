@@ -22,7 +22,14 @@ import {
 import { useStore } from 'zustand';
 import { createStore } from 'zustand/vanilla';
 import { changedIds } from './editing/diff.js';
-import type { WorkspaceBackend, WorkspaceEvent } from './workspace/backend.js';
+import {
+  downloadText,
+  memoryBackend,
+  type WorkspaceBackend,
+  type WorkspaceEvent,
+} from './workspace/backend.js';
+
+const DIAGRAM_SUFFIX = /(\.diagram)?\.ya?ml$/i;
 
 export interface LoadFailure {
   path: string;
@@ -71,6 +78,12 @@ export interface StudioState {
 
   openWorkspace(backend: WorkspaceBackend): Promise<void>;
   openFile(path: string): Promise<void>;
+  /**
+   * Opens diagram text that came from outside the workspace (a dropped .diagram.svg/.png or
+   * .diagram.yaml) as a new, unsaved file called `name`; Save writes it. Without a workspace, one
+   * is made for it.
+   */
+  restoreFile(name: string, text: string): Promise<void>;
   /** The only way to change the diagram. Returns core's result; rejected batches change nothing. */
   apply(ops: Operation[]): ApplyOpsResult | null;
   undo(): void;
@@ -246,6 +259,60 @@ export function createStudioStore({
           message: `Opened ${backend.name}: ${files.length} diagrams`,
         });
         if (files[0]) await get().openFile(files[0]);
+      },
+
+      async restoreFile(name, text) {
+        const result = readDiagram(text);
+        if (!result.ok || !result.doc) {
+          const first = result.issues.find((issue) => issue.severity === 'error');
+          set({ message: `${name} is not a valid diagram: ${first?.message ?? 'unreadable'}` });
+          return;
+        }
+        let { backend } = get();
+        if (!backend) {
+          backend = memoryBackend(
+            'Restored files',
+            {},
+            {
+              canWriteInPlace: false,
+              onWrite: downloadText,
+            },
+          );
+          await get().openWorkspace(backend);
+        }
+        const files = get().files;
+        // The same file already open in the workspace: just show it.
+        if (files.includes(name) && (await backend.read(name).catch(() => null)) === text) {
+          await get().openFile(name);
+          set({ message: `${name} is already here, unchanged: opened it.` });
+          return;
+        }
+        const base = name.replace(DIAGRAM_SUFFIX, '');
+        let path = name;
+        for (let n = 2; files.includes(path); n++) path = `${base}-${n}.diagram.yaml`;
+        clearTimeout(timer);
+        set({
+          path,
+          files: [...files, path].sort(),
+          doc: result.doc,
+          leadingComment: result.leadingComment,
+          // Nothing saved yet: the whole file counts as an unsaved change.
+          savedText: '',
+          dirty: true,
+          saveState: 'unsaved',
+          issues: result.issues,
+          loadFailure: null,
+          selection: [],
+          step: null,
+          trace: null,
+          presenting: false,
+          undoStack: [],
+          redoStack: [],
+          sourceIssues: null,
+          conflict: null,
+          externalEdits: [],
+          message: `Restored ${path}. Save to keep it.`,
+        });
       },
 
       async openFile(path) {

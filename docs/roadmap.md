@@ -623,7 +623,7 @@ Publish a <diagram-view src="..." theme="auto" steps controls> web component fro
 
 **Commit:** `feat(embed): add web component and iframe viewer`
 
-### [ ] 7.3 Images that carry their source
+### [x] 7.3 Images that carry their source
 
 **Done when:** export → drop into studio → identical document.
 

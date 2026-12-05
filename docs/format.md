@@ -376,6 +376,23 @@ file that opens from disk with no server or network: pan and zoom, **Fit**, the 
 a light/dark switch, tooltips with each item's `description`, and **Download source**, which gives
 back the `.diagram.yaml` file unchanged.
 
+## Images that carry their source
+
+An exported image can hold the file it was drawn from, so it can be edited again later:
+`dstudio render <file> --embed-source` writes `<name>.diagram.svg` (or `.diagram.png` with
+`--format png`), and an output named `*.diagram.svg` / `*.diagram.png` always gets the source.
+The studio's **Export → SVG image** does the same. Drop such an image on the studio, or paste it
+(a copied file, or the SVG's text), and the diagram opens as a new unsaved file, identical to the
+one exported.
+
+- SVG: a `<metadata id="ds-source" data-encoding="base64">` element right after `<svg>`, holding
+  the file's UTF-8 text in base64.
+- PNG: an `iTXt` chunk (PNG's text chunk) with the keyword `diagram-studio-source` and the file's
+  UTF-8 text, uncompressed.
+
+Copying an image from a web page ("Copy image") re-encodes it and drops the source; download the
+file instead. Anyone with the image can read the source, so don't embed anything secret.
+
 ## How files are written
 
 `writeDiagram` always produces the same bytes for the same document, so saving an unchanged diagram
