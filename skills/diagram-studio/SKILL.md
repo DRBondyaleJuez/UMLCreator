@@ -36,6 +36,8 @@ All commands accept `--json`; use it, and read the output.
 | `dstudio render <file> --format png --out <png>`            | draws the diagram so you can look at it                     |
 | `dstudio import mermaid <file> --json`                      | Mermaid (.mmd or .md) to .diagram.yaml; lists skipped lines |
 | `dstudio export <file> --format mermaid`                    | prints the diagram as Mermaid (for Markdown on GitHub)      |
+| `dstudio import plantuml <file> --json`                     | PlantUML class or sequence (.puml); lists skipped lines     |
+| `dstudio export <file> --format drawio --json`              | writes `<name>.drawio`: draw.io XML, one cell per item      |
 | `dstudio export <file> --format animated-svg --json`        | writes `<name>.animated.svg`, the steps playing in a loop   |
 | `dstudio export <file> --format html --json`                | writes `<name>.html`: zoom, steps, tooltips; works offline  |
 | `dstudio render <file> --embed-source --json`               | writes `<name>.diagram.svg`, an image that carries the file |

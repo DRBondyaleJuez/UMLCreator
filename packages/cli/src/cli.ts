@@ -30,7 +30,13 @@ import {
   schemaFor,
 } from './agent.js';
 import { diffComment, findDiagrams, renderChanges, renderFiles } from './ci.js';
-import { exportMermaidFile, importMermaidFile, type ImportFlags } from './interop.js';
+import { exportDrawio } from './drawio.js';
+import {
+  exportMermaidFile,
+  importMermaidFile,
+  importPlantumlFile,
+  type ImportFlags,
+} from './interop.js';
 import { svgToPng } from './png.js';
 import { installSkill } from './skill.js';
 import { startStudioServer } from './studioServer.js';
@@ -156,7 +162,7 @@ interface RenderFlags {
 }
 
 interface ExportFlags {
-  format: 'mermaid' | 'animated-svg' | 'html';
+  format: 'mermaid' | 'animated-svg' | 'html' | 'drawio';
   out?: string;
   interval: number;
   theme?: ThemeName;
@@ -164,14 +170,15 @@ interface ExportFlags {
 }
 
 /**
- * `dstudio export --format animated-svg | html`. Animated SVG: every step of the storyboard in one
+ * `dstudio export --format animated-svg | html | drawio`. draw.io: mxGraph XML for diagrams.net.
+ * Animated SVG: every step of the storyboard in one
  * SVG that plays by itself (CSS only, so GitHub shows it moving). HTML: one self-contained page
  * with the read-only viewer. Returns the exit code.
  */
 async function exportFile(
   io: CliIo,
   file: string,
-  flags: ExportFlags & { format: 'animated-svg' | 'html' },
+  flags: ExportFlags & { format: 'animated-svg' | 'html' | 'drawio' },
 ): Promise<number> {
   const check = await checkFile(io, file);
   if (!check.ok || !check.doc) {
@@ -191,14 +198,18 @@ async function exportFile(
     return EXIT.failure;
   }
   const theme = flags.theme ? { theme: flags.theme } : {};
-  const text = animated
-    ? await renderDiagram(check.doc, { animate: { interval: flags.interval }, ...theme })
-    : await exportHtml(check.doc, {
-        ...theme,
-        ...(check.text !== undefined ? { source: check.text } : {}),
-        fileName: basename(file),
-      });
-  const out = flags.out ?? defaultOutPath(file, animated ? 'animated.svg' : 'html');
+  const drawio = flags.format === 'drawio';
+  const text = drawio
+    ? await exportDrawio(check.doc)
+    : animated
+      ? await renderDiagram(check.doc, { animate: { interval: flags.interval }, ...theme })
+      : await exportHtml(check.doc, {
+          ...theme,
+          ...(check.text !== undefined ? { source: check.text } : {}),
+          fileName: basename(file),
+        });
+  const out =
+    flags.out ?? defaultOutPath(file, drawio ? 'drawio' : animated ? 'animated.svg' : 'html');
   try {
     const outPath = resolve(io.cwd, out);
     await mkdir(dirname(outPath), { recursive: true });
@@ -224,9 +235,11 @@ async function exportFile(
   } else {
     for (const issue of warnings) io.stderr(formatIssue(file, issue));
     io.stdout(
-      animated
-        ? `Wrote ${out} (animated svg, ${steps} steps × ${flags.interval} ms, ${size.width}×${size.height})\n`
-        : `Wrote ${out} (interactive html, ${Math.ceil(Buffer.byteLength(text) / 1024)} KB)\n`,
+      drawio
+        ? `Wrote ${out} (draw.io, ${plural(check.doc.elements.length, 'element')}, ${plural(check.doc.relations.length, 'relation')})\n`
+        : animated
+          ? `Wrote ${out} (animated svg, ${steps} steps × ${flags.interval} ms, ${size.width}×${size.height})\n`
+          : `Wrote ${out} (interactive html, ${Math.ceil(Buffer.byteLength(text) / 1024)} KB)\n`,
     );
   }
   return EXIT.ok;
@@ -235,7 +248,7 @@ async function exportFile(
 /** `examples/a.diagram.yaml` → `examples/a.svg`. */
 export function defaultOutPath(
   file: string,
-  format: 'svg' | 'png' | 'diagram.svg' | 'diagram.png' | 'animated.svg' | 'html',
+  format: 'svg' | 'png' | 'diagram.svg' | 'diagram.png' | 'animated.svg' | 'html' | 'drawio',
 ): string {
   const base = file.replace(/\.diagram\.ya?ml$/i, '').replace(/\.ya?ml$/i, '');
   return `${base}.${format}`;
@@ -562,13 +575,48 @@ export function createProgram(io: CliIo, setExit: (code: number) => void): Comma
       }
     });
 
+  importCommand
+    .command('plantuml')
+    .description('import a PlantUML class or sequence diagram (.puml)')
+    .argument('<file>', 'a .puml, .plantuml or .txt file with @startuml ... @enduml')
+    .option('--out <path>', 'output file or folder (default: next to the input)')
+    .option('--title <title>', 'diagram title (default: the title line, else the file name)')
+    .option('--force', 'replace files that exist')
+    .option('--dry-run', 'check without writing files')
+    .option('--json', 'print machine-readable JSON')
+    .action(async (file: string, flags: ImportFlags & { json?: boolean }) => {
+      try {
+        const result = await importPlantumlFile(resolve(io.cwd, file), {
+          ...flags,
+          ...(flags.out ? { out: resolve(io.cwd, flags.out) } : {}),
+        });
+        const shown = { ...result, file: relativeTo(io.cwd, result.file) };
+        if (flags.json) printJson(io, { ok: result.ok, files: [shown] });
+        else {
+          for (const issue of shown.issues) io.stderr(formatIssue(shown.source, issue));
+          if (!shown.ok) io.stderr(`${shown.source}: not imported\n`);
+          else {
+            const what = `${shown.type}, ${plural(shown.elements!, 'element')}, ${plural(shown.relations!, 'relation')}`;
+            io.stdout(
+              shown.written
+                ? `Created ${shown.file} (${what})\n`
+                : `OK (dry run): ${shown.file} (${what})\n`,
+            );
+          }
+        }
+        if (!result.ok) setExit(EXIT.diagramErrors);
+      } catch (error) {
+        setExit(reportError(io, error, flags.json));
+      }
+    });
+
   program
     .command('export')
     .description("write a diagram in another tool's format")
     .argument('<file>', 'a *.diagram.yaml file')
     .addOption(
       new Option('--format <format>', 'output format')
-        .choices(['mermaid', 'animated-svg', 'html'])
+        .choices(['mermaid', 'animated-svg', 'html', 'drawio'])
         .makeOptionMandatory(),
     )
     .option(

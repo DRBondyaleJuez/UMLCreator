@@ -292,3 +292,58 @@ describe('dstudio import mermaid / export --format mermaid', () => {
     expect(JSON.parse(stdout).issues[0].code).toBe('unsupported-syntax');
   });
 });
+
+describe('dstudio import plantuml / export --format drawio', () => {
+  const fixtures = join(repoRoot, 'packages/core/src/__fixtures__');
+
+  it('imports a PlantUML class diagram and reports skipped syntax with its line', async () => {
+    const dir = tempDir();
+    writeFileSync(join(dir, 'tienda.puml'), readFileSync(join(fixtures, 'tienda.class.puml')));
+    const { code, stdout, stderr } = await run(['import', 'plantuml', 'tienda.puml'], dir);
+    expect(code).toBe(EXIT.ok);
+    expect(stdout).toMatch(/^Created .*tienda\.diagram\.yaml \(class, 7 elements, 7 relations\)/);
+    expect(stderr).toContain('tienda.puml:4: warning [unsupported-syntax]');
+    const yaml = readFileSync(join(dir, 'tienda.diagram.yaml'), 'utf8');
+    expect(yaml).toContain('Línea de pedido');
+    expect(readDiagram(yaml).issues.filter((i) => i.severity === 'error')).toEqual([]);
+  });
+
+  it('imports a sequence diagram with --json, and will not overwrite without --force', async () => {
+    const dir = tempDir();
+    writeFileSync(join(dir, 'pago.puml'), readFileSync(join(fixtures, 'pago.sequence.puml')));
+    const first = await run(['import', 'plantuml', 'pago.puml', '--json'], dir);
+    expect(first.code).toBe(EXIT.ok);
+    expect(JSON.parse(first.stdout).files[0]).toMatchObject({
+      ok: true,
+      written: true,
+      type: 'sequence',
+    });
+    const again = await run(['import', 'plantuml', 'pago.puml'], dir);
+    expect(again.code).toBe(EXIT.failure);
+    expect((await run(['import', 'plantuml', 'pago.puml', '--force'], dir)).code).toBe(EXIT.ok);
+  });
+
+  it('exits 1 and writes nothing for a diagram kind it cannot import', async () => {
+    const dir = tempDir();
+    writeFileSync(join(dir, 'flujo.puml'), '@startuml\nstart\n:hola;\nstop\n@enduml\n');
+    const { code } = await run(['import', 'plantuml', 'flujo.puml'], dir);
+    expect(code).toBe(EXIT.diagramErrors);
+    expect(existsSync(join(dir, 'flujo.diagram.yaml'))).toBe(false);
+  });
+
+  it('exports draw.io XML next to the input, one cell per element and relation', async () => {
+    const dir = tempDir();
+    writeFileSync(join(dir, 'tienda.diagram.yaml'), readFileSync(join(repoRoot, CLASS)));
+    const { code, stdout } = await run(
+      ['export', 'tienda.diagram.yaml', '--format', 'drawio'],
+      dir,
+    );
+    expect(code).toBe(EXIT.ok);
+    expect(stdout).toBe('Wrote tienda.drawio (draw.io, 4 elements, 3 relations)\n');
+    const xml = readFileSync(join(dir, 'tienda.drawio'), 'utf8');
+    expect(xml.startsWith('<mxfile>')).toBe(true);
+    expect(xml.match(/vertex="1"/g)).toHaveLength(4);
+    expect(xml.match(/edge="1"/g)).toHaveLength(3);
+    expect(xml).toContain('Tienda online – modelo de pedidos');
+  });
+});

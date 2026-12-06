@@ -52,6 +52,8 @@ pnpm dstudio ops docs/pagos.diagram.yaml --ops '[{"op":"addElement","element":{"
 pnpm dstudio describe docs/pagos.diagram.yaml --json   # ids, kinds, names, relations, problems
 pnpm dstudio import mermaid diagrama.mmd               # Mermaid in (flowchart, class, sequence)
 pnpm dstudio export docs/pagos.diagram.yaml --format mermaid   # and out
+pnpm dstudio import plantuml diagrama.puml            # PlantUML in (class, sequence)
+pnpm dstudio export docs/pagos.diagram.yaml --format drawio    # draw.io (diagrams.net) XML
 pnpm dstudio export docs/pagos.diagram.yaml --format animated-svg   # steps as a looping SVG
 pnpm dstudio export docs/pagos.diagram.yaml --format html   # one interactive page, works offline
 pnpm dstudio render docs/pagos.diagram.yaml --embed-source  # pagos.diagram.svg: drop it on the studio to edit
