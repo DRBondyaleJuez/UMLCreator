@@ -318,6 +318,33 @@ Export writes `class` and `sequence` diagrams in their own Mermaid syntax, and `
 `usecase`, `component`, `package`, `deployment`, `activity` and `state` as a flowchart, with
 containers as subgraphs. Other types are refused with an issue; export them as SVG or PNG.
 
+## PlantUML and draw.io
+
+`dstudio import plantuml` reads the common subset of [PlantUML](https://plantuml.com) class and
+sequence diagrams (`@startuml` ... `@enduml`, one diagram per file) into a normal
+`*.diagram.yaml`. It uses the same id rules as Mermaid import and reports anything it skips as an
+`unsupported-syntax` issue with its line.
+
+```sh
+pnpm dstudio import plantuml tienda.puml                      # writes tienda.diagram.yaml next to it
+pnpm dstudio export tienda.diagram.yaml --format drawio       # writes tienda.drawio
+```
+
+| PlantUML | Becomes                                                                                                                                                                                                                                                                  |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| class    | `class`: `class`/`abstract class`/`interface`/`enum` (with `as` aliases), members in a block or as `Name : member`, relations `<\|--` `--\|>` `<\|..` `..\|>` `*--` `o--` `-->` `..>` `--` `..` (direction hints like `-down->` ignored) with multiplicities and labels. |
+| sequence | `sequence`: `participant`/`actor`/`database` (`as` gives the name), `->` call, `->>` async, `-->` reply (and the reversed `<-` forms), `return`, `alt`/`opt`/`loop`/`par`/`break`/`critical` fragments with `else` and `end`. `activate`/`deactivate` are derived.       |
+
+Skipped with a warning: notes, `skinparam`/`hide`/`legend`, packages, `group`, separators, and
+arrows such as `#--` or `->x`. A file that is neither a class nor a sequence diagram is an error and
+nothing is written.
+
+The draw.io export writes uncompressed mxGraph XML that draw.io (diagrams.net) opens: one vertex cell
+per element (value = its name, positioned by the same layout as the SVG) and one edge cell per
+relation (value = its label, with source and target). Cell ids are `el-<id>` and `rel-<id>`. Members
+of class boxes and sequence lifelines are not drawn; the output has no timestamps and is identical
+for identical input.
+
 ## Style
 
 | Field    | Type    | Meaning                                                      |

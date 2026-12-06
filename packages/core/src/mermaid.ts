@@ -9,12 +9,17 @@
  * loss.
  */
 import { DIAGRAM_TYPES } from './diagramTypes.js';
-import { applyOps } from './ops.js';
 import type { Operation } from './ops.js';
 import type { Issue } from './issues.js';
 import type { DiagramDocument, DiagramType } from './schema.js';
-import { slugify } from './suggest.js';
-import { validateDiagram } from './validate.js';
+import {
+  annotationKind,
+  buildDocument,
+  CLASS_ARROWS,
+  idMaker,
+  memberText,
+  unsupportedWarning,
+} from './importCommon.js';
 
 export interface MermaidImport {
   doc?: DiagramDocument;
@@ -50,26 +55,8 @@ export function mermaidBlocks(
   return blocks;
 }
 
-const warn = (line: number, message: string, fix?: string): Issue => ({
-  severity: 'warning',
-  code: 'unsupported-syntax',
-  path: `mermaid.line${line}`,
-  message: `line ${line}: ${message}`,
-  ...(fix ? { fix } : {}),
-  line,
-});
-
-/** Unique readable ids: the slug of a label, or with -2, -3... when taken. */
-function idMaker(): (label: string, fallback: string) => string {
-  const taken = new Set<string>();
-  return (label, fallback) => {
-    const base = slugify(label) || slugify(fallback) || 'item';
-    let id = base;
-    for (let n = 2; taken.has(id); n++) id = `${base}-${n}`;
-    taken.add(id);
-    return id;
-  };
-}
+const warn = (line: number, message: string, fix?: string): Issue =>
+  unsupportedWarning('mermaid', line, message, fix);
 
 const unquote = (text: string) =>
   text
@@ -77,27 +64,13 @@ const unquote = (text: string) =>
     .replace(/^"(.*)"$/, '$1')
     .replace(/#quot;/g, '"');
 
-/** Builds a document from operations, so the result goes through the same checks as any edit. */
-function build(
+const build = (
   type: DiagramType,
   options: MermaidImportOptions,
   fallbackTitle: string,
   ops: Operation[],
   issues: Issue[],
-): MermaidImport {
-  const title = options.title ?? fallbackTitle;
-  const base = {
-    version: 1,
-    id: options.id ?? (slugify(title) || 'mermaid'),
-    type,
-    title,
-    elements: [],
-    relations: [],
-  } as unknown as DiagramDocument;
-  const result = applyOps(base, ops, { allowNewErrors: true });
-  if (!result.ok) return { issues: [...issues, ...result.issues] };
-  return { doc: result.doc, issues: [...issues, ...validateDiagram(result.doc)] };
-}
+): MermaidImport => buildDocument(type, options, fallbackTitle, 'mermaid', ops, issues);
 
 // ---------------------------------------------------------------------------------------------
 // Flowchart (and use case / component views drawn as flowcharts)
@@ -373,32 +346,6 @@ function importFlowchart(
 // Class diagrams
 // ---------------------------------------------------------------------------------------------
 
-const CLASS_ARROWS: [string, string, boolean][] = [
-  // [arrow, kind, reversed: true when Mermaid's left side is our `to`]
-  ['<|--', 'inheritance', true],
-  ['--|>', 'inheritance', false],
-  ['<|..', 'realization', true],
-  ['..|>', 'realization', false],
-  ['*--', 'composition', false],
-  ['--*', 'composition', true],
-  ['o--', 'aggregation', false],
-  ['--o', 'aggregation', true],
-  ['-->', 'association', false],
-  ['<--', 'association', true],
-  ['..>', 'dependency', false],
-  ['<..', 'dependency', true],
-  ['--', 'association', false],
-  ['..', 'dependency', false],
-];
-
-/** Mermaid writes attributes "+String id"; this format writes "+id: String". */
-function memberText(raw: string): string {
-  const text = raw.trim();
-  if (text.includes('(')) return text;
-  const match = /^([+\-#~]?)\s*(\S+)\s+(\S+)$/.exec(text);
-  return match ? `${match[1]}${match[3]}: ${match[2]}` : text;
-}
-
 function importClass(
   code: string,
   options: MermaidImportOptions,
@@ -518,14 +465,6 @@ function importClass(
     });
   }
   return build('class', options, 'Mermaid class diagram', ops, issues);
-}
-
-function annotationKind(annotation: string): string {
-  const a = annotation.toLowerCase();
-  if (a === 'interface') return 'interface';
-  if (a === 'abstract') return 'abstract';
-  if (a === 'enumeration' || a === 'enum') return 'enum';
-  return 'class';
 }
 
 // ---------------------------------------------------------------------------------------------

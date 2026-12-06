@@ -93,6 +93,12 @@ export interface StudioState {
    * operation, so it can be undone); invalid text leaves the canvas as it was and is reported.
    */
   applyText(text: string): { applied: boolean; issues: Issue[] };
+  /**
+   * Shows the document other people in a collaborative room have made (see collab/session.ts):
+   * like a change made on disk it goes through replaceDocument, but it is not an undo step of
+   * yours, and your own undo history is kept (each undo batch is a few small operations).
+   */
+  applyRemote(doc: DiagramDocument, leadingComment: string | undefined): void;
   /** Answer a conflict: load the version on disk, or keep yours (saving will overwrite it). */
   resolveConflict(choice: 'theirs' | 'mine'): void;
   select(ids: string[]): void;
@@ -443,6 +449,31 @@ export function createStudioStore({
           return { applied: false, issues: applied?.issues ?? result.issues };
         }
         return { applied: true, issues: result.issues };
+      },
+
+      applyRemote(next, leadingComment) {
+        const { doc, selection } = get();
+        if (!doc) return;
+        const applied = applyOps(doc, [{ op: 'replaceDocument', document: next }], {
+          allowNewErrors: true,
+        });
+        if (!applied.ok) return;
+        const ids = new Set([
+          ...applied.doc.elements.map((e) => e.id),
+          ...applied.doc.relations.map((r) => r.id),
+        ]);
+        const text = writeDiagram(applied.doc, { leadingComment });
+        const dirty = text !== get().savedText;
+        set({
+          doc: applied.doc,
+          leadingComment,
+          issues: validateDiagram(applied.doc),
+          dirty,
+          saveState: dirty ? 'unsaved' : 'saved',
+          selection: selection.filter((id) => ids.has(id)),
+          sourceIssues: null,
+        });
+        scheduleAutosave();
       },
 
       resolveConflict(choice) {

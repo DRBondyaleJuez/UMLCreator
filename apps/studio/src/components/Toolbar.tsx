@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { relayoutOps } from '../editing/arrange.js';
+import { CollabStatus } from '../collab/CollabStatus.js';
 import { PanelToggles } from '../layout/PanelControls.js';
 import { ExportMenu } from './ExportMenu.js';
 import { studioStore, useStudio, type SaveState } from '../store.js';
@@ -94,6 +95,7 @@ export function Toolbar() {
       </button>
       <ExportMenu />
       <span className="spacer" />
+      <CollabStatus />
       {path && (
         <span className={`save-state ${saveState}`} title={SAVE_STATE_HELP[saveState]}>
           {backend?.name} / {path} · {SAVE_STATE_LABEL[saveState]}

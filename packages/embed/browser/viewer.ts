@@ -180,11 +180,28 @@ export function mountViewer(
     { passive: false },
   );
 
-  let drag: { id: number; x: number; y: number } | null = null;
+  // A press that ends where it started (within a few pixels) is a click: it selects the item
+  // under it. Anything longer is a drag that pans the view.
+  let drag: {
+    id: number;
+    x: number;
+    y: number;
+    startX: number;
+    startY: number;
+    target: string | null;
+  } | null = null;
   viewport.addEventListener('pointerdown', (event) => {
     if (event.button !== 0) return;
-    drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
-    viewport.setPointerCapture(event.pointerId);
+    const item = event.target instanceof Element ? event.target.closest('[data-id]') : null;
+    drag = {
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      startX: event.clientX,
+      startY: event.clientY,
+      target: item?.getAttribute('data-id') ?? null,
+    };
+    viewport.setPointerCapture?.(event.pointerId);
     viewport.classList.add('ds-dragging');
     tooltip.hidden = true;
   });
@@ -202,7 +219,14 @@ export function mountViewer(
     drag = null;
     viewport.classList.remove('ds-dragging');
   };
-  viewport.addEventListener('pointerup', endDrag);
+  viewport.addEventListener('pointerup', (event) => {
+    const press = drag;
+    endDrag();
+    if (!press || press.id !== event.pointerId || !press.target || !options.onSelect) return;
+    if (Math.hypot(event.clientX - press.startX, event.clientY - press.startY) < 4) {
+      options.onSelect(press.target);
+    }
+  });
   viewport.addEventListener('pointercancel', endDrag);
   viewport.addEventListener('pointerleave', () => (tooltip.hidden = true));
 

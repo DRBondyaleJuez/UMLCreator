@@ -1,0 +1,22 @@
+{
+  "name": "@diagram/collab",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Real-time collaboration: a diagram as a Yjs document, and the room server logic.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@diagram/core": "workspace:*",
+    "lib0": "0.2.120",
+    "y-protocols": "1.0.7",
+    "yjs": "13.6.33"
+  }
+}

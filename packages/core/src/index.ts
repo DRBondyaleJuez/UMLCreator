@@ -11,6 +11,8 @@ export type { ReadDiagramResult, WriteDiagramOptions } from './yaml.js';
 export { C4_BOUNDARY_KIND, c4View, c4Zoomable } from './c4.js';
 export { exportMermaid, importMermaid, mermaidBlocks } from './mermaid.js';
 export type { MermaidImport, MermaidImportOptions } from './mermaid.js';
+export { importPlantuml } from './plantuml.js';
+export type { PlantumlImport, PlantumlImportOptions } from './plantuml.js';
 export { addPath, contextIds, stepFromSelection, stepLook, stepStates } from './steps.js';
 export type { FlowEffect, StepLook, StepState } from './steps.js';
 export { shortestPath } from './paths.js';
@@ -27,3 +29,22 @@ export {
   utf8Decode,
   utf8Encode,
 } from './embedded.js';
+export {
+  AgentError,
+  applyOpsToText,
+  checkDiagramType,
+  describeDiagram,
+  isDiagramFileName,
+  listTypes,
+  newDiagram,
+  parseDiagramText,
+  parseOpsJson,
+  schemaFor,
+} from './agent.js';
+export type {
+  DiagramSummary,
+  NewDiagramOptions,
+  OpsResult,
+  ParsedDiagram,
+  TypeSummary,
+} from './agent.js';

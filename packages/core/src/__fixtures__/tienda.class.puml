@@ -1,0 +1,48 @@
+@startuml
+' Modelo de pedidos de la tienda
+title Tienda online – modelo de pedidos
+skinparam classAttributeIconSize 0
+
+interface Pagable <<interface>> {
+  +pagar(): Boolean
+}
+
+abstract class Persona {
+  +nombre : String
+  +email : String
+  +{abstract} saludar() : String
+}
+
+class Cliente {
+  +teléfono : String
+  +registrarse()
+}
+
+class Pedido {
+  +id : String
+  +fecha : Date
+  +calcularTotal() : Double
+}
+
+class "Línea de pedido" as Linea {
+  +cantidad : Integer
+}
+
+enum Estado {
+  PENDIENTE
+  ENVIADO
+}
+
+class Producto
+Producto : +precio : Double
+
+Persona <|-- Cliente
+Pedido ..|> Pagable
+Cliente "1" --> "0..*" Pedido : realiza
+Pedido "1" *-- "1..n" Linea : contiene
+Linea "*" o-- "1" Producto
+Pedido ..> Estado : usa
+Cliente -down-> Producto
+
+note right of Cliente : Los clientes pueden ser empresas
+@enduml

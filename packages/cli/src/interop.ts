@@ -1,12 +1,13 @@
 /**
- * Mermaid files in and out: `dstudio import mermaid` and `dstudio export --format mermaid`. The
- * parsing lives in core; this file reads and writes files around it.
+ * Mermaid and PlantUML files in, Mermaid out: `dstudio import mermaid|plantuml` and `dstudio
+ * export --format mermaid`. The parsing lives in core; this file reads and writes files around it.
  */
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 import {
   exportMermaid,
   importMermaid,
+  importPlantuml,
   mermaidBlocks,
   readDiagram,
   slugify,
@@ -115,6 +116,51 @@ export async function importMermaidFile(path: string, flags: ImportFlags): Promi
     results.push(entry);
   }
   return results;
+}
+
+/**
+ * Imports a PlantUML file (one diagram, `@startuml` ... `@enduml`) next to the input, or at --out.
+ * Same rules as Mermaid: a diagram with errors is not written, skipped syntax is reported.
+ */
+export async function importPlantumlFile(path: string, flags: ImportFlags): Promise<ImportedFile> {
+  const text = await readFile(path, 'utf8').catch(() => {
+    throw new AgentError(`Cannot read '${path}'.`, 'Check the path.');
+  });
+  const name = basename(path).replace(/\.[^.]+$/, '');
+  const slug = slugify(name) || 'diagram';
+  const file =
+    flags.out && /\.ya?ml$/i.test(flags.out)
+      ? flags.out
+      : join(flags.out ?? dirname(path), `${slug}.diagram.yaml`);
+  const result = importPlantuml(text, { id: slug, ...(flags.title ? { title: flags.title } : {}) });
+  const ok = !!result.doc && !result.issues.some((i) => i.severity === 'error');
+  const entry: ImportedFile = {
+    file,
+    source: basename(path),
+    ok,
+    written: false,
+    issues: result.issues,
+    ...(result.doc
+      ? {
+          type: result.doc.type,
+          elements: result.doc.elements.length,
+          relations: result.doc.relations.length,
+        }
+      : {}),
+  };
+  if (ok && !flags.dryRun) {
+    if (!flags.force && (await exists(file))) {
+      throw new AgentError(
+        `'${file}' already exists.`,
+        'Pass --force to replace it, or --out somewhere else.',
+        'exists',
+      );
+    }
+    await mkdir(dirname(file), { recursive: true });
+    await writeFile(file, writeDiagram(result.doc!), 'utf8');
+    entry.written = true;
+  }
+  return entry;
 }
 
 /** Mermaid text for a diagram file. */

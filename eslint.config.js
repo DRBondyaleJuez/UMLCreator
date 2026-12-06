@@ -28,7 +28,11 @@ export default tseslint.config(
   },
   // Browser code outside the studio: the viewer, <diagram-view> and the hosted site.
   {
-    files: ['packages/embed/browser/**/*.ts', 'apps/site/**/*.ts'],
+    files: [
+      'packages/embed/browser/**/*.ts',
+      'packages/mcp-server/app/**/*.ts',
+      'apps/site/**/*.ts',
+    ],
     languageOptions: { globals: globals.browser },
   },
   {

@@ -76,6 +76,22 @@ describe('mountViewer', () => {
     expect(steps).toEqual([0, 1, null]);
   });
 
+  it('reports a click on an item, but not a drag that starts on it', async () => {
+    const selected: string[] = [];
+    const { root, item } = await setup({ onSelect: (id: string) => selected.push(id) });
+    const viewport = root.querySelector('.ds-viewport')!;
+    const press = (target: Element, type: string, x: number) =>
+      target.dispatchEvent(
+        new PointerEvent(type, { bubbles: true, button: 0, pointerId: 1, clientX: x, clientY: 10 }),
+      );
+    press(item('pedido'), 'pointerdown', 10);
+    press(viewport, 'pointerup', 12);
+    press(item('cliente'), 'pointerdown', 10);
+    press(viewport, 'pointermove', 60);
+    press(viewport, 'pointerup', 60);
+    expect(selected).toEqual(['pedido']);
+  });
+
   it('can hide the toolbar and start on a step', async () => {
     const { root, viewer } = await setup({ controls: false, step: 1 });
     expect(root.querySelector('.ds-viewer-bar')).toBeNull();

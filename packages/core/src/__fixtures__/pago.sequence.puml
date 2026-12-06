@@ -1,0 +1,23 @@
+@startuml
+title ¿Cómo se paga un pedido?
+actor Cliente
+participant "Servicio de pagos" as Pagos
+database "Base de datos" as BD
+
+Cliente -> Pagos : Pagar pedido
+activate Pagos
+Pagos -> BD : Guardar cobro
+return OK
+alt ¡Pago correcto!
+  Pagos ->> Cliente : Enviar recibo
+else Pago rechazado
+  Pagos --> Cliente : Rechazo
+end
+loop cada reintento
+  Cliente <- Pagos : Reintentar
+end
+deactivate Pagos
+
+note over Cliente : sin conexión
+== Fin ==
+@enduml

@@ -17,6 +17,7 @@
     "dist"
   ],
   "dependencies": {
+    "@diagram/collab": "workspace:*",
     "@diagram/core": "workspace:*",
     "@diagram/embed": "workspace:*",
     "@diagram/layout": "workspace:*",
@@ -25,9 +26,12 @@
     "@resvg/resvg-js": "2.6.2",
     "chokidar": "3.6.0",
     "commander": "12.1.0",
+    "typescript": "5.7.2",
     "ws": "8.18.0"
   },
   "devDependencies": {
-    "@types/ws": "8.5.13"
+    "@types/ws": "8.5.13",
+    "y-websocket": "3.1.0",
+    "yjs": "13.6.33"
   }
 }

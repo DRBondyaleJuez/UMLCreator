@@ -13,8 +13,26 @@ const Elk: ElkConstructor = 'default' in moduleValue ? moduleValue.default : mod
 
 let instance: ElkApi | undefined;
 
+/**
+ * elk.bundled.js loads its in-thread engine on first use and decides what it is from the globals:
+ * `self` without `document` reads as "I am a web worker", and then it never hands out the
+ * in-thread worker, so ELK fails with "_Worker is not a constructor". Cloudflare Workers (the
+ * remote MCP server) and browser web workers look exactly like that. Showing ELK a `document`
+ * while it loads keeps it on the in-thread path everywhere.
+ */
+function createElk(): ElkApi {
+  const scope = globalThis as { document?: unknown; self?: unknown };
+  const pretend = scope.document === undefined && scope.self !== undefined;
+  if (pretend) scope.document = {};
+  try {
+    return new Elk();
+  } finally {
+    if (pretend) delete scope.document;
+  }
+}
+
 /** One shared ELK instance; creating it is slow, reusing it is safe. */
 export function elk(): ElkApi {
-  instance ??= new Elk();
+  instance ??= createElk();
   return instance;
 }

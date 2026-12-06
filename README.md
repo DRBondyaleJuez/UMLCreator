@@ -42,6 +42,11 @@ pnpm build
 pnpm dstudio studio docs/diagrams      # then open http://127.0.0.1:4321
 ```
 
+Add `--collab` (`pnpm dstudio studio docs/diagrams --collab`) to let several people edit the same
+diagram at once: open the address in two windows and each sees the other's changes, pointer and
+selection. Saving still writes the usual deterministic `.diagram.yaml`. Off by default; there is no
+login, so use it on a network you trust. Design: [ADR 0008](docs/adr/0008-real-time-collaboration.md).
+
 Commands for agents (and scripts) that change diagrams without writing YAML:
 
 ```sh
@@ -51,13 +56,19 @@ pnpm dstudio new docs/pagos.diagram.yaml --type class --title "Pagos"
 pnpm dstudio ops docs/pagos.diagram.yaml --ops '[{"op":"addElement","element":{"id":"pago","kind":"class","name":"Pago"}}]'
 pnpm dstudio describe docs/pagos.diagram.yaml --json   # ids, kinds, names, relations, problems
 pnpm dstudio import mermaid diagrama.mmd               # Mermaid in (flowchart, class, sequence)
+pnpm dstudio import deps . --out docs/deps.diagram.yaml          # workspace packages and their dependencies
+pnpm dstudio import classes packages/core/src --out docs/classes.diagram.yaml   # TypeScript classes/interfaces (--all, --types, --max)
+pnpm dstudio import db prisma/schema.prisma --out docs/db.diagram.yaml          # Prisma or SQL DDL as an ER diagram
 pnpm dstudio export docs/pagos.diagram.yaml --format mermaid   # and out
+pnpm dstudio import plantuml diagrama.puml            # PlantUML in (class, sequence)
+pnpm dstudio export docs/pagos.diagram.yaml --format drawio    # draw.io (diagrams.net) XML
 pnpm dstudio export docs/pagos.diagram.yaml --format animated-svg   # steps as a looping SVG
 pnpm dstudio export docs/pagos.diagram.yaml --format html   # one interactive page, works offline
 pnpm dstudio render docs/pagos.diagram.yaml --embed-source  # pagos.diagram.svg: drop it on the studio to edit
 ```
 
 For Claude Code and Claude Desktop there is also an MCP server: see [docs/mcp.md](docs/mcp.md).
+To run it on the web (Cloudflare Workers, diagrams kept in a GitHub repository), see [docs/remote-mcp.md](docs/remote-mcp.md).
 To show diagrams in other pages (a `<diagram-view>` tag or an iframe), see [docs/embed.md](docs/embed.md).
 To render diagrams in GitHub Actions and get before/after images on pull requests, see [docs/ci.md](docs/ci.md).
 To let Claude Code make diagrams in another project with the CLI instead, install the skill there (after `pnpm build`):

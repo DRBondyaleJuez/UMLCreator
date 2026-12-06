@@ -9,3 +9,7 @@ playwright-report/
 .visual-diff/
 *.log
 .DS_Store
+
+# Local Cloudflare Workers settings (copy of packages/mcp-server/wrangler.example.toml).
+packages/mcp-server/wrangler.toml
+.wrangler/

@@ -5,6 +5,10 @@
  * - watches those files and pushes every change to the open studio over a WebSocket, so edits made
  *   by the CLI, an MCP client or a text editor appear on the canvas within a second.
  *
+ * With `collab: true` (`dstudio studio --collab`) it also hosts real-time collaboration: studios
+ * that open the same file join a shared room at /collab/<path> and see each other's edits and
+ * pointers. See docs/adr/0008-real-time-collaboration.md.
+ *
  * A WebSocket is a connection the browser keeps open so the server can send messages at any time,
  * instead of the page asking again and again.
  */
@@ -12,6 +16,8 @@ import { createServer, type IncomingMessage, type Server, type ServerResponse } 
 import { mkdir, readFile, readdir, rename, writeFile } from 'node:fs/promises';
 import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CollabRooms } from '@diagram/collab';
+import { readDiagram, writeDiagram } from '@diagram/core';
 import chokidar from 'chokidar';
 import { WebSocketServer, type WebSocket } from 'ws';
 
@@ -43,6 +49,8 @@ export interface StudioServerOptions {
   port?: number;
   /** Folder with the built studio; defaults to apps/studio/dist. Tests pass none (API only). */
   staticDir?: string | null;
+  /** Host real-time collaboration (a WebSocket per open file at /collab/<path>). Off by default. */
+  collab?: boolean;
 }
 
 export interface StudioServer {
@@ -92,10 +100,57 @@ function send(
   response.end(data);
 }
 
+/** Writes to a temporary file and renames it, so a reader never sees half a file. */
+async function writeAtomic(path: string, text: string) {
+  await mkdir(dirname(path), { recursive: true });
+  const temporary = `${path}.${process.pid}.tmp`;
+  await writeFile(temporary, text);
+  await rename(temporary, path);
+}
+
+/** The canonical text of a diagram file's content, or null when it can't be read as a diagram. */
+function canonicalText(text: string): string | null {
+  const result = readDiagram(text);
+  return result.ok && result.doc
+    ? writeDiagram(result.doc, { leadingComment: result.leadingComment })
+    : null;
+}
+
 /** Starts the server; resolves once it is listening. */
 export async function startStudioServer(options: StudioServerOptions): Promise<StudioServer> {
   const root = resolve(options.root);
   const staticDir = options.staticDir === undefined ? STUDIO_DIST : options.staticDir;
+
+  // Collaboration. `recent` remembers what the server itself last wrote to each file (as canonical
+  // text), so the file watcher can tell its own saves from edits made by someone else.
+  const recent = new Map<string, string[]>();
+  const remember = (path: string, text: string | null) => {
+    if (text === null) return;
+    recent.set(path, [text, ...(recent.get(path) ?? [])].slice(0, 8));
+  };
+  const rooms = options.collab
+    ? new CollabRooms({
+        async load(room) {
+          const path = inside(root, room);
+          if (!path) return null;
+          const result = readDiagram(await readFile(path, 'utf8'));
+          return result.ok && result.doc
+            ? { doc: result.doc, leadingComment: result.leadingComment }
+            : null;
+        },
+        onOpen: (room, text) => remember(room, text),
+      })
+    : null;
+
+  /** Writes a room's current content to its file, unless that content was already written. */
+  const saveRoom = async (room: string, path: string): Promise<boolean> => {
+    const text = rooms?.text(room) ?? null;
+    if (text === null) throw new Error(`Nobody has ${room} open, or its content is not valid.`);
+    if (recent.get(room)?.[0] === text) return false;
+    remember(room, text);
+    await writeAtomic(path, text);
+    return true;
+  };
 
   const handle = async (request: IncomingMessage, response: ServerResponse) => {
     const url = new URL(request.url ?? '/', 'http://localhost');
@@ -104,7 +159,12 @@ export async function startStudioServer(options: StudioServerOptions): Promise<S
         return send(
           response,
           200,
-          JSON.stringify({ name: basename(root), root, files: await listDiagrams(root) }),
+          JSON.stringify({
+            name: basename(root),
+            root,
+            files: await listDiagrams(root),
+            collab: Boolean(rooms),
+          }),
           'application/json',
         );
       }
@@ -116,12 +176,15 @@ export async function startStudioServer(options: StudioServerOptions): Promise<S
           return send(response, 200, await readFile(path, 'utf8'), 'text/yaml; charset=utf-8');
         }
         if (request.method === 'PUT') {
+          const room = url.searchParams.get('path') ?? '';
           const text = await body(request);
-          await mkdir(dirname(path), { recursive: true });
-          // Write to a temporary file and rename it, so a reader never sees half a file.
-          const temporary = `${path}.${process.pid}.tmp`;
-          await writeFile(temporary, text);
-          await rename(temporary, path);
+          // A studio in a collaborative room saves the room's content, not its own copy of the
+          // text: all copies are the same, and several people saving at once write the file once.
+          if (rooms?.has(room) && request.headers['x-collab-save']) {
+            await saveRoom(room, path);
+            return send(response, 204, '');
+          }
+          await writeAtomic(path, text);
           return send(response, 204, '');
         }
         return send(response, 405, 'Use GET or PUT.');
@@ -146,7 +209,33 @@ export async function startStudioServer(options: StudioServerOptions): Promise<S
   };
 
   const server: Server = createServer((request, response) => void handle(request, response));
-  const sockets = new WebSocketServer({ server, path: '/api/watch' });
+  // Two kinds of WebSocket share this server, told apart by their path: /api/watch pushes file
+  // changes to every studio, /collab/<file> joins a shared room.
+  const sockets = new WebSocketServer({ noServer: true });
+  const collabSockets = new WebSocketServer({ noServer: true });
+  server.on('upgrade', (request, socket, head) => {
+    const { pathname } = new URL(request.url ?? '/', 'http://localhost');
+    if (pathname === '/api/watch') {
+      sockets.handleUpgrade(request, socket, head, (ws) => sockets.emit('connection', ws, request));
+    } else if (rooms && pathname.startsWith('/collab/')) {
+      const room = decodeURIComponent(pathname.slice('/collab/'.length));
+      if (!inside(root, room)) {
+        socket.destroy();
+        return;
+      }
+      collabSockets.handleUpgrade(request, socket, head, (ws) => {
+        const joined = rooms.connect(room, {
+          send: (data) => ws.readyState === ws.OPEN && ws.send(data),
+          close: () => ws.close(),
+        });
+        ws.on('message', (data) => joined.message(new Uint8Array(data as Buffer)));
+        ws.on('close', () => joined.close());
+        ws.on('error', () => joined.close());
+      });
+    } else {
+      socket.destroy();
+    }
+  });
   const broadcast = (event: WorkspaceEvent) => {
     const message = JSON.stringify(event);
     sockets.clients.forEach((client: WebSocket) => {
@@ -172,7 +261,20 @@ export async function startStudioServer(options: StudioServerOptions): Promise<S
   watcher.on('change', async (path) => {
     if (!DIAGRAM_FILE.test(path)) return;
     const text = await readFile(path, 'utf8').catch(() => null);
-    if (text !== null) broadcast({ type: 'changed', path: toRelative(path), text });
+    if (text === null) return;
+    const relativePath = toRelative(path);
+    if (rooms?.has(relativePath)) {
+      // Collaborating: the shared room is the live copy. Our own saves are ignored; a change by
+      // someone else (an agent, a text editor) is merged into the room, and the studios get it
+      // through the room, not as a "changed" event that would ask them to reload.
+      const canonical = canonicalText(text);
+      if (canonical !== null && !recent.get(relativePath)?.includes(canonical)) {
+        remember(relativePath, canonical);
+        rooms.applyDisk(relativePath, text);
+      }
+      return;
+    }
+    broadcast({ type: 'changed', path: relativePath, text });
   });
   await new Promise<void>((done) => watcher.on('ready', () => done()));
 
@@ -188,7 +290,10 @@ export async function startStudioServer(options: StudioServerOptions): Promise<S
     async close() {
       await watcher.close();
       sockets.clients.forEach((client: WebSocket) => client.terminate());
+      collabSockets.clients.forEach((client: WebSocket) => client.terminate());
+      rooms?.close();
       await new Promise<void>((done) => sockets.close(() => done()));
+      await new Promise<void>((done) => collabSockets.close(() => done()));
       await new Promise<void>((done) => server.close(() => done()));
     },
   };

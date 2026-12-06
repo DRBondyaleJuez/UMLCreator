@@ -54,6 +54,8 @@ import {
   PREVIOUS_KEYS,
   useFullscreen,
 } from '../components/Presentation.js';
+import { PeerLayer } from '../collab/PeerLayer.js';
+import { setLocalPointer } from '../collab/session.js';
 import { StepPlayer } from '../components/StepPlayer.js';
 import { TraceBar } from '../components/TraceBar.js';
 import { currentStep, studioStore, useStudio } from '../store.js';
@@ -302,6 +304,7 @@ function Canvas() {
   const layoutRef = useRef(layout);
   layoutRef.current = layout;
   const wrapper = useRef<HTMLDivElement>(null);
+  const pointerFrame = useRef<number | null>(null);
   const fit = useCallback(
     (ids?: ReadonlySet<string>, duration = 0) => {
       const current = layoutRef.current;
@@ -597,6 +600,16 @@ function Canvas() {
           }
         }}
         onDrop={onDrop}
+        // Collaboration: share where the pointer is, in diagram coordinates (a no-op when alone).
+        onPointerMove={(event) => {
+          if (pointerFrame.current !== null) return;
+          const { clientX, clientY } = event;
+          pointerFrame.current = requestAnimationFrame(() => {
+            pointerFrame.current = null;
+            setLocalPointer(flow.screenToFlowPosition({ x: clientX, y: clientY }));
+          });
+        }}
+        onPointerLeave={() => setLocalPointer(null)}
       >
         {/* Arrowhead definitions, shared by every line on the canvas. */}
         <svg className="ds-marker-defs" aria-hidden="true">
@@ -663,6 +676,7 @@ function Canvas() {
         >
           {!presenting && <Background variant={BackgroundVariant.Dots} gap={16} size={1} />}
           <ViewportPortal>
+            <PeerLayer layout={layout ?? null} />
             {extras && (
               <svg className="ds-extras" width="1" height="1" aria-hidden="true">
                 <g dangerouslySetInnerHTML={{ __html: extras }} />

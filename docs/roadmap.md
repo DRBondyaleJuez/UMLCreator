@@ -657,7 +657,7 @@ Create apps/site: a static site (Vite) that hosts the read-only viewer at /view?
 
 Pick these in any order once v1.0 works.
 
-### [ ] 8.1 MCP App: live diagrams inside Claude
+### [x] 8.1 MCP App: live diagrams inside Claude
 
 **Done when:** in Claude Desktop, `show_diagram` shows a live, pannable diagram in the conversation.
 
@@ -667,7 +667,7 @@ Add MCP Apps support to packages/mcp-server using @modelcontextprotocol/ext-apps
 
 **Commit:** `feat(mcp): render diagrams inline as an MCP App`
 
-### [ ] 8.2 Remote MCP server
+### [x] 8.2 Remote MCP server
 
 **Done when:** it deploys to a serverless host and connects as a custom connector.
 
@@ -677,7 +677,7 @@ Add a Streamable HTTP transport to packages/mcp-server, following the latest MCP
 
 **Commit:** `feat(mcp): add remote Streamable HTTP transport`
 
-### [ ] 8.3 Code-to-diagram importers
+### [x] 8.3 Code-to-diagram importers
 
 **Done when:** `dstudio import` produces dependency, class and ER diagrams for this repo.
 
@@ -687,7 +687,7 @@ Add `dstudio import deps|classes|db <path>`: deps uses package.json workspaces a
 
 **Commit:** `feat(import): generate diagrams from source code`
 
-### [ ] 8.4 Interop: PlantUML and draw.io
+### [x] 8.4 Interop: PlantUML and draw.io
 
 **Done when:** PlantUML class and sequence diagrams import, and a diagram exports to a .drawio file that opens in draw.io.
 
@@ -697,7 +697,7 @@ Add `dstudio import plantuml <file>` for class and sequence diagrams, and `dstud
 
 **Commit:** `feat(interop): add PlantUML import and draw.io export`
 
-### [ ] 8.5 Real-time collaboration (optional)
+### [x] 8.5 Real-time collaboration (optional)
 
 **Done when:** two browser windows edit the same diagram without conflicts.
 

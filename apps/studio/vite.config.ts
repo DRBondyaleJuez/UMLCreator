@@ -18,5 +18,5 @@ export default defineConfig({
     proxy: { '/api': { target: 'http://127.0.0.1:4321', ws: true } },
   },
   // ELK, the layout engine, is about 1.5 MB on its own; don't warn about the bundle size.
-  build: { chunkSizeWarningLimit: 2500 },
+  build: { chunkSizeWarningLimit: 3000 },
 });

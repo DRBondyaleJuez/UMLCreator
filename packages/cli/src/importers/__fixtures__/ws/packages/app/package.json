@@ -1,0 +1,11 @@
+{
+  "name": "@tienda/app",
+  "description": "La aplicación web.",
+  "dependencies": {
+    "@tienda/nucleo": "workspace:*",
+    "left-pad": "1.0.0"
+  },
+  "devDependencies": {
+    "@tienda/extra": "workspace:*"
+  }
+}
