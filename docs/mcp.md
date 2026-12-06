@@ -46,6 +46,11 @@ Add this to `claude_desktop_config.json` (Settings → Developer → Edit config
 }
 ```
 
+## On the web
+
+The same tools can run as a remote server (Streamable HTTP, diagrams in a GitHub repository,
+OAuth sign-in): see [remote-mcp.md](remote-mcp.md).
+
 ## While developing this repo
 
 `pnpm mcp --root examples` runs the server from source. To try tools by hand, use the MCP

@@ -667,7 +667,7 @@ Add MCP Apps support to packages/mcp-server using @modelcontextprotocol/ext-apps
 
 **Commit:** `feat(mcp): render diagrams inline as an MCP App`
 
-### [ ] 8.2 Remote MCP server
+### [x] 8.2 Remote MCP server
 
 **Done when:** it deploys to a serverless host and connects as a custom connector.
 

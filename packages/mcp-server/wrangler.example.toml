@@ -1,0 +1,22 @@
+# Cloudflare Workers settings for the remote MCP server. Copy to wrangler.toml, fill in, then
+# `npx wrangler deploy` from this folder (after `pnpm build` at the repo root). Steps and choices:
+# docs/remote-mcp.md. Secrets (GITHUB_TOKEN, API_TOKENS) go in with `npx wrangler secret put NAME`,
+# never in this file.
+name = "diagram-studio-mcp"
+main = "src/worker.ts"
+compatibility_date = "2025-06-01"
+
+[vars]
+GITHUB_REPOSITORY = "your-user/your-repo"
+GITHUB_BRANCH = "main"
+# Only diagrams under this folder (optional).
+DIAGRAM_FOLDER = "docs/diagrams"
+
+# Sign-in, option A: OAuth (for Claude custom connectors). The issuer of your OAuth provider.
+AUTH_ISSUER = "https://your-tenant.example-auth.com/"
+# AUTH_JWKS_URL = "https://your-tenant.example-auth.com/.well-known/jwks.json"
+# AUTH_SCOPES = "diagrams"
+# PUBLIC_URL = "https://diagram-studio-mcp.your-account.workers.dev/mcp"
+
+# Sign-in, option B: fixed bearer tokens. Remove AUTH_ISSUER and run
+#   npx wrangler secret put API_TOKENS

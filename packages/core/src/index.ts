@@ -29,3 +29,22 @@ export {
   utf8Decode,
   utf8Encode,
 } from './embedded.js';
+export {
+  AgentError,
+  applyOpsToText,
+  checkDiagramType,
+  describeDiagram,
+  isDiagramFileName,
+  listTypes,
+  newDiagram,
+  parseDiagramText,
+  parseOpsJson,
+  schemaFor,
+} from './agent.js';
+export type {
+  DiagramSummary,
+  NewDiagramOptions,
+  OpsResult,
+  ParsedDiagram,
+  TypeSummary,
+} from './agent.js';

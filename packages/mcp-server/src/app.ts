@@ -11,8 +11,7 @@
  * - `explain_element`: what one element or relation is and what it connects to; the view calls
  *   it when the reader clicks, and the model may call it too.
  */
-import { loadDiagram } from '@diagram/cli';
-import type { DiagramDocument } from '@diagram/core';
+import type { DiagramDocument, Issue } from '@diagram/core';
 import { viewerCss, viewerData } from '@diagram/embed';
 import {
   RESOURCE_MIME_TYPE,
@@ -20,11 +19,10 @@ import {
   registerAppTool,
 } from '@modelcontextprotocol/ext-apps/server';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
 import type { ElementDetails, RelatedItem, ShowTarget } from './appProtocol.js';
 import { APP_VIEW_SCRIPT } from './appView.generated.js';
-import type { Workspace } from './workspace.js';
+import type { Guard } from './toolResult.js';
 
 export const VIEWER_URI = 'ui://diagram-studio/viewer.html';
 
@@ -119,10 +117,11 @@ export function elementDetails(doc: DiagramDocument, path: string, id: string): 
   };
 }
 
-type Guard = (body: () => Promise<CallToolResult>) => Promise<CallToolResult>;
+/** Reads a diagram by path; throws an AgentError when it can't. */
+export type DiagramLoader = (path: string) => Promise<{ doc: DiagramDocument; issues: Issue[] }>;
 
 /** Registers the viewer resource and the tools around it on `server`. */
-export function registerDiagramApp(server: McpServer, workspace: Workspace, guarded: Guard): void {
+export function registerDiagramApp(server: McpServer, load: DiagramLoader, guarded: Guard): void {
   registerAppResource(
     server,
     'Diagram viewer',
@@ -160,7 +159,7 @@ export function registerDiagramApp(server: McpServer, workspace: Workspace, guar
     },
     async ({ path, step, theme, view }) =>
       guarded(async () => {
-        const { doc, issues } = await loadDiagram(workspace.resolve(path));
+        const { doc, issues } = await load(path);
         const target: ShowTarget = {
           path,
           ...(step !== undefined ? { step } : {}),
@@ -194,7 +193,7 @@ export function registerDiagramApp(server: McpServer, workspace: Workspace, guar
     },
     async ({ path, theme, view }) =>
       guarded(async () => {
-        const { doc } = await loadDiagram(workspace.resolve(path));
+        const { doc } = await load(path);
         const data = await viewerData(doc, {
           ...(theme ? { theme } : {}),
           ...(view ? { view } : {}),
@@ -219,7 +218,7 @@ export function registerDiagramApp(server: McpServer, workspace: Workspace, guar
     },
     async ({ path, id }) =>
       guarded(async () => {
-        const { doc } = await loadDiagram(workspace.resolve(path));
+        const { doc } = await load(path);
         const details = elementDetails(doc, path, id);
         return {
           content: [{ type: 'text', text: JSON.stringify(details, null, 2) }],

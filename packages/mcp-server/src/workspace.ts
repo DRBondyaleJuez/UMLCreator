@@ -4,7 +4,7 @@
  */
 import { readdir } from 'node:fs/promises';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
-import { AgentError } from '@diagram/cli';
+import { AgentError } from '@diagram/core';
 
 export const DIAGRAM_FILE = /\.diagram\.ya?ml$/i;
 const SKIPPED = new Set(['node_modules', 'dist', 'coverage', '.git']);

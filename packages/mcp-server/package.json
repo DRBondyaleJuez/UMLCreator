@@ -17,6 +17,7 @@
     "dist"
   ],
   "dependencies": {
+    "@cfworker/json-schema": "4.1.8",
     "@diagram/cli": "workspace:^",
     "@diagram/core": "workspace:*",
     "@diagram/embed": "workspace:*",
@@ -24,6 +25,7 @@
     "@diagram/render": "workspace:*",
     "@modelcontextprotocol/ext-apps": "1.7.5",
     "@modelcontextprotocol/sdk": "1.32.2",
+    "jose": "6.3.0",
     "zod": "3.25.76"
   },
   "scripts": {

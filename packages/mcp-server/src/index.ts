@@ -1,2 +1,13 @@
 export { createServer, htmlPage, SERVER_NAME, SERVER_VERSION } from './server.js';
 export { DIAGRAM_FILE, Workspace } from './workspace.js';
+export { authenticate, resourceMetadata, resourceMetadataUrl } from './auth.js';
+export type { AuthConfig, AuthResult } from './auth.js';
+export { FolderStore } from './folderStore.js';
+export { GitHubStore } from './githubStore.js';
+export type { GitHubStoreOptions } from './githubStore.js';
+export { createRemoteHandler, createRemoteServer, MCP_PATH } from './remote.js';
+export type { RemoteOptions } from './remote.js';
+export { checkStorePath, MemoryStore } from './store.js';
+export type { DiagramStore, StoredFile, WriteOptions } from './store.js';
+export { optionsFromEnv } from './worker.js';
+export type { Env } from './worker.js';

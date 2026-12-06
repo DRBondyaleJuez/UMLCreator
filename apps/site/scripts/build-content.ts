@@ -26,6 +26,7 @@ export const DOCS = [
   { source: 'docs/embed.md', page: 'embed.html', title: 'Embedding' },
   { source: 'docs/ci.md', page: 'ci.html', title: 'CI and pull requests' },
   { source: 'docs/mcp.md', page: 'mcp.html', title: 'MCP server' },
+  { source: 'docs/remote-mcp.md', page: 'remote-mcp.html', title: 'Remote MCP server' },
 ] as const;
 
 export interface GalleryEntry {
