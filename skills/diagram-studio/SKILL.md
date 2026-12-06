@@ -35,12 +35,19 @@ All commands accept `--json`; use it, and read the output.
 | `dstudio validate <file> --json`                            | problems only; exit code 1 when there are errors            |
 | `dstudio render <file> --format png --out <png>`            | draws the diagram so you can look at it                     |
 | `dstudio import mermaid <file> --json`                      | Mermaid (.mmd or .md) to .diagram.yaml; lists skipped lines |
+| `dstudio import deps <root> --out <file> --json`            | workspace packages and dependencies as a package diagram    |
+| `dstudio import classes <path> --out <file> --json`         | TypeScript classes/interfaces/enums as a class diagram      |
+| `dstudio import db <file.prisma> --out <file>`              | Prisma schema or SQL DDL (.sql) as an ER diagram            |
 | `dstudio export <file> --format mermaid`                    | prints the diagram as Mermaid (for Markdown on GitHub)      |
 | `dstudio import plantuml <file> --json`                     | PlantUML class or sequence (.puml); lists skipped lines     |
 | `dstudio export <file> --format drawio --json`              | writes `<name>.drawio`: draw.io XML, one cell per item      |
 | `dstudio export <file> --format animated-svg --json`        | writes `<name>.animated.svg`, the steps playing in a loop   |
 | `dstudio export <file> --format html --json`                | writes `<name>.html`: zoom, steps, tooltips; works offline  |
 | `dstudio render <file> --embed-source --json`               | writes `<name>.diagram.svg`, an image that carries the file |
+
+The three code importers update `--out` in place when it exists: pins, steps and descriptions are kept
+for elements that are still in the code; elements that are gone are removed. `classes` shows exported
+declarations only and at most 40 boxes (`--all`, `--types`, `--max <n>`, `--members <n>`).
 
 The file format is documented in `docs/format.md` of the Diagram Studio repo.
 

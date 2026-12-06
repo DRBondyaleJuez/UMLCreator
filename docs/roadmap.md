@@ -677,7 +677,7 @@ Add a Streamable HTTP transport to packages/mcp-server, following the latest MCP
 
 **Commit:** `feat(mcp): add remote Streamable HTTP transport`
 
-### [ ] 8.3 Code-to-diagram importers
+### [x] 8.3 Code-to-diagram importers
 
 **Done when:** `dstudio import` produces dependency, class and ER diagrams for this repo.
 
@@ -687,7 +687,7 @@ Add `dstudio import deps|classes|db <path>`: deps uses package.json workspaces a
 
 **Commit:** `feat(import): generate diagrams from source code`
 
-### [ ] 8.4 Interop: PlantUML and draw.io
+### [x] 8.4 Interop: PlantUML and draw.io
 
 **Done when:** PlantUML class and sequence diagrams import, and a diagram exports to a .drawio file that opens in draw.io.
 

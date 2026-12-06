@@ -1,0 +1,2 @@
+packages:
+  - 'packages/*' # todos los paquetes

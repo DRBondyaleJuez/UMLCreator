@@ -1,0 +1,54 @@
+// Esquema de la tienda
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum EstadoPedido {
+  PENDIENTE
+  ENVIADO
+}
+
+model Cliente {
+  id      Int      @id @default(autoincrement())
+  nombre  String
+  email   String   @unique
+  pedidos Pedido[]
+  perfil  Perfil?
+}
+
+model Perfil {
+  id        Int     @id
+  clienteId Int     @unique
+  cliente   Cliente @relation(fields: [clienteId], references: [id])
+  biografia String?
+}
+
+model Pedido {
+  id        Int          @id @default(autoincrement())
+  clienteId Int
+  cliente   Cliente      @relation(fields: [clienteId], references: [id])
+  estado    EstadoPedido @default(PENDIENTE)
+  items     ItemPedido[]
+}
+
+model Producto {
+  id        Int          @id
+  nombre    String
+  items     ItemPedido[]
+  etiquetas Etiqueta[]
+}
+
+model Etiqueta {
+  id        Int        @id
+  productos Producto[]
+}
+
+model ItemPedido {
+  pedidoId   Int
+  productoId Int
+  cantidad   Int
+  pedido     Pedido   @relation(fields: [pedidoId], references: [id])
+  producto   Producto @relation(fields: [productoId], references: [id])
+
+  @@id([pedidoId, productoId])
+}

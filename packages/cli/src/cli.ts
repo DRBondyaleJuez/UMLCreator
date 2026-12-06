@@ -31,6 +31,7 @@ import {
 } from './agent.js';
 import { diffComment, findDiagrams, renderChanges, renderFiles } from './ci.js';
 import { exportDrawio } from './drawio.js';
+import { registerCodeImports } from './importers/command.js';
 import {
   exportMermaidFile,
   importMermaidFile,
@@ -609,6 +610,16 @@ export function createProgram(io: CliIo, setExit: (code: number) => void): Comma
         setExit(reportError(io, error, flags.json));
       }
     });
+
+  registerCodeImports(importCommand, {
+    cwd: io.cwd,
+    stdout: io.stdout,
+    stderr: io.stderr,
+    setExit,
+    reportError: (error, json) => reportError(io, error, json),
+    formatIssue,
+    diagramErrorsCode: EXIT.diagramErrors,
+  });
 
   program
     .command('export')

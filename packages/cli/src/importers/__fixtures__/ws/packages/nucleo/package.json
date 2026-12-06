@@ -1,0 +1,7 @@
+{
+  "name": "@tienda/nucleo",
+  "description": "Núcleo de la tienda: pedidos y precios.",
+  "dependencies": {
+    "@tienda/utiles": "workspace:*"
+  }
+}

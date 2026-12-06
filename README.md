@@ -51,6 +51,9 @@ pnpm dstudio new docs/pagos.diagram.yaml --type class --title "Pagos"
 pnpm dstudio ops docs/pagos.diagram.yaml --ops '[{"op":"addElement","element":{"id":"pago","kind":"class","name":"Pago"}}]'
 pnpm dstudio describe docs/pagos.diagram.yaml --json   # ids, kinds, names, relations, problems
 pnpm dstudio import mermaid diagrama.mmd               # Mermaid in (flowchart, class, sequence)
+pnpm dstudio import deps . --out docs/deps.diagram.yaml          # workspace packages and their dependencies
+pnpm dstudio import classes packages/core/src --out docs/classes.diagram.yaml   # TypeScript classes/interfaces (--all, --types, --max)
+pnpm dstudio import db prisma/schema.prisma --out docs/db.diagram.yaml          # Prisma or SQL DDL as an ER diagram
 pnpm dstudio export docs/pagos.diagram.yaml --format mermaid   # and out
 pnpm dstudio import plantuml diagrama.puml            # PlantUML in (class, sequence)
 pnpm dstudio export docs/pagos.diagram.yaml --format drawio    # draw.io (diagrams.net) XML
