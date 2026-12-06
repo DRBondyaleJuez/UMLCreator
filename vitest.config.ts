@@ -11,7 +11,11 @@ export default defineConfig({
     alias: [{ find: /^@diagram\/([a-z-]+)$/, replacement: `${packagesDir}$1/src/index.ts` }],
   },
   test: {
-    include: ['packages/*/src/**/*.test.ts', 'apps/*/src/**/*.test.{ts,tsx}'],
+    include: [
+      'packages/*/src/**/*.test.ts',
+      'packages/*/browser/**/*.test.ts',
+      'apps/*/src/**/*.test.{ts,tsx}',
+    ],
     environment: 'node',
     // `pnpm bench` runs *.bench.ts files (speed measurements, not pass/fail tests).
     benchmark: { include: ['packages/*/src/**/*.bench.ts'] },

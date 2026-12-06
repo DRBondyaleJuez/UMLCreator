@@ -1,5 +1,7 @@
 import { useRef } from 'react';
 import { relayoutOps } from '../editing/arrange.js';
+import { PanelToggles } from '../layout/PanelControls.js';
+import { ExportMenu } from './ExportMenu.js';
 import { studioStore, useStudio, type SaveState } from '../store.js';
 import {
   canOpenFolder,
@@ -83,6 +85,14 @@ export function Toolbar() {
       >
         Re-layout
       </button>
+      <button
+        disabled={!hasDoc}
+        title="Present the diagram full screen, one step at a time (P)"
+        onClick={() => studioStore.getState().setPresenting(true)}
+      >
+        ▶ Present
+      </button>
+      <ExportMenu />
       <span className="spacer" />
       {path && (
         <span className={`save-state ${saveState}`} title={SAVE_STATE_HELP[saveState]}>
@@ -107,6 +117,8 @@ export function Toolbar() {
       >
         {backend && !backend.canWriteInPlace ? 'Download' : 'Save'}
       </button>
+      <span className="divider" />
+      <PanelToggles />
     </header>
   );
 }

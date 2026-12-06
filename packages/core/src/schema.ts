@@ -52,12 +52,33 @@ export const LayoutSchema = z
   })
   .strict();
 
+export const FLOW_DIRECTIONS = ['forward', 'backward'] as const;
+export const ANIMATION_SPEEDS = ['slow', 'normal', 'fast'] as const;
+
+/**
+ * Animation of one relation, always on: dashes moving along the line (`flow`, from `from` to `to`
+ * when forward) and/or a gentle `pulse`. Plain CSS, so exported SVGs animate without scripts.
+ */
+export const AnimateSchema = z
+  .object({
+    flow: z.enum(FLOW_DIRECTIONS).optional(),
+    speed: z.enum(ANIMATION_SPEEDS).optional(),
+    pulse: z.boolean().optional(),
+  })
+  .strict();
+
 /** One frame of an optional storyboard: what to show, hide and highlight, in order. */
 export const StepSchema = z
   .object({
     show: z.array(RefSchema).optional(),
     hide: z.array(RefSchema).optional(),
     highlight: z.array(RefSchema).optional(),
+    /** Highlight the shortest chain of relations between two elements, flowing from → to. */
+    highlightPath: z.object({ from: RefSchema, to: RefSchema }).strict().optional(),
+    /** Relations whose dashes move during this step. */
+    flow: z.array(RefSchema).optional(),
+    /** Elements or relations that pulse during this step. */
+    pulse: z.array(RefSchema).optional(),
     note: z.string().optional(),
   })
   .strict();
@@ -98,6 +119,7 @@ export const FlowchartRelationSchema = z
     to: RefSchema,
     /** Branch label on edges leaving a decision, e.g. "Sí" / "No". */
     label: z.string().optional(),
+    animate: AnimateSchema.optional(),
     description: z.string().optional(),
   })
   .strict();
@@ -160,6 +182,7 @@ export const ClassRelationSchema = z
     to: RefSchema,
     label: z.string().optional(),
     multiplicity: MultiplicitySchema.optional(),
+    animate: AnimateSchema.optional(),
     description: z.string().optional(),
   })
   .strict();
@@ -206,6 +229,7 @@ function relationSchema<K extends Kinds, E extends z.ZodRawShape>(kinds: K, extr
       to: RefSchema,
       label: z.string().optional(),
       ...extra,
+      animate: AnimateSchema.optional(),
       description: z.string().optional(),
     })
     .strict();
@@ -487,6 +511,9 @@ export type Point = z.infer<typeof PointSchema>;
 export type Style = z.infer<typeof StyleSchema>;
 export type Layout = z.infer<typeof LayoutSchema>;
 export type Step = z.infer<typeof StepSchema>;
+export type FlowDirection = (typeof FLOW_DIRECTIONS)[number];
+export type AnimationSpeed = (typeof ANIMATION_SPEEDS)[number];
+export type Animate = z.infer<typeof AnimateSchema>;
 export type Multiplicity = z.infer<typeof MultiplicitySchema>;
 
 export type FlowchartElement = z.infer<typeof FlowchartElementSchema>;

@@ -1,0 +1,25 @@
+{
+  "name": "@diagram/site",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The hosted site: the gallery, /view and /embed for any diagram, the docs, and the <diagram-view> script.",
+  "type": "module",
+  "scripts": {
+    "content": "tsx --tsconfig tsconfig.json scripts/build-content.ts",
+    "dev": "pnpm content && vite",
+    "build": "pnpm content && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@diagram/core": "workspace:*",
+    "@diagram/embed": "workspace:*",
+    "@diagram/layout": "workspace:*",
+    "@diagram/render": "workspace:*"
+  },
+  "devDependencies": {
+    "marked": "15.0.4",
+    "tsx": "4.19.2",
+    "vite": "5.4.11"
+  }
+}

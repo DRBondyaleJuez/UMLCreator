@@ -16,6 +16,7 @@ import {
   type TimelineDocument,
 } from './schema.js';
 import { schemaIssues } from './schemaIssues.js';
+import { shortestPath } from './paths.js';
 import { closest } from './suggest.js';
 
 const mean = (match: string | undefined) => (match ? ` Did you mean '${match}'?` : '');
@@ -200,20 +201,64 @@ function checkRelations(doc: DiagramDocument): Issue[] {
 
 function checkSteps(doc: DiagramDocument): Issue[] {
   const issues: Issue[] = [];
-  const ids = [...doc.elements.map((el) => el.id), ...doc.relations.map((rel) => rel.id)];
+  const elementIds = doc.elements.map((el) => el.id);
+  const relationIds = doc.relations.map((rel) => rel.id);
+  const ids = [...elementIds, ...relationIds];
   const known = new Set(ids);
+  const relations = new Set(relationIds);
+  const verbs = {
+    show: 'shows',
+    hide: 'hides',
+    highlight: 'highlights',
+    flow: 'flows',
+    pulse: 'pulses',
+  } as const;
   (doc.steps ?? []).forEach((step, i) => {
-    for (const list of ['show', 'hide', 'highlight'] as const) {
+    for (const list of ['show', 'hide', 'highlight', 'flow', 'pulse'] as const) {
       (step[list] ?? []).forEach((ref, j) => {
-        if (known.has(ref)) return;
-        const match = closest(ref, ids);
-        issues.push({
-          severity: 'error',
-          code: 'unknown-reference',
-          path: formatPath(['steps', i, list, j]),
-          message: `step ${i + 1} ${list}s '${ref}', which is not an element or relation in this diagram.${mean(match)}`,
-          fix: match ? `Replace it with '${match}'.` : `Remove '${ref}' from steps[${i}].${list}.`,
-        });
+        const path = formatPath(['steps', i, list, j]);
+        if (!known.has(ref)) {
+          const match = closest(ref, ids);
+          issues.push({
+            severity: 'error',
+            code: 'unknown-reference',
+            path,
+            message: `step ${i + 1} ${verbs[list]} '${ref}', which is not an element or relation in this diagram.${mean(match)}`,
+            fix: match
+              ? `Replace it with '${match}'.`
+              : `Remove '${ref}' from steps[${i}].${list}.`,
+          });
+        } else if (list === 'flow' && !relations.has(ref)) {
+          issues.push({
+            severity: 'error',
+            code: 'invalid-step',
+            path,
+            message: `step ${i + 1} flows '${ref}', which is an element; only relations (lines) can flow.`,
+            fix: `Use one of its relations, or move '${ref}' to steps[${i}].pulse.`,
+          });
+        }
+      });
+    }
+    const route = step.highlightPath;
+    if (!route) return;
+    const ends = (['from', 'to'] as const).filter((end) => !elementIds.includes(route[end]));
+    for (const end of ends) {
+      const match = closest(route[end], elementIds);
+      issues.push({
+        severity: 'error',
+        code: 'unknown-reference',
+        path: formatPath(['steps', i, 'highlightPath', end]),
+        message: `step ${i + 1} traces a path ${end} '${route[end]}', which is not an element in this diagram.${mean(match)}`,
+        fix: match ? `Replace it with '${match}'.` : 'Use the ids of two elements.',
+      });
+    }
+    if (ends.length === 0 && !shortestPath(doc, route.from, route.to)) {
+      issues.push({
+        severity: 'warning',
+        code: 'no-path',
+        path: formatPath(['steps', i, 'highlightPath']),
+        message: `step ${i + 1} traces a path from '${route.from}' to '${route.to}', but no chain of relations connects them, so nothing is highlighted.`,
+        fix: 'Pick two elements that are connected, or add the missing relation.',
       });
     }
   });

@@ -11,3 +11,19 @@ export type { ReadDiagramResult, WriteDiagramOptions } from './yaml.js';
 export { C4_BOUNDARY_KIND, c4View, c4Zoomable } from './c4.js';
 export { exportMermaid, importMermaid, mermaidBlocks } from './mermaid.js';
 export type { MermaidImport, MermaidImportOptions } from './mermaid.js';
+export { addPath, contextIds, stepFromSelection, stepLook, stepStates } from './steps.js';
+export type { FlowEffect, StepLook, StepState } from './steps.js';
+export { shortestPath } from './paths.js';
+export type { TracedPath } from './paths.js';
+export {
+  base64Decode,
+  base64Encode,
+  pngWithSource,
+  SOURCE_KEYWORD,
+  sourceFromImage,
+  sourceFromPng,
+  sourceFromSvg,
+  svgWithSource,
+  utf8Decode,
+  utf8Encode,
+} from './embedded.js';

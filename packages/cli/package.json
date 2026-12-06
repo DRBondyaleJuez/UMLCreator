@@ -18,6 +18,7 @@
   ],
   "dependencies": {
     "@diagram/core": "workspace:*",
+    "@diagram/embed": "workspace:*",
     "@diagram/layout": "workspace:*",
     "@diagram/render": "workspace:*",
     "@expo-google-fonts/inter": "0.2.3",

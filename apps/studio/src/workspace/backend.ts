@@ -57,8 +57,8 @@ export function memoryBackend(
 }
 
 /** Offers `text` as a file download named after the last part of `path`. */
-export function downloadText(path: string, text: string): void {
-  const blob = new Blob([text], { type: 'text/yaml;charset=utf-8' });
+export function downloadText(path: string, text: string, type = 'text/yaml'): void {
+  const blob = new Blob([text], { type: `${type};charset=utf-8` });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;

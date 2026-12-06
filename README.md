@@ -27,19 +27,21 @@ pnpm bench        # time the auto-layout on bigger graphs
 
 From the repo root, `pnpm dstudio` runs the CLI straight from source:
 
-````sh
+```sh
 pnpm dstudio validate examples/*.diagram.yaml          # list issues with fixes; exit 1 on errors
 pnpm dstudio render examples/class-tienda-pedidos.diagram.yaml             # writes examples/class-tienda-pedidos.svg
 pnpm dstudio render examples/flowchart-devolucion.diagram.yaml --out proceso.png --theme dark
 pnpm dstudio render --help                             # every option
-```n
+```
+
 To edit a folder of diagrams in the studio with **live reload** (changes made by the CLI, an agent or a
 text editor appear on the canvas within a second), build once and run:
 
 ```sh
 pnpm build
 pnpm dstudio studio docs/diagrams      # then open http://127.0.0.1:4321
-```n
+```
+
 Commands for agents (and scripts) that change diagrams without writing YAML:
 
 ```sh
@@ -50,18 +52,32 @@ pnpm dstudio ops docs/pagos.diagram.yaml --ops '[{"op":"addElement","element":{"
 pnpm dstudio describe docs/pagos.diagram.yaml --json   # ids, kinds, names, relations, problems
 pnpm dstudio import mermaid diagrama.mmd               # Mermaid in (flowchart, class, sequence)
 pnpm dstudio export docs/pagos.diagram.yaml --format mermaid   # and out
-````
+pnpm dstudio export docs/pagos.diagram.yaml --format animated-svg   # steps as a looping SVG
+pnpm dstudio export docs/pagos.diagram.yaml --format html   # one interactive page, works offline
+pnpm dstudio render docs/pagos.diagram.yaml --embed-source  # pagos.diagram.svg: drop it on the studio to edit
+```
 
 For Claude Code and Claude Desktop there is also an MCP server: see [docs/mcp.md](docs/mcp.md).
+To show diagrams in other pages (a `<diagram-view>` tag or an iframe), see [docs/embed.md](docs/embed.md).
+To render diagrams in GitHub Actions and get before/after images on pull requests, see [docs/ci.md](docs/ci.md).
 To let Claude Code make diagrams in another project with the CLI instead, install the skill there (after `pnpm build`):
 
-````sh
+```sh
 pnpm dstudio install-skill --dir C:/path/to/project/.claude/skills
-```n
+```
+
 Every command takes `--json` for machine-readable output. Exit codes: `0` success, `1` the diagram
 has errors, `2` a file couldn't be read or written or the command line was wrong. PNGs are drawn
 with [resvg](https://github.com/linebender/resvg) and the embedded Inter font, so they look the same
 on every machine.
+
+## The hosted site
+
+[drbondyalejuez.github.io/UMLCreator](https://drbondyalejuez.github.io/UMLCreator/) shows the
+example gallery and these docs, and opens any diagram on the web by its address: share
+`https://drbondyalejuez.github.io/UMLCreator/view/?src=<https address of a .diagram.yaml>` (a
+GitHub file page or raw URL works). It is built from `apps/site` and published to GitHub Pages
+on every push to main (`.github/workflows/site.yml`); `pnpm dev:site` runs it locally.
 
 ## Repository layout
 
@@ -74,6 +90,7 @@ on every machine.
 | `packages/mcp-server` | MCP server exposing diagram tools to AI agents                    |
 | `packages/embed`      | Read-only viewer (web component, iframe)                          |
 | `apps/studio`         | The editor (Vite + React)                                         |
+| `apps/site`           | Hosted site: gallery, `/view`, `/embed`, docs, `diagram-view.js`  |
 | `examples/`           | One example `.diagram.yaml` per diagram type                      |
 | `docs/`               | Brief, roadmap, file format, decisions (ADRs), reference examples |
 
@@ -92,4 +109,3 @@ on every machine.
 | `.prettierrc.json`         | Code formatting style (Prettier).                                                                   |
 | `.gitattributes`           | Forces LF line endings, so files are byte-identical on Windows, macOS and Linux.                    |
 | `.editorconfig`            | Basic editor settings (UTF-8, LF, 2-space indent).                                                  |
-````

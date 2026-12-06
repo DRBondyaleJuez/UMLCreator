@@ -23,6 +23,7 @@ export type FieldKind =
   | 'parent'
   | 'number'
   | 'lines'
+  | 'boolean'
   | 'object';
 
 export interface FieldSpec {
@@ -75,6 +76,7 @@ export function formFields(schema: z.ZodTypeAny): FieldSpec[] {
     if (field instanceof z.ZodArray && unwrap(field.element).inner instanceof z.ZodString) {
       return [{ ...base, kind: 'lines' }];
     }
+    if (field instanceof z.ZodBoolean) return [{ ...base, kind: 'boolean' }];
     if (field instanceof z.ZodObject)
       return [{ ...base, kind: 'object', fields: formFields(field) }];
     return []; // not editable in a form (numbers, nested lists); the source panel covers those

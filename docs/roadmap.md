@@ -558,7 +558,7 @@ Add `dstudio import mermaid <file.mmd|.md>` and `dstudio export <file> --format 
 Tracks: Human UI, Export. Goal: diagrams that explain step by step. Exit: you present the class example
 as a 3-step story, then export it as an animated SVG.
 
-### [ ] 6.1 Step player
+### [x] 6.1 Step player
 
 **Done when:** next and previous step work, and a step editor records steps from the current selection.
 
@@ -568,7 +568,7 @@ In apps/studio, add a step player bar: previous/next, step counter, and the step
 
 **Commit:** `feat(studio): play and edit diagram steps`
 
-### [ ] 6.2 Flow and emphasis effects
+### [x] 6.2 Flow and emphasis effects
 
 **Done when:** effects are set per relation or per step, and work in canvas and SVG alike.
 
@@ -578,7 +578,7 @@ Add optional animation properties to relations and steps in the schema: flow (an
 
 **Commit:** `feat(render): add flow, pulse and path-highlight animations`
 
-### [ ] 6.3 Presentation mode
+### [x] 6.3 Presentation mode
 
 **Done when:** arrow keys step through, and the camera move is smooth and never disorienting.
 
@@ -588,7 +588,7 @@ Add presentation mode (P key): fullscreen, UI hidden, arrow keys and clicks step
 
 **Commit:** `feat(studio): add presentation mode with camera moves`
 
-### [ ] 6.4 Animated SVG export
+### [x] 6.4 Animated SVG export
 
 **Done when:** the exported SVG plays in Chrome, Firefox and Safari, and on GitHub.
 
@@ -603,7 +603,7 @@ Add `dstudio export <file> --format animated-svg --interval 2000` and a studio m
 Track: Export. Goal: diagrams go anywhere. Exit: a diagram from a public GitHub repo opens at a
 shareable URL and embeds in another page.
 
-### [ ] 7.1 Self-contained interactive HTML
+### [x] 7.1 Self-contained interactive HTML
 
 **Done when:** the file opens from disk with no server and no network.
 
@@ -613,7 +613,7 @@ Create a lightweight read-only viewer bundle in packages/embed (no editing code)
 
 **Commit:** `feat(export): export self-contained interactive HTML`
 
-### [ ] 7.2 Embeddable viewer
+### [x] 7.2 Embeddable viewer
 
 **Done when:** both the web component and the iframe work in a plain HTML page and in a Markdown docs site.
 
@@ -623,7 +623,7 @@ Publish a <diagram-view src="..." theme="auto" steps controls> web component fro
 
 **Commit:** `feat(embed): add web component and iframe viewer`
 
-### [ ] 7.3 Images that carry their source
+### [x] 7.3 Images that carry their source
 
 **Done when:** export → drop into studio → identical document.
 
@@ -633,7 +633,7 @@ Embed the diagram source in exported SVGs (a <metadata> element with the YAML, b
 
 **Commit:** `feat(export): embed diagram source in SVG and PNG`
 
-### [ ] 7.4 CI rendering and visual diffs
+### [x] 7.4 CI rendering and visual diffs
 
 **Done when:** a PR that edits a diagram gets a comment with both versions.
 
@@ -643,7 +643,7 @@ Create a composite GitHub Action (action.yml at repo root) that finds *.diagram.
 
 **Commit:** `ci: add action to render diagrams and post visual diffs`
 
-### [ ] 7.5 Hosted viewer and gallery
+### [x] 7.5 Hosted viewer and gallery
 
 **Done when:** the site deploys on each push to main, and `/?src=<raw GitHub URL>` works.
 

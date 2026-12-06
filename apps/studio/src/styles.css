@@ -60,16 +60,19 @@ textarea {
   width: 100%;
 }
 
+/* Track sizes come from App.tsx (layout/panels.ts): hidden panels get 0-wide tracks. */
 .studio {
+  --splitter-size: 5px;
   display: grid;
   height: 100%;
-  grid-template-columns: 220px 1fr 300px;
-  grid-template-rows: auto 1fr auto auto;
+  grid-template-columns: 220px var(--splitter-size) minmax(0, 1fr) var(--splitter-size) 380px;
+  grid-template-rows: auto minmax(0, 1fr) var(--splitter-size) 220px auto;
   grid-template-areas:
-    'toolbar toolbar toolbar'
-    'files canvas inspector'
-    'bottom bottom bottom'
-    'status status status';
+    'toolbar toolbar toolbar toolbar toolbar'
+    'files split-files canvas split-source source'
+    'split-inspector split-inspector split-inspector split-inspector split-inspector'
+    'inspector inspector inspector inspector inspector'
+    'status status status status status';
 }
 
 .toolbar {
@@ -91,20 +94,92 @@ textarea {
   flex: 1;
 }
 
+.toolbar > * {
+  flex-shrink: 0;
+}
+
 .save-state {
   font-size: var(--ds-font-size-sm);
   color: var(--ds-color-text-muted);
+}
+
+/* The file name gives way first when the window is narrow. */
+.toolbar > .save-state {
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.panel-toggles {
+  display: flex;
+  gap: 2px;
+}
+
+.panel-toggle {
+  display: flex;
+  align-items: center;
+  padding: 3px 5px;
+  border-color: transparent;
+  background: none;
+  color: var(--ds-color-text-muted);
+}
+
+.panel-toggle[aria-pressed='true'] {
+  color: var(--ds-status-info);
+  background: var(--ds-cat-1-fill);
 }
 
 .save-state.dirty {
   color: var(--ds-status-warning);
 }
 
+/* A panel is a header (title, hide button) over a body that scrolls on its own. */
 .panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-xs);
+  flex-shrink: 0;
+  min-height: 30px;
+  padding: 0 var(--ds-space-xs) 0 var(--ds-space-md);
+  background: var(--ds-color-surface);
+  border-bottom: 1px solid var(--ds-color-border);
+}
+
+.panel-head h2 {
+  flex: 1;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.panel-head .spacer {
+  flex: 1;
+}
+
+.panel-hide {
+  border-color: transparent;
+  background: none;
+  padding: 0 6px;
+  font-size: 16px;
+  line-height: 22px;
+  color: var(--ds-color-text-muted);
+}
+
+.panel-body {
+  flex: 1;
+  min-height: 0;
   overflow: auto;
-  border-color: var(--ds-color-border);
-  border-style: solid;
-  border-width: 0;
 }
 
 .panel h2 {
@@ -115,9 +190,94 @@ textarea {
   margin: var(--ds-space-md) var(--ds-space-md) var(--ds-space-sm);
 }
 
+.panel .panel-head h2 {
+  margin: 0;
+}
+
+/* The draggable borders between the panels and the canvas. The track is a few pixels wide so it
+   is easy to grab; only a 1px line is drawn, thicker and coloured while hovered or dragged. */
+.splitter {
+  position: relative;
+  z-index: 6;
+  background: var(--ds-color-background);
+  touch-action: none;
+  outline: none;
+}
+
+.splitter::after {
+  content: '';
+  position: absolute;
+  background: var(--ds-color-border);
+}
+
+.splitter-x {
+  cursor: col-resize;
+}
+
+.splitter-x::after {
+  top: 0;
+  bottom: 0;
+  left: 2px;
+  width: 1px;
+}
+
+.splitter-y {
+  cursor: row-resize;
+}
+
+.splitter-y::after {
+  left: 0;
+  right: 0;
+  top: 2px;
+  height: 1px;
+}
+
+.splitter:hover::after,
+.splitter:focus-visible::after,
+.splitter.dragging::after {
+  background: var(--ds-status-info);
+}
+
+.splitter-x:hover::after,
+.splitter-x:focus-visible::after,
+.splitter-x.dragging::after {
+  left: 1px;
+  width: 3px;
+}
+
+.splitter-y:hover::after,
+.splitter-y:focus-visible::after,
+.splitter-y.dragging::after {
+  top: 1px;
+  height: 3px;
+}
+
+.splitter-files {
+  grid-area: split-files;
+}
+
+.splitter-source {
+  grid-area: split-source;
+}
+
+.splitter-inspector {
+  grid-area: split-inspector;
+}
+
+body.resizing-x,
+body.resizing-x * {
+  cursor: col-resize !important;
+  user-select: none;
+}
+
+body.resizing-y,
+body.resizing-y * {
+  cursor: row-resize !important;
+  user-select: none;
+}
+
 .files {
   grid-area: files;
-  border-right-width: 1px;
 }
 
 .files ul {
@@ -166,7 +326,22 @@ textarea {
 
 .inspector {
   grid-area: inspector;
-  border-left-width: 1px;
+}
+
+/* Under the canvas the inspector is wide and short: fields flow into as many columns as fit. */
+.inspector-body {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  align-content: start;
+  align-items: start;
+  padding-bottom: var(--ds-space-sm);
+}
+
+.inspector-body > h2,
+.inspector-body > .hint,
+.inspector-body > .empty,
+.inspector-body > .problems {
+  grid-column: 1 / -1;
 }
 
 .field {
@@ -181,34 +356,18 @@ textarea {
   margin-bottom: 2px;
 }
 
-.bottom {
-  grid-area: bottom;
-  border-top-width: 1px;
-  display: flex;
-  flex-direction: column;
+.source-panel {
+  grid-area: source;
 }
 
-.bottom-tabs {
-  display: flex;
-  gap: var(--ds-space-xs);
-  padding: var(--ds-space-xs) var(--ds-space-md);
-  background: var(--ds-color-surface);
-  align-items: center;
-}
-
-.bottom-tabs button {
+.source-tabs button {
   border: 0;
   background: none;
 }
 
-.bottom-tabs button[aria-pressed='true'] {
+.source-tabs button[aria-pressed='true'] {
   font-weight: 600;
   text-decoration: underline;
-}
-
-.bottom-body {
-  height: 240px;
-  overflow: auto;
 }
 
 .problems {
@@ -538,7 +697,8 @@ fieldset.field legend {
 .source-status {
   color: var(--ds-status-danger);
   font-size: var(--ds-font-size-sm);
-  margin-left: var(--ds-space-md);
+  padding: 2px var(--ds-space-md);
+  border-bottom: 1px solid var(--ds-color-border);
 }
 
 /* Live reload. */
@@ -651,4 +811,365 @@ fieldset.field legend {
 .c4-breadcrumb .hint {
   margin: 0;
   display: inline;
+}
+
+/* Storyboard steps. Items not shown yet fade and scale in; others dim behind a highlight. The
+   classes come from flowModel.ts (stepLook). */
+.react-flow__node .ds-node,
+.react-flow__edge {
+  transition:
+    opacity 320ms ease-out,
+    transform 320ms ease-out,
+    filter 320ms ease-out;
+}
+
+.react-flow__node.step-hidden,
+.react-flow__edge.step-hidden {
+  pointer-events: none;
+}
+
+.react-flow__node.step-hidden .ds-node {
+  opacity: 0;
+  transform: scale(0.9);
+}
+
+.react-flow__edge.step-hidden {
+  opacity: 0;
+}
+
+.react-flow__node.step-dim .ds-node,
+.react-flow__edge.step-dim {
+  opacity: 0.3;
+}
+
+.react-flow__node.step-highlight .ds-node {
+  filter: drop-shadow(0 0 6px var(--ds-status-info));
+}
+
+.react-flow__edge.step-highlight .ds-line {
+  stroke: var(--ds-status-info);
+  stroke-width: 3;
+}
+
+/* People who ask their system for less motion get the same steps without the movement. */
+@media (prefers-reduced-motion: reduce) {
+  .react-flow__node .ds-node,
+  .react-flow__edge {
+    transition: none;
+  }
+
+  .react-flow__node.step-hidden .ds-node {
+    transform: none;
+  }
+}
+
+.step-player {
+  position: absolute;
+  left: 50%;
+  bottom: var(--ds-space-md);
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ds-space-xs);
+  max-width: min(640px, calc(100% - 2 * var(--ds-space-md)));
+}
+
+.step-player > button,
+.step-controls {
+  background: var(--ds-color-surface);
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-md);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
+}
+
+.step-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-xs);
+  padding: 3px;
+}
+
+.step-controls button {
+  white-space: nowrap;
+  border-color: transparent;
+}
+
+.step-counter {
+  font-size: var(--ds-font-size-sm);
+  padding: 0 var(--ds-space-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.step-caption {
+  margin: 0;
+  padding: var(--ds-space-xs) var(--ds-space-md);
+  background: var(--ds-color-text);
+  color: var(--ds-color-background);
+  border-radius: var(--ds-radius-md);
+  text-align: center;
+  line-height: 1.4;
+}
+
+.steps-editor {
+  padding: var(--ds-space-sm) var(--ds-space-md);
+}
+
+.steps-actions {
+  margin-bottom: var(--ds-space-sm);
+}
+
+.steps-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-sm);
+}
+
+.steps-list li {
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-md);
+  padding: var(--ds-space-xs) var(--ds-space-sm) var(--ds-space-sm);
+  background: var(--ds-color-background);
+}
+
+.steps-list li.current {
+  border-color: var(--ds-status-info);
+  box-shadow: 0 0 0 1px var(--ds-status-info);
+}
+
+.steps-list li.drop-target {
+  border-top: 3px solid var(--ds-status-info);
+}
+
+.step-head {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-xs);
+  font-size: var(--ds-font-size-sm);
+}
+
+.step-head .spacer {
+  flex: 1;
+}
+
+.step-head button {
+  padding: 1px 6px;
+  font-size: var(--ds-font-size-sm);
+}
+
+.step-head .step-title {
+  border: 0;
+  background: none;
+  font-weight: 600;
+  padding: 1px 2px;
+}
+
+.step-head .step-title[aria-current='true'] {
+  color: var(--ds-status-info);
+}
+
+.drag-handle {
+  cursor: grab;
+  color: var(--ds-color-text-muted);
+  letter-spacing: -2px;
+  user-select: none;
+}
+
+.step-summary {
+  font-size: var(--ds-font-size-sm);
+  color: var(--ds-color-text-muted);
+  margin: var(--ds-space-xs) 0;
+  line-height: 1.4;
+}
+
+.step-summary strong {
+  color: var(--ds-color-text);
+  font-weight: 600;
+}
+
+button.danger:hover:not(:disabled) {
+  border-color: var(--ds-status-danger);
+  color: var(--ds-status-danger);
+}
+
+.steps-context {
+  margin-top: var(--ds-space-md);
+  padding-top: var(--ds-space-sm);
+  border-top: 1px dashed var(--ds-color-border);
+}
+
+.steps-context .hint {
+  margin: 0 0 var(--ds-space-xs);
+}
+
+/* Trace path. */
+.trace-bar {
+  position: absolute;
+  top: var(--ds-space-sm);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-sm);
+  max-width: calc(100% - 2 * var(--ds-space-md));
+  padding: var(--ds-space-xs) var(--ds-space-xs) var(--ds-space-xs) var(--ds-space-md);
+  background: var(--ds-color-surface);
+  border: 1px solid var(--ds-status-info);
+  border-radius: var(--ds-radius-md);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.12);
+  font-size: var(--ds-font-size-sm);
+}
+
+.trace-bar > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trace-bar > button {
+  flex-shrink: 0;
+}
+
+.trace-bar .hint {
+  margin: 0;
+}
+
+.field-check {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-xs);
+}
+
+.field-check input {
+  width: auto;
+}
+
+.field-check > span {
+  display: inline;
+  margin: 0;
+}
+
+/* Presentation mode (P): the canvas fills the window; captions and controls float on top. */
+.studio.presenting .canvas {
+  border: none;
+}
+
+.presentation-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+.presentation-layer.laser-on,
+.studio.presenting:has(.laser-on) .react-flow__pane,
+.studio.presenting:has(.laser-on) .react-flow__node {
+  cursor: none;
+}
+
+.presentation-title {
+  position: absolute;
+  top: var(--ds-space-lg);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 1.6rem;
+  font-weight: 600;
+}
+
+.presentation-caption {
+  position: absolute;
+  left: 50%;
+  bottom: 64px;
+  transform: translateX(-50%);
+  max-width: min(900px, calc(100% - 64px));
+  margin: 0;
+  padding: var(--ds-space-sm) var(--ds-space-lg);
+  background: var(--ds-color-text);
+  color: var(--ds-color-background);
+  border-radius: var(--ds-radius-md);
+  font-size: 1.35rem;
+  line-height: 1.4;
+  text-align: center;
+  animation: presentation-caption-in 400ms ease-out;
+}
+
+@keyframes presentation-caption-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+}
+
+.presentation-hud {
+  position: absolute;
+  right: var(--ds-space-md);
+  bottom: var(--ds-space-md);
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-sm);
+  font-size: var(--ds-font-size-sm);
+  color: var(--ds-color-text-muted);
+  opacity: 0.5;
+  transition: opacity 200ms;
+  pointer-events: auto;
+}
+
+.presentation-hud:hover {
+  opacity: 1;
+}
+
+.presentation-counter {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--ds-color-text);
+}
+
+.laser-dot {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  background: rgb(230 30 30 / 0.85);
+  box-shadow: 0 0 10px 4px rgb(230 30 30 / 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .presentation-caption {
+    animation: none;
+  }
+}
+
+.export-menu {
+  position: relative;
+}
+
+.export-menu .kind-menu {
+  top: calc(100% + 4px);
+  left: 0;
+  transform: none;
+  white-space: nowrap;
+}
+
+/* A file dragged over the window: drop it to open (see App.tsx). */
+.studio.dropping::after {
+  content: 'Drop a .diagram.svg, .diagram.png or .diagram.yaml to open it';
+  position: fixed;
+  inset: 8px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px dashed var(--ds-status-info);
+  border-radius: var(--ds-radius-md);
+  background: rgb(255 255 255 / 0.7);
+  color: var(--ds-color-text);
+  font-size: var(--ds-font-size-xl);
+  pointer-events: none;
 }

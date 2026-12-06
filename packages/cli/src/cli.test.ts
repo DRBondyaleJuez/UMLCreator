@@ -2,6 +2,8 @@ import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { crc32 } from 'node:zlib';
+import { readDiagram, sourceFromImage } from '@diagram/core';
 import { describe, expect, it } from 'vitest';
 import { defaultOutPath, EXIT, runCli, type CliIo } from './cli.js';
 
@@ -129,6 +131,52 @@ describe('dstudio render', () => {
     expect(existsSync(join(dir, 'roto.svg'))).toBe(false);
   });
 
+  it('draws one step of the storyboard with --step', async () => {
+    const out = join(tempDir(), 'paso.svg');
+    const { code } = await run(['render', CLASS, '--step', '3', '--out', out]);
+    expect(code).toBe(EXIT.ok);
+    const svg = readFileSync(out, 'utf8');
+    expect(svg).toContain('class="ds-step-highlight"');
+    expect(svg).toContain('@keyframes');
+
+    const missing = await run(['render', CLASS, '--step', '9', '--out', out]);
+    expect(missing.code).toBe(EXIT.failure);
+    expect(missing.stderr).toContain('has 3 steps, so there is no step 9');
+    const bad = await run(['render', CLASS, '--step', '0']);
+    expect(bad.stderr).toContain('Use a step number');
+  });
+
+  it('puts the diagram file inside .diagram.svg and .diagram.png images', async () => {
+    const dir = tempDir();
+    const source = readFileSync(join(repoRoot, CLASS), 'utf8');
+    writeFileSync(join(dir, 'tienda.diagram.yaml'), source);
+
+    const svgRun = await run(['render', 'tienda.diagram.yaml', '--embed-source', '--json'], dir);
+    expect(JSON.parse(svgRun.stdout)).toMatchObject({
+      out: 'tienda.diagram.svg',
+      embeddedSource: true,
+    });
+    const svg = readFileSync(join(dir, 'tienda.diagram.svg'));
+    expect(sourceFromImage(svg)).toBe(source);
+
+    // Naming the output .diagram.png is enough.
+    await run(
+      ['render', 'tienda.diagram.yaml', '--out', 'tienda.diagram.png', '--scale', '1'],
+      dir,
+    );
+    const png = readFileSync(join(dir, 'tienda.diagram.png'));
+    const restored = sourceFromImage(png)!;
+    expect(restored).toBe(source);
+    expect(readDiagram(restored).doc).toEqual(readDiagram(source).doc);
+    // The text chunk's checksum is right, so image tools accept the file.
+    const at = png.indexOf('iTXt');
+    const length = png.readUInt32BE(at - 4);
+    expect(png.readUInt32BE(at + 4 + length)).toBe(crc32(png.subarray(at, at + 4 + length)));
+
+    await run(['render', 'tienda.diagram.yaml', '--out', 'plain.svg'], dir);
+    expect(sourceFromImage(readFileSync(join(dir, 'plain.svg')))).toBeNull();
+  });
+
   it('rejects an unknown theme', async () => {
     const { code, stderr } = await run(['render', CLASS, '--theme', 'neon']);
     expect(code).toBe(EXIT.failure);
@@ -194,6 +242,42 @@ describe('dstudio import mermaid / export --format mermaid', () => {
     expect(code).toBe(EXIT.ok);
     expect(stdout.startsWith('classDiagram\n')).toBe(true);
     expect(stdout).toContain('*--');
+  });
+
+  it('exports the storyboard as an animated SVG next to the input', async () => {
+    const dir = tempDir();
+    writeFileSync(join(dir, 'tienda.diagram.yaml'), readFileSync(join(repoRoot, CLASS)));
+    const { code, stdout } = await run(
+      ['export', 'tienda.diagram.yaml', '--format', 'animated-svg', '--interval', '1500'],
+      dir,
+    );
+    expect(code).toBe(EXIT.ok);
+    expect(stdout).toMatch(/Wrote tienda\.animated\.svg \(animated svg, 3 steps × 1500 ms/);
+    const svg = readFileSync(join(dir, 'tienda.animated.svg'), 'utf8');
+    expect(svg).toContain('animation:4500ms');
+
+    const still = await run(['export', FLOWCHART, '--format', 'animated-svg', '--json']);
+    expect(still.code).toBe(EXIT.failure);
+    expect(JSON.parse(still.stdout)).toMatchObject({ ok: false, fix: expect.any(String) });
+    const fast = await run(['export', CLASS, '--format', 'animated-svg', '--interval', '50']);
+    expect(fast.stderr).toContain('Use a number of milliseconds from 500');
+  });
+
+  it('exports a self-contained interactive HTML page next to the input', async () => {
+    const dir = tempDir();
+    const source = readFileSync(join(repoRoot, CLASS), 'utf8');
+    writeFileSync(join(dir, 'tienda.diagram.yaml'), source);
+    const { code, stdout } = await run(
+      ['export', 'tienda.diagram.yaml', '--format', 'html', '--json'],
+      dir,
+    );
+    expect(code).toBe(EXIT.ok);
+    expect(JSON.parse(stdout)).toMatchObject({ ok: true, out: 'tienda.html', format: 'html' });
+    const html = readFileSync(join(dir, 'tienda.html'), 'utf8');
+    expect(html).toContain('mountViewer');
+    // "Download source" gives back the file exactly as it was, under its own name.
+    const data = JSON.parse(/id="ds-data">(.*)<\/script>/.exec(html)![1]!);
+    expect(data).toMatchObject({ source, fileName: 'tienda.diagram.yaml' });
   });
 
   it('refuses types Mermaid export does not cover', async () => {

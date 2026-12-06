@@ -26,6 +26,15 @@ export default tseslint.config(
     files: ['*.config.{js,ts}', 'packages/*/scripts/**', 'packages/{cli,mcp-server}/**'],
     languageOptions: { globals: globals.node },
   },
+  // Browser code outside the studio: the viewer, <diagram-view> and the hosted site.
+  {
+    files: ['packages/embed/browser/**/*.ts', 'apps/site/**/*.ts'],
+    languageOptions: { globals: globals.browser },
+  },
+  {
+    files: ['apps/site/vite.config.ts', 'apps/site/scripts/**/*.ts'],
+    languageOptions: { globals: globals.node },
+  },
   // React rules for the studio app, which runs in the browser.
   {
     files: ['apps/studio/**/*.{ts,tsx}'],

@@ -36,6 +36,9 @@ All commands accept `--json`; use it, and read the output.
 | `dstudio render <file> --format png --out <png>`            | draws the diagram so you can look at it                     |
 | `dstudio import mermaid <file> --json`                      | Mermaid (.mmd or .md) to .diagram.yaml; lists skipped lines |
 | `dstudio export <file> --format mermaid`                    | prints the diagram as Mermaid (for Markdown on GitHub)      |
+| `dstudio export <file> --format animated-svg --json`        | writes `<name>.animated.svg`, the steps playing in a loop   |
+| `dstudio export <file> --format html --json`                | writes `<name>.html`: zoom, steps, tooltips; works offline  |
+| `dstudio render <file> --embed-source --json`               | writes `<name>.diagram.svg`, an image that carries the file |
 
 The file format is documented in `docs/format.md` of the Diagram Studio repo.
 
@@ -78,7 +81,7 @@ The file format is documented in `docs/format.md` of the Diagram Studio repo.
 ```
 
 Also: `updateRelation`, `removeRelation`, `pin`/`unpin` (hand placement; leave layout to the
-engine), `setStyle` (`legend: true`), `updateStep`, `removeStep`. In `changes`, `null` removes a
+engine), `setStyle` (`legend: true`), `updateStep`, `removeStep`, `moveStep` (`index` → `to`). In `changes`, `null` removes a
 field. A batch is all or nothing: if one operation fails, nothing changes and the output says why
 and how to fix it (e.g. "targets 'prodcto', which doesn't exist. Did you mean 'producto'?").
 Removing an element also removes its relations, step references and pin.
@@ -115,7 +118,11 @@ Removing an element also removes its relations, step references and pin.
   `aggregation` (it can), `inheritance` (is a), `realization` (implements an interface),
   `dependency` (uses briefly), `association` (knows). Add multiplicities on associations.
 - **Tell a story with steps** when the user will present the diagram: 3–6 steps, each showing a
-  few new items with a one-sentence `note`.
+  few new items with a one-sentence `note`. To follow a request or a data flow, use a step with
+  `highlightPath: { from: a, to: b }`; `flow` and `pulse` animate lines and boxes for one step,
+  and a relation's `animate: { flow: forward }` animates it always. Check a step with
+  `dstudio render <file> --step 2`, and share the whole story with
+  `dstudio export <file> --format animated-svg`.
 - Turn the legend on (`setStyle` `{ "legend": true }`) when readers may not know UML.
 
 ## Worked example 1: the order model of an online shop

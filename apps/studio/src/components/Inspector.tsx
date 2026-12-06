@@ -15,6 +15,7 @@ import {
   relationFields,
   type FieldSpec,
 } from '../editing/schemaForm.js';
+import { HidePanelButton } from '../layout/PanelControls.js';
 import { studioStore, useStudio } from '../store.js';
 
 type Target =
@@ -59,6 +60,19 @@ function Field({
             <option key={option}>{option}</option>
           ))}
         </select>
+      </label>
+    );
+  }
+  if (field.kind === 'boolean') {
+    // Unticking removes the field (false is the default), keeping the file short.
+    return (
+      <label className="field field-check">
+        <input
+          type="checkbox"
+          checked={value === true}
+          onChange={(e) => onCommit(e.target.checked ? true : null)}
+        />
+        <span>{field.label}</span>
       </label>
     );
   }
@@ -226,6 +240,23 @@ function DiagramForm({ doc }: { doc: DiagramDocument }) {
   );
 }
 
+/** With exactly two elements selected: light up the shortest chain of relations between them. */
+function TracePathButton({ doc, selection }: { doc: DiagramDocument; selection: string[] }) {
+  const elements = selection.filter((id) => doc.elements.some((e) => e.id === id));
+  if (selection.length !== 2 || elements.length !== 2) return null;
+  const [from, to] = elements as [string, string];
+  return (
+    <div className="field">
+      <button
+        title="Highlight the shortest chain of relations between the two selected elements (T)"
+        onClick={() => studioStore.getState().setTrace({ from, to })}
+      >
+        Trace path between them
+      </button>
+    </div>
+  );
+}
+
 /** Edits the selected element or relation, or the diagram itself when nothing is selected. */
 export function Inspector() {
   const doc = useStudio((s) => s.doc);
@@ -248,13 +279,19 @@ export function Inspector() {
       <>
         <h2>{selection.length} selected</h2>
         <p className="hint">Select one item to edit its fields.</p>
+        <TracePathButton doc={doc} selection={selection} />
       </>
     );
   } else content = <DiagramForm doc={doc} />;
 
   return (
     <aside className="panel inspector" aria-label="Inspector">
-      {content}
+      <div className="panel-head">
+        <h2>Inspector</h2>
+        <HidePanelButton panel="inspector" />
+      </div>
+      {/* The inspector is a wide strip under the canvas, so its fields flow into columns. */}
+      <div className="panel-body inspector-body">{content}</div>
     </aside>
   );
 }

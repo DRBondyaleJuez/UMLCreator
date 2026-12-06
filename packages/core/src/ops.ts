@@ -43,6 +43,8 @@ export const OperationSchema = z.discriminatedUnion('op', [
   z.object({ op: z.literal('addStep'), step: Item, index: Index.optional() }).strict(),
   z.object({ op: z.literal('updateStep'), index: Index, changes: Changes }).strict(),
   z.object({ op: z.literal('removeStep'), index: Index }).strict(),
+  /** Moves the step at `index` so it becomes step `to` (reordering the storyboard). */
+  z.object({ op: z.literal('moveStep'), index: Index, to: Index }).strict(),
   /** Moves an element or relation to a position in its list (participant or message order). */
   z.object({ op: z.literal('moveElement'), id: Id, index: Index }).strict(),
   z.object({ op: z.literal('moveRelation'), id: Id, index: Index }).strict(),
@@ -93,7 +95,7 @@ class OpError extends Error {
   }
 }
 
-const STEP_LISTS = ['show', 'hide', 'highlight'] as const;
+const STEP_LISTS = ['show', 'hide', 'highlight', 'flow', 'pulse'] as const;
 const STYLE_FIELDS = ['theme', 'legend'];
 const LAYOUT_FIELDS = ['engine', 'direction'];
 const META_FIELDS = ['title', 'description', '$schema'];
@@ -153,6 +155,12 @@ function removeStepRefs(doc: Working, ids: Set<string>): Operation[] {
       const kept = refs.filter((ref) => !ids.has(ref));
       if (kept.length > 0) step[list] = kept;
       else delete step[list];
+    }
+    // A path whose end is gone can't be traced: drop it (undo puts it back).
+    const path = step.highlightPath;
+    if (path && (ids.has(path.from) || ids.has(path.to))) {
+      changes.highlightPath = { ...path };
+      delete step.highlightPath;
     }
     if (Object.keys(changes).length > 0) restore.push({ op: 'updateStep', index, changes });
   });
@@ -330,6 +338,9 @@ function applyOne(doc: Working, op: Operation): Operation[] {
           const renamed = renameRefs(step[list], op.id, op.newId);
           if (renamed) step[list] = renamed;
         }
+        const path = step.highlightPath;
+        if (path?.from === op.id) path.from = op.newId;
+        if (path?.to === op.id) path.to = op.newId;
       }
       const pinned = doc.layout?.pinned;
       if (pinned?.[op.id]) {
@@ -478,6 +489,15 @@ function applyOne(doc: Working, op: Operation): Operation[] {
       const step = stepAt(doc, op.index);
       doc.steps!.splice(op.index, 1);
       return [{ op: 'addStep', step: clone(step) as Plain, index: op.index }];
+    }
+
+    case 'moveStep': {
+      const step = stepAt(doc, op.index);
+      const steps = doc.steps!;
+      const target = Math.min(op.to, steps.length - 1);
+      steps.splice(op.index, 1);
+      steps.splice(target, 0, step);
+      return [{ op: 'moveStep', index: target, to: op.index }];
     }
     case 'replaceDocument': {
       const parsed = DiagramDocumentSchema.safeParse(op.document);

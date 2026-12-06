@@ -101,6 +101,34 @@
                   "$ref": "#/anyOf/0/properties/steps/items/properties/show/items"
                 }
               },
+              "highlightPath": {
+                "type": "object",
+                "properties": {
+                  "from": {
+                    "$ref": "#/anyOf/0/properties/steps/items/properties/show/items"
+                  },
+                  "to": {
+                    "$ref": "#/anyOf/0/properties/steps/items/properties/show/items"
+                  }
+                },
+                "required": [
+                  "from",
+                  "to"
+                ],
+                "additionalProperties": false
+              },
+              "flow": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/anyOf/0/properties/steps/items/properties/show/items"
+                }
+              },
+              "pulse": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/anyOf/0/properties/steps/items/properties/show/items"
+                }
+              },
               "note": {
                 "type": "string"
               }
@@ -167,6 +195,30 @@
               },
               "label": {
                 "type": "string"
+              },
+              "animate": {
+                "type": "object",
+                "properties": {
+                  "flow": {
+                    "type": "string",
+                    "enum": [
+                      "forward",
+                      "backward"
+                    ]
+                  },
+                  "speed": {
+                    "type": "string",
+                    "enum": [
+                      "slow",
+                      "normal",
+                      "fast"
+                    ]
+                  },
+                  "pulse": {
+                    "type": "boolean"
+                  }
+                },
+                "additionalProperties": false
               },
               "description": {
                 "type": "string"
@@ -312,6 +364,9 @@
                 },
                 "additionalProperties": false
               },
+              "animate": {
+                "$ref": "#/anyOf/0/properties/relations/items/properties/animate"
+              },
               "description": {
                 "type": "string"
               }
@@ -426,6 +481,9 @@
               },
               "label": {
                 "type": "string"
+              },
+              "animate": {
+                "$ref": "#/anyOf/0/properties/relations/items/properties/animate"
               },
               "description": {
                 "type": "string"
@@ -548,6 +606,9 @@
               "technology": {
                 "$ref": "#/anyOf/3/properties/elements/items/properties/technology"
               },
+              "animate": {
+                "$ref": "#/anyOf/0/properties/relations/items/properties/animate"
+              },
               "description": {
                 "type": "string"
               }
@@ -661,6 +722,9 @@
               },
               "label": {
                 "type": "string"
+              },
+              "animate": {
+                "$ref": "#/anyOf/0/properties/relations/items/properties/animate"
               },
               "description": {
                 "type": "string"
@@ -838,6 +902,9 @@
               "label": {
                 "type": "string"
               },
+              "animate": {
+                "$ref": "#/anyOf/0/properties/relations/items/properties/animate"
+              },
               "description": {
                 "type": "string"
               }
@@ -951,6 +1018,9 @@
               },
               "label": {
                 "type": "string"
+              },
+              "animate": {
+                "$ref": "#/anyOf/0/properties/relations/items/properties/animate"
               },
               "description": {
                 "type": "string"
@@ -1067,6 +1137,9 @@
               },
               "label": {
                 "type": "string"
+              },
+              "animate": {
+                "$ref": "#/anyOf/0/properties/relations/items/properties/animate"
               },
               "description": {
                 "type": "string"
@@ -1192,6 +1265,9 @@
               "technology": {
                 "$ref": "#/anyOf/3/properties/elements/items/properties/technology"
               },
+              "animate": {
+                "$ref": "#/anyOf/0/properties/relations/items/properties/animate"
+              },
               "description": {
                 "type": "string"
               }
@@ -1307,6 +1383,9 @@
               },
               "label": {
                 "type": "string"
+              },
+              "animate": {
+                "$ref": "#/anyOf/0/properties/relations/items/properties/animate"
               },
               "description": {
                 "type": "string"
@@ -1448,6 +1527,9 @@
                 },
                 "additionalProperties": false
               },
+              "animate": {
+                "$ref": "#/anyOf/0/properties/relations/items/properties/animate"
+              },
               "description": {
                 "type": "string"
               }
@@ -1568,6 +1650,9 @@
               },
               "technology": {
                 "$ref": "#/anyOf/3/properties/elements/items/properties/technology"
+              },
+              "animate": {
+                "$ref": "#/anyOf/0/properties/relations/items/properties/animate"
               },
               "description": {
                 "type": "string"
@@ -1693,6 +1778,9 @@
               "label": {
                 "type": "string"
               },
+              "animate": {
+                "$ref": "#/anyOf/0/properties/relations/items/properties/animate"
+              },
               "description": {
                 "type": "string"
               }
@@ -1803,6 +1891,9 @@
               },
               "label": {
                 "type": "string"
+              },
+              "animate": {
+                "$ref": "#/anyOf/0/properties/relations/items/properties/animate"
               },
               "description": {
                 "type": "string"

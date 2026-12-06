@@ -22,7 +22,14 @@ import {
 import { useStore } from 'zustand';
 import { createStore } from 'zustand/vanilla';
 import { changedIds } from './editing/diff.js';
-import type { WorkspaceBackend, WorkspaceEvent } from './workspace/backend.js';
+import {
+  downloadText,
+  memoryBackend,
+  type WorkspaceBackend,
+  type WorkspaceEvent,
+} from './workspace/backend.js';
+
+const DIAGRAM_SUFFIX = /(\.diagram)?\.ya?ml$/i;
 
 export interface LoadFailure {
   path: string;
@@ -53,6 +60,12 @@ export interface StudioState {
   message: string | null;
   /** Ids of selected elements and relations. */
   selection: string[];
+  /** The storyboard step being viewed (0-based), or null to show the whole diagram. */
+  step: number | null;
+  /** "Trace path": the shortest chain of relations between two elements, lit up on the canvas. */
+  trace: { from: string; to: string } | null;
+  /** Presentation mode: full screen, editing UI hidden, steps played with camera moves. */
+  presenting: boolean;
   /** Problems in source text that could not be applied; null when the text is in sync. */
   sourceIssues: Issue[] | null;
   /** The open file changed on disk while you had unsaved edits: which version to keep? */
@@ -65,6 +78,12 @@ export interface StudioState {
 
   openWorkspace(backend: WorkspaceBackend): Promise<void>;
   openFile(path: string): Promise<void>;
+  /**
+   * Opens diagram text that came from outside the workspace (a dropped .diagram.svg/.png or
+   * .diagram.yaml) as a new, unsaved file called `name`; Save writes it. Without a workspace, one
+   * is made for it.
+   */
+  restoreFile(name: string, text: string): Promise<void>;
   /** The only way to change the diagram. Returns core's result; rejected batches change nothing. */
   apply(ops: Operation[]): ApplyOpsResult | null;
   undo(): void;
@@ -77,6 +96,12 @@ export interface StudioState {
   /** Answer a conflict: load the version on disk, or keep yours (saving will overwrite it). */
   resolveConflict(choice: 'theirs' | 'mine'): void;
   select(ids: string[]): void;
+  /** View one step of the storyboard, or the whole diagram (null). */
+  setStep(step: number | null): void;
+  /** Light up the path between two elements, or stop (null). */
+  setTrace(trace: { from: string; to: string } | null): void;
+  /** Start presenting (from the step being viewed, else the first) or stop. */
+  setPresenting(on: boolean): void;
   save(): Promise<void>;
   setAutosave(on: boolean): void;
   /** The current document as file text. */
@@ -96,6 +121,9 @@ const empty = {
   loadFailure: null,
   message: null,
   selection: [],
+  step: null,
+  trace: null,
+  presenting: false,
   sourceIssues: null,
   conflict: null,
   externalEdits: [],
@@ -233,6 +261,60 @@ export function createStudioStore({
         if (files[0]) await get().openFile(files[0]);
       },
 
+      async restoreFile(name, text) {
+        const result = readDiagram(text);
+        if (!result.ok || !result.doc) {
+          const first = result.issues.find((issue) => issue.severity === 'error');
+          set({ message: `${name} is not a valid diagram: ${first?.message ?? 'unreadable'}` });
+          return;
+        }
+        let { backend } = get();
+        if (!backend) {
+          backend = memoryBackend(
+            'Restored files',
+            {},
+            {
+              canWriteInPlace: false,
+              onWrite: downloadText,
+            },
+          );
+          await get().openWorkspace(backend);
+        }
+        const files = get().files;
+        // The same file already open in the workspace: just show it.
+        if (files.includes(name) && (await backend.read(name).catch(() => null)) === text) {
+          await get().openFile(name);
+          set({ message: `${name} is already here, unchanged: opened it.` });
+          return;
+        }
+        const base = name.replace(DIAGRAM_SUFFIX, '');
+        let path = name;
+        for (let n = 2; files.includes(path); n++) path = `${base}-${n}.diagram.yaml`;
+        clearTimeout(timer);
+        set({
+          path,
+          files: [...files, path].sort(),
+          doc: result.doc,
+          leadingComment: result.leadingComment,
+          // Nothing saved yet: the whole file counts as an unsaved change.
+          savedText: '',
+          dirty: true,
+          saveState: 'unsaved',
+          issues: result.issues,
+          loadFailure: null,
+          selection: [],
+          step: null,
+          trace: null,
+          presenting: false,
+          undoStack: [],
+          redoStack: [],
+          sourceIssues: null,
+          conflict: null,
+          externalEdits: [],
+          message: `Restored ${path}. Save to keep it.`,
+        });
+      },
+
       async openFile(path) {
         const backend = get().backend;
         if (!backend) return;
@@ -241,6 +323,9 @@ export function createStudioStore({
         const result = readDiagram(text);
         const fresh = {
           selection: [],
+          step: null,
+          trace: null,
+          presenting: false,
           undoStack: [],
           redoStack: [],
           dirty: false,
@@ -385,6 +470,31 @@ export function createStudioStore({
         set({ selection: ids });
       },
 
+      setTrace(trace) {
+        set({ trace });
+      },
+
+      setPresenting(on) {
+        if (on === get().presenting || (on && !get().doc)) return;
+        if (on) {
+          const hasSteps = (get().doc?.steps?.length ?? 0) > 0;
+          // Selection outlines and traces are editing aids; a presentation shows the story.
+          set({
+            presenting: true,
+            selection: [],
+            trace: null,
+            step: hasSteps ? (get().step ?? 0) : null,
+          });
+        } else {
+          set({ presenting: false, step: null });
+        }
+      },
+
+      setStep(step) {
+        const count = get().doc?.steps?.length ?? 0;
+        set({ step: step === null || count === 0 ? null : Math.max(0, Math.min(count - 1, step)) });
+      },
+
       async save() {
         const { backend, path, doc, saveState } = get();
         if (!backend || !path || !doc || saveState === 'saving') return;
@@ -430,6 +540,12 @@ export type StudioStore = ReturnType<typeof createStudioStore>;
 
 /** The app's single store. Tests create their own with createStudioStore(). */
 export const studioStore = createStudioStore();
+
+/** The step being viewed, or null when there is none (or it no longer exists). */
+export function currentStep(state: Pick<StudioState, 'step' | 'doc'>): number | null {
+  const count = state.doc?.steps?.length ?? 0;
+  return state.step !== null && state.step < count ? state.step : null;
+}
 
 /** React hook: read part of the store, re-rendering when it changes. */
 export function useStudio<T>(selector: (state: StudioState) => T): T {

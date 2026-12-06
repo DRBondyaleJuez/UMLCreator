@@ -89,7 +89,24 @@ label), `parent` (optional: the id of the container it sits in, in types that ha
 ## Relations
 
 Fields, in written order: `id`, `kind`, `from`, `to` (element ids; all four required), then
-optional `label`, `multiplicity` (class diagrams only) and `description`.
+optional `label`, `multiplicity` (class diagrams only), `animate` and `description`.
+
+`animate` makes a relation move in every view, the studio and exported SVGs alike (plain CSS, so
+it plays on GitHub too; people who ask their system for reduced motion see it still):
+
+```yaml
+- id: pedido-a-pago
+  kind: flow
+  from: pedido
+  to: pago
+  animate: { flow: forward, speed: fast, pulse: true }
+```
+
+| Field   | Values                   | Meaning                                                  |
+| ------- | ------------------------ | -------------------------------------------------------- |
+| `flow`  | `forward`, `backward`    | Dashes move along the line, from `from` to `to` or back. |
+| `speed` | `slow`, `normal`, `fast` | How fast the dashes move (default `normal`).             |
+| `pulse` | `true`                   | The line gently swells and settles, to draw the eye.     |
 
 ### Flowchart relation kinds
 
@@ -320,12 +337,61 @@ containers as subgraphs. Other types are refused with an issue; export them as S
 
 Each step is one frame of a presentation, applied in order:
 
-| Field       | Type        | Meaning                                         |
-| ----------- | ----------- | ----------------------------------------------- |
-| `show`      | list of ids | Elements or relations that appear in this step. |
-| `hide`      | list of ids | Ones that disappear.                            |
-| `highlight` | list of ids | Ones emphasised in this step; others dim.       |
-| `note`      | text        | Caption shown with the step.                    |
+| Field           | Type                         | Meaning                                                                                                |
+| --------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `show`          | list of ids                  | Elements or relations that appear in this step.                                                        |
+| `hide`          | list of ids                  | Ones that disappear.                                                                                   |
+| `highlight`     | list of ids                  | Ones emphasised in this step; others dim.                                                              |
+| `highlightPath` | `{ from, to }` (element ids) | The shortest chain of relations between two elements: highlighted, and flowing from `from` to `to`.    |
+| `flow`          | list of relation ids         | Relations whose dashes move during this step (direction and speed from their `animate`, else forward). |
+| `pulse`         | list of ids                  | Elements or relations that pulse during this step.                                                     |
+| `note`          | text                         | Caption shown with the step.                                                                           |
+
+How a step is played (the studio, presentation mode and animated exports all follow these rules):
+
+- An item listed in some step's `show` stays hidden until that step. Items no step shows are
+  context: visible from the first step.
+- `hide` removes an item from that step on; a later `show` brings it back.
+- An element inside a hidden container is hidden too, and a relation appears as soon as both of its
+  ends are visible, so steps rarely need to list relations.
+- `highlight` lasts one step. While it is set, every other visible item is dimmed. A highlighted
+  relation keeps its two ends lit.
+- `highlightPath`, `flow` and `pulse` also last one step. A path follows the relations in either
+  direction, preferring the arrows, and lights up only what the step shows.
+
+`dstudio render <file> --step 2` draws one step as it looks when presented. In the studio, select
+two elements and press **T** (or **Trace path** in the inspector) to light up the path between them
+without changing the file; **Add as step** keeps it as a `highlightPath` step.
+
+Press **P** (or **Present**) to show the steps full screen: arrow keys, Space or a click move on,
+**L** turns on a laser pointer and **Esc** ends. To share the story as a picture that plays by
+itself, run `dstudio export <file> --format animated-svg --interval 2000` (or **Export → Animated
+SVG** in the studio). It writes `<name>.animated.svg`: each step is a frame shown for `interval` ms,
+with its `note` as a caption, looping. It uses CSS only, no script, so GitHub and browsers play it
+in an `<img>`; viewers without animation, and readers who ask for reduced motion, see the whole
+diagram instead.
+
+`dstudio export <file> --format html` (or **Export → Interactive HTML**) writes `<name>.html`, one
+file that opens from disk with no server or network: pan and zoom, **Fit**, the step player (← →),
+a light/dark switch, tooltips with each item's `description`, and **Download source**, which gives
+back the `.diagram.yaml` file unchanged.
+
+## Images that carry their source
+
+An exported image can hold the file it was drawn from, so it can be edited again later:
+`dstudio render <file> --embed-source` writes `<name>.diagram.svg` (or `.diagram.png` with
+`--format png`), and an output named `*.diagram.svg` / `*.diagram.png` always gets the source.
+The studio's **Export → SVG image** does the same. Drop such an image on the studio, or paste it
+(a copied file, or the SVG's text), and the diagram opens as a new unsaved file, identical to the
+one exported.
+
+- SVG: a `<metadata id="ds-source" data-encoding="base64">` element right after `<svg>`, holding
+  the file's UTF-8 text in base64.
+- PNG: an `iTXt` chunk (PNG's text chunk) with the keyword `diagram-studio-source` and the file's
+  UTF-8 text, uncompressed.
+
+Copying an image from a web page ("Copy image") re-encodes it and drops the source; download the
+file instead. Anyone with the image can read the source, so don't embed anything secret.
 
 ## How files are written
 
@@ -367,5 +433,5 @@ operations such as:
 
 Available operations: `addElement`, `updateElement`, `removeElement`, `renameElement`,
 `addRelation`, `updateRelation`, `removeRelation`, `pin`, `unpin`, `setStyle`, `setLayout`,
-`setMeta`, `addStep`, `updateStep`, `removeStep`, `moveElement` and `moveRelation` (change the order: participant columns and message rows in sequence diagrams), `addFragment`, `updateFragment`, `removeFragment` (sequence diagrams), and `replaceDocument` (the whole document at once, used when the file text is edited). In `changes`, `null` removes a field. A batch is
+`setMeta`, `addStep`, `updateStep`, `removeStep`, `moveStep` (`{ "op": "moveStep", "index": 2, "to": 0 }` reorders the storyboard), `moveElement` and `moveRelation` (change the order: participant columns and message rows in sequence diagrams), `addFragment`, `updateFragment`, `removeFragment` (sequence diagrams), and `replaceDocument` (the whole document at once, used when the file text is edited). In `changes`, `null` removes a field. A batch is
 all-or-nothing, and the result includes the inverse operations for undo.

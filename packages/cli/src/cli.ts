@@ -8,9 +8,16 @@
  *   2  a file could not be read or written, or the command line was wrong
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, relative, resolve } from 'node:path';
-import { readDiagram, type DiagramDocument, type Issue } from '@diagram/core';
-import { renderDiagram, THEME_NAMES, type ThemeName } from '@diagram/render';
+import { basename, dirname, join, relative, resolve } from 'node:path';
+import {
+  pngWithSource,
+  readDiagram,
+  svgWithSource,
+  type DiagramDocument,
+  type Issue,
+} from '@diagram/core';
+import { exportHtml } from '@diagram/embed';
+import { MIN_STEP_INTERVAL, renderDiagram, THEME_NAMES, type ThemeName } from '@diagram/render';
 import { Command, CommanderError, InvalidArgumentError, Option } from 'commander';
 import {
   AgentError,
@@ -22,6 +29,7 @@ import {
   parseOpsJson,
   schemaFor,
 } from './agent.js';
+import { diffComment, findDiagrams, renderChanges, renderFiles } from './ci.js';
 import { exportMermaidFile, importMermaidFile, type ImportFlags } from './interop.js';
 import { svgToPng } from './png.js';
 import { installSkill } from './skill.js';
@@ -83,6 +91,8 @@ interface FileCheck {
   error?: string;
   issues: Issue[];
   doc?: DiagramDocument;
+  /** The file's text, when it could be read. */
+  text?: string;
 }
 
 async function checkFile(io: CliIo, file: string): Promise<FileCheck> {
@@ -94,7 +104,7 @@ async function checkFile(io: CliIo, file: string): Promise<FileCheck> {
   }
   const result = readDiagram(text);
   const ok = result.ok && !result.issues.some((i) => i.severity === 'error');
-  return { file, ok, issues: result.issues, ...(result.doc ? { doc: result.doc } : {}) };
+  return { file, ok, text, issues: result.issues, ...(result.doc ? { doc: result.doc } : {}) };
 }
 
 function errorCode(error: unknown): string {
@@ -139,12 +149,94 @@ interface RenderFlags {
   out?: string;
   legend?: boolean;
   view?: string;
+  step?: number;
   scale: number;
+  embedSource?: boolean;
   json?: boolean;
 }
 
+interface ExportFlags {
+  format: 'mermaid' | 'animated-svg' | 'html';
+  out?: string;
+  interval: number;
+  theme?: ThemeName;
+  json?: boolean;
+}
+
+/**
+ * `dstudio export --format animated-svg | html`. Animated SVG: every step of the storyboard in one
+ * SVG that plays by itself (CSS only, so GitHub shows it moving). HTML: one self-contained page
+ * with the read-only viewer. Returns the exit code.
+ */
+async function exportFile(
+  io: CliIo,
+  file: string,
+  flags: ExportFlags & { format: 'animated-svg' | 'html' },
+): Promise<number> {
+  const check = await checkFile(io, file);
+  if (!check.ok || !check.doc) {
+    if (flags.json) io.stdout(`${JSON.stringify(jsonCheck(check), null, 2)}\n`);
+    else {
+      printChecks(io, [check], io.stderr);
+      io.stderr(`Not exported: fix the errors above first.\n`);
+    }
+    return check.error ? EXIT.failure : EXIT.diagramErrors;
+  }
+  const animated = flags.format === 'animated-svg';
+  if (animated && !check.doc.steps?.length) {
+    const error = `${file} has no steps, so there is nothing to animate.`;
+    const fix = 'add a steps list (see docs/format.md), or use `dstudio render` for a still image';
+    if (flags.json) printJson(io, { ok: false, file, error, fix });
+    else io.stderr(`${error}\n    fix: ${fix}.\n`);
+    return EXIT.failure;
+  }
+  const theme = flags.theme ? { theme: flags.theme } : {};
+  const text = animated
+    ? await renderDiagram(check.doc, { animate: { interval: flags.interval }, ...theme })
+    : await exportHtml(check.doc, {
+        ...theme,
+        ...(check.text !== undefined ? { source: check.text } : {}),
+        fileName: basename(file),
+      });
+  const out = flags.out ?? defaultOutPath(file, animated ? 'animated.svg' : 'html');
+  try {
+    const outPath = resolve(io.cwd, out);
+    await mkdir(dirname(outPath), { recursive: true });
+    await writeFile(outPath, text, 'utf8');
+  } catch (error) {
+    io.stderr(`${out}: error cannot write file (${errorCode(error)})\n`);
+    return EXIT.failure;
+  }
+  const steps = check.doc.steps?.length ?? 0;
+  const size = svgSize(text);
+  const warnings = check.issues.filter((i) => i.severity === 'warning');
+  if (flags.json) {
+    printJson(io, {
+      ok: true,
+      file,
+      out,
+      format: flags.format,
+      steps,
+      ...(animated ? { interval: flags.interval, ...size } : {}),
+      bytes: Buffer.byteLength(text),
+      issues: warnings,
+    });
+  } else {
+    for (const issue of warnings) io.stderr(formatIssue(file, issue));
+    io.stdout(
+      animated
+        ? `Wrote ${out} (animated svg, ${steps} steps × ${flags.interval} ms, ${size.width}×${size.height})\n`
+        : `Wrote ${out} (interactive html, ${Math.ceil(Buffer.byteLength(text) / 1024)} KB)\n`,
+    );
+  }
+  return EXIT.ok;
+}
+
 /** `examples/a.diagram.yaml` → `examples/a.svg`. */
-export function defaultOutPath(file: string, format: 'svg' | 'png'): string {
+export function defaultOutPath(
+  file: string,
+  format: 'svg' | 'png' | 'diagram.svg' | 'diagram.png' | 'animated.svg' | 'html',
+): string {
   const base = file.replace(/\.diagram\.ya?ml$/i, '').replace(/\.ya?ml$/i, '');
   return `${base}.${format}`;
 }
@@ -201,7 +293,21 @@ export function createProgram(io: CliIo, setExit: (code: number) => void): Comma
       ),
     )
     .option('-o, --out <path>', 'output file (default: next to the input, e.g. a.svg)')
+    .option(
+      '--embed-source',
+      'put the diagram file inside the image (a .diagram.svg or .diagram.png the studio can open)',
+    )
     .option('--view <id>', 'C4 models: the system or container to zoom into (default: top level)')
+    .option(
+      '--step <n>',
+      'draw only step n of the storyboard (from 1), with its highlight and effects',
+      (value) => {
+        const n = Number(value);
+        if (!Number.isInteger(n) || n < 1)
+          throw new InvalidArgumentError('Use a step number: 1, 2…');
+        return n;
+      },
+    )
     .option('--legend', 'draw the legend')
     .option('--no-legend', "don't draw the legend (default: the file's style.legend)")
     .option(
@@ -226,9 +332,21 @@ export function createProgram(io: CliIo, setExit: (code: number) => void): Comma
         setExit(check.error ? EXIT.failure : EXIT.diagramErrors);
         return;
       }
+      const steps = check.doc.steps?.length ?? 0;
+      if (flags.step !== undefined && flags.step > steps) {
+        const message = `${file} has ${steps} step${steps === 1 ? '' : 's'}, so there is no step ${flags.step}.`;
+        if (flags.json)
+          io.stdout(`${JSON.stringify({ ok: false, file, error: message }, null, 2)}\n`);
+        else io.stderr(`${message}\n`);
+        setExit(EXIT.failure);
+        return;
+      }
       const format = flags.format ?? (flags.out?.toLowerCase().endsWith('.png') ? 'png' : 'svg');
-      const out = flags.out ?? defaultOutPath(file, format);
+      // A name like a.diagram.svg promises the source is inside, so it is put there.
+      const embed = flags.embedSource || /\.diagram\.(svg|png)$/i.test(flags.out ?? '');
+      const out = flags.out ?? defaultOutPath(file, embed ? `diagram.${format}` : format);
       const svg = await renderDiagram(check.doc, {
+        ...(flags.step !== undefined ? { step: flags.step - 1 } : {}),
         ...(flags.theme ? { theme: flags.theme } : {}),
         ...(flags.legend !== undefined ? { legend: flags.legend } : {}),
         ...(flags.view ? { view: flags.view } : {}),
@@ -237,10 +355,10 @@ export function createProgram(io: CliIo, setExit: (code: number) => void): Comma
       let size: { width: number; height: number };
       if (format === 'png') {
         const result = svgToPng(svg, { scale: flags.scale });
-        bytes = result.png;
+        bytes = embed ? Buffer.from(pngWithSource(result.png, check.text!)) : result.png;
         size = { width: result.width, height: result.height };
       } else {
-        bytes = Buffer.from(svg, 'utf8');
+        bytes = Buffer.from(embed ? svgWithSource(svg, check.text!) : svg, 'utf8');
         size = svgSize(svg);
       }
       try {
@@ -255,7 +373,7 @@ export function createProgram(io: CliIo, setExit: (code: number) => void): Comma
       const warnings = check.issues.filter((i) => i.severity === 'warning');
       if (flags.json) {
         io.stdout(
-          `${JSON.stringify({ ok: true, file, out, format, ...size, bytes: bytes.length, issues: warnings }, null, 2)}\n`,
+          `${JSON.stringify({ ok: true, file, out, format, ...size, bytes: bytes.length, embeddedSource: embed, issues: warnings }, null, 2)}\n`,
         );
       } else {
         for (const issue of warnings) io.stderr(formatIssue(file, issue));
@@ -449,11 +567,36 @@ export function createProgram(io: CliIo, setExit: (code: number) => void): Comma
     .description("write a diagram in another tool's format")
     .argument('<file>', 'a *.diagram.yaml file')
     .addOption(
-      new Option('--format <format>', 'output format').choices(['mermaid']).makeOptionMandatory(),
+      new Option('--format <format>', 'output format')
+        .choices(['mermaid', 'animated-svg', 'html'])
+        .makeOptionMandatory(),
     )
-    .option('--out <file>', 'write to this file (default: print it)')
+    .option(
+      '--out <file>',
+      'write to this file (default: print Mermaid; other formats go next to the input)',
+    )
+    .option(
+      '--interval <ms>',
+      `animated-svg: how long each step stays on screen, in ms (at least ${MIN_STEP_INTERVAL})`,
+      (value) => {
+        const n = Number(value);
+        if (!Number.isFinite(n) || n < MIN_STEP_INTERVAL)
+          throw new InvalidArgumentError(`Use a number of milliseconds from ${MIN_STEP_INTERVAL}.`);
+        return n;
+      },
+      2000,
+    )
+    .addOption(
+      new Option('-t, --theme <theme>', "colour theme to start with (default: the file's)").choices(
+        THEME_NAMES,
+      ),
+    )
     .option('--json', 'print machine-readable JSON')
-    .action(async (file: string, flags: { format: 'mermaid'; out?: string; json?: boolean }) => {
+    .action(async (file: string, flags: ExportFlags) => {
+      if (flags.format !== 'mermaid') {
+        setExit(await exportFile(io, file, { ...flags, format: flags.format }));
+        return;
+      }
       try {
         const { text, issues } = await exportMermaidFile(resolve(io.cwd, file));
         if (text !== undefined && flags.out) {
@@ -478,6 +621,105 @@ export function createProgram(io: CliIo, setExit: (code: number) => void): Comma
         setExit(reportError(io, error, flags.json));
       }
     });
+
+  const ci = program
+    .command('ci')
+    .description('for continuous integration: render every diagram, or the changes of a PR');
+
+  ci.command('render')
+    .description('validate every *.diagram.yaml under the folders and draw it into --out')
+    .argument('[folders...]', 'folders to search (default: the current one)')
+    .option('-o, --out <dir>', 'where the images go, mirroring the folders', 'rendered-diagrams')
+    .addOption(
+      new Option('-f, --format <format>', 'image format').choices(['svg', 'png']).default('svg'),
+    )
+    .addOption(
+      new Option('-t, --theme <theme>', "colour theme (default: each file's)").choices(THEME_NAMES),
+    )
+    .option('--json', 'print machine-readable JSON')
+    .action(
+      async (
+        folders: string[],
+        flags: { out: string; format: 'svg' | 'png'; theme?: ThemeName; json?: boolean },
+      ) => {
+        const files = await findDiagrams(io.cwd, folders);
+        const results = await renderFiles(io.cwd, files, flags.out, {
+          format: flags.format,
+          ...(flags.theme ? { theme: flags.theme } : {}),
+        });
+        const failed = results.filter((r) => !r.ok);
+        if (flags.json) {
+          printJson(io, { ok: failed.length === 0, out: flags.out, files: results });
+        } else {
+          for (const result of results) {
+            for (const issue of result.issues) io.stdout(formatIssue(result.file, issue));
+            if (result.error) io.stdout(`${result.file}: error ${result.error}\n`);
+            if (result.out) io.stdout(`${result.file} → ${result.out}\n`);
+          }
+          io.stdout(
+            `${results.length} diagram${results.length === 1 ? '' : 's'} found, ` +
+              `${results.length - failed.length} drawn into ${flags.out}, ${failed.length} with errors\n`,
+          );
+        }
+        if (failed.length > 0) setExit(EXIT.diagramErrors);
+      },
+    );
+
+  ci.command('diff')
+    .description('draw before/after PNGs of the diagrams changed since --base, plus a PR comment')
+    .requiredOption('--base <ref>', 'the commit to compare with, e.g. the PR base sha')
+    .option('-o, --out <dir>', 'where the PNGs and comment.md go', 'diagram-diff')
+    .option(
+      '--image-url <prefix>',
+      'address the PNGs will be published under (the comment links to <prefix>/<name>.png)',
+    )
+    .option('--commit <sha>', 'named at the end of the comment')
+    .addOption(
+      new Option('-t, --theme <theme>', "colour theme (default: each file's)").choices(THEME_NAMES),
+    )
+    .option('--json', 'print machine-readable JSON')
+    .action(
+      async (flags: {
+        base: string;
+        out: string;
+        imageUrl?: string;
+        commit?: string;
+        theme?: ThemeName;
+        json?: boolean;
+      }) => {
+        let changes;
+        try {
+          changes = await renderChanges(io.cwd, flags.base, flags.out, {
+            ...(flags.theme ? { theme: flags.theme } : {}),
+          });
+        } catch (error) {
+          const message = error instanceof Error ? error.message : String(error);
+          if (flags.json) printJson(io, { ok: false, error: message });
+          else io.stderr(`Could not compare with ${flags.base}: ${message}\n`);
+          setExit(EXIT.failure);
+          return;
+        }
+        const prefix = (flags.imageUrl ?? '.').replace(/\/$/, '');
+        const comment = diffComment(
+          changes,
+          (image) => `${prefix}/${image.split('/').pop()}`,
+          flags.commit ? { commit: flags.commit } : {},
+        );
+        const commentPath = join(flags.out, 'comment.md');
+        await mkdir(resolve(io.cwd, flags.out), { recursive: true });
+        await writeFile(resolve(io.cwd, commentPath), comment, 'utf8');
+        if (flags.json) {
+          printJson(io, { ok: true, changes, comment: commentPath });
+        } else {
+          for (const change of changes) io.stdout(`${change.status}: ${change.path}\n`);
+          io.stdout(
+            changes.length
+              ? `${changes.length} changed diagram${changes.length === 1 ? '' : 's'}; comment in ${commentPath}\n`
+              : 'No diagram changed.\n',
+          );
+        }
+      },
+    );
 
   program
     .command('studio')

@@ -17,6 +17,7 @@
     "@codemirror/state": "6.5.0",
     "@codemirror/view": "6.35.3",
     "@diagram/core": "workspace:*",
+    "@diagram/embed": "workspace:^",
     "@diagram/layout": "workspace:^",
     "@diagram/render": "workspace:^",
     "@xyflow/react": "12.3.6",

@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { readDiagram, type DiagramDocument } from '@diagram/core';
+import { readDiagram, stepLook, stepStates, type DiagramDocument } from '@diagram/core';
 import { layoutGraph } from '@diagram/layout';
 import { lightTheme, measureDocument, renderDiagram } from '@diagram/render';
 import { describe, expect, it } from 'vitest';
@@ -16,6 +16,20 @@ const doc = readDiagram(
 const none = { selection: new Set<string>(), issues: new Map() };
 
 describe('flowModel', () => {
+  it('marks what a step hides, dims and highlights', async () => {
+    const layout = await layoutGraph(doc, measureDocument(doc, lightTheme));
+    const [first, , third] = stepStates(doc);
+    const nodes = buildNodes(doc, layout, lightTheme, { ...none, step: first });
+    expect(nodes.find((n) => n.id === 'cliente')!.className).toBeUndefined();
+    const pedido = nodes.find((n) => n.id === 'pedido')!;
+    expect(pedido.className).toBe('step-hidden');
+    expect(pedido.selectable).toBe(false);
+    const edges = buildEdges(doc, layout, lightTheme, { ...none, step: third });
+    expect(edges.find((e) => e.id === 'pedido-contiene-items')!.className).toBe('step-highlight');
+    expect(edges.find((e) => e.id === 'cliente-realiza-pedido')!.className).toBe('step-dim');
+    expect(stepLook('cliente', null)).toBe('normal');
+  });
+
   it('makes one node per element at its laid-out place, drawn like the export', async () => {
     const layout = await layoutGraph(doc, measureDocument(doc, lightTheme));
     const nodes = buildNodes(doc, layout, lightTheme, {

@@ -212,13 +212,20 @@ export function createServer({ root }: { root: string }): McpServer {
       theme: z.enum(THEME_NAMES).optional(),
       scale: z.number().min(0.5).max(3).optional().describe('Pixel density; default 1.'),
       view: z.string().optional().describe('C4 models: the system or container to zoom into.'),
+      step: z
+        .number()
+        .int()
+        .min(1)
+        .optional()
+        .describe('Draw only this step of the storyboard (from 1), as it looks when presented.'),
     },
-    async ({ path, theme, scale, view }) =>
+    async ({ path, theme, scale, view, step }) =>
       guarded(async () => {
         const { doc, issues } = await loadDiagram(workspace.resolve(path));
         const svg = await renderDiagram(doc, {
           ...(theme ? { theme } : {}),
           ...(view ? { view } : {}),
+          ...(step !== undefined ? { step: step - 1 } : {}),
           legend: doc.style?.legend ?? false,
         });
         const image = svgToPng(svg, { scale: scale ?? 1 });
