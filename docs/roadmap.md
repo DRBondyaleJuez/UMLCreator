@@ -697,7 +697,7 @@ Add `dstudio import plantuml <file>` for class and sequence diagrams, and `dstud
 
 **Commit:** `feat(interop): add PlantUML import and draw.io export`
 
-### [ ] 8.5 Real-time collaboration (optional)
+### [x] 8.5 Real-time collaboration (optional)
 
 **Done when:** two browser windows edit the same diagram without conflicts.
 

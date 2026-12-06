@@ -79,7 +79,7 @@ describe('end-to-end agent scenario', () => {
       // 2. Read the code and create the diagram.
       const packages = readPackages();
       expect(packages.map((p) => p.folder).sort()).toEqual(
-        ['cli', 'core', 'embed', 'layout', 'mcp-server', 'render'].sort(),
+        ['cli', 'collab', 'core', 'embed', 'layout', 'mcp-server', 'render'].sort(),
       );
       const path = 'docs/diagrams/packages.diagram.yaml';
       const created = await call('create_diagram', {
@@ -132,7 +132,7 @@ describe('end-to-end agent scenario', () => {
       const first = await call('render_png', { path });
       const image = first.content.find((c) => c.type === 'image');
       expect(image?.data?.length).toBeGreaterThan(1000);
-      expect(first.text).toMatch(/6 elements, \d+ relations, 0 problems/);
+      expect(first.text).toMatch(/7 elements, \d+ relations, 0 problems/);
 
       // 6. Fix one issue seen in the image: with a dozen dashed arrows the reader needs a legend,
       //    and the dependency chain reads better left to right.
@@ -146,7 +146,7 @@ describe('end-to-end agent scenario', () => {
       expect(fixed.isError).toBe(false);
       expect((await call('render_png', { path })).isError).toBe(false);
 
-      // 7. The final file is valid and contains the 6 packages.
+      // 7. The final file is valid and contains the 7 packages.
       const validation = JSON.parse((await call('validate', { path })).text) as {
         ok: boolean;
         issues: unknown[];

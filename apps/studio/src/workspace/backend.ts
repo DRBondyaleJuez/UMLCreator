@@ -18,6 +18,12 @@ export interface WorkspaceBackend {
    * Returns a function that stops watching. Only the `dstudio studio` server can do this.
    */
   watch?(listener: (event: WorkspaceEvent) => void): () => void;
+  /**
+   * Set when the server was started with `dstudio studio --collab`: the WebSocket address the
+   * shared rooms are under (one room per file). Without it the studio never opens a WebSocket
+   * for collaboration.
+   */
+  collab?: { url: string };
 }
 
 /** A change on disk, as pushed by the `dstudio studio` server. */

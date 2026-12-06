@@ -42,6 +42,11 @@ pnpm build
 pnpm dstudio studio docs/diagrams      # then open http://127.0.0.1:4321
 ```
 
+Add `--collab` (`pnpm dstudio studio docs/diagrams --collab`) to let several people edit the same
+diagram at once: open the address in two windows and each sees the other's changes, pointer and
+selection. Saving still writes the usual deterministic `.diagram.yaml`. Off by default; there is no
+login, so use it on a network you trust. Design: [ADR 0008](docs/adr/0008-real-time-collaboration.md).
+
 Commands for agents (and scripts) that change diagrams without writing YAML:
 
 ```sh

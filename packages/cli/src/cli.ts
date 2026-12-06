@@ -785,11 +785,22 @@ export function createProgram(io: CliIo, setExit: (code: number) => void): Comma
     .description('open the studio on a folder, with live reload of changes made on disk')
     .argument('[folder]', 'folder with *.diagram.yaml files', '.')
     .option('--port <n>', 'port to listen on', (value) => Number(value), 4321)
-    .action(async (folder: string, flags: { port: number }) => {
+    .option(
+      '--collab',
+      'let several people edit the same diagram at once (shared cursors and selections)',
+    )
+    .action(async (folder: string, flags: { port: number; collab?: boolean }) => {
       try {
-        const server = await startStudioServer({ root: resolve(io.cwd, folder), port: flags.port });
+        const server = await startStudioServer({
+          root: resolve(io.cwd, folder),
+          port: flags.port,
+          collab: flags.collab === true,
+        });
         io.stdout(
-          `Diagram Studio is running at ${server.url}\nWatching ${resolve(io.cwd, folder)} for changes. Press Ctrl+C to stop.\n`,
+          `Diagram Studio is running at ${server.url}\nWatching ${resolve(io.cwd, folder)} for changes. Press Ctrl+C to stop.\n` +
+            (flags.collab
+              ? 'Collaboration is on: everyone who opens this address edits the same diagrams together.\n'
+              : ''),
         );
       } catch (error) {
         io.stderr(

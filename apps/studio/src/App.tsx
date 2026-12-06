@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { DiagramCanvas } from './canvas/DiagramCanvas.js';
+import { startCollab } from './collab/session.js';
 import { CanvasArea } from './components/CanvasArea.js';
 import { ConflictBanner } from './components/ConflictBanner.js';
 import { FileList } from './components/FileList.js';
@@ -41,6 +42,9 @@ export function App() {
       }
     });
   }, []);
+
+  // Real-time collaboration: does nothing unless the server was started with --collab.
+  useEffect(() => startCollab(studioStore), []);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {

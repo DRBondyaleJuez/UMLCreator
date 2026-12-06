@@ -13,4 +13,5 @@ can supersede an earlier one.
 | [0005](0005-visual-tests-with-resvg.md) | Visual tests with resvg instead of a browser                       | Accepted |
 | [0006](0006-agent-interfaces.md)        | One agent layer behind the CLI, the skill and the MCP server       | Accepted |
 | [0007](0007-prerendered-viewer.md)      | The read-only viewer shows pre-rendered SVG                        | Accepted |
+| [0008](0008-real-time-collaboration.md) | Real-time collaboration with Yjs rooms                             | Accepted |
 | [0009](0009-remote-mcp-server.md)       | Remote MCP server: shared tools over stores, OAuth resource server | Accepted |

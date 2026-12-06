@@ -16,6 +16,7 @@
     "@codemirror/lint": "6.8.4",
     "@codemirror/state": "6.5.0",
     "@codemirror/view": "6.35.3",
+    "@diagram/collab": "workspace:*",
     "@diagram/core": "workspace:*",
     "@diagram/embed": "workspace:^",
     "@diagram/layout": "workspace:^",
@@ -24,13 +25,17 @@
     "codemirror": "6.0.1",
     "react": "18.3.1",
     "react-dom": "18.3.1",
+    "y-websocket": "3.1.0",
+    "yjs": "13.6.33",
     "zod": "3.25.76",
     "zustand": "5.0.2"
   },
   "devDependencies": {
     "@types/react": "18.3.12",
     "@types/react-dom": "18.3.1",
+    "@types/ws": "8.5.13",
     "@vitejs/plugin-react": "4.3.4",
-    "vite": "5.4.11"
+    "vite": "5.4.11",
+    "ws": "8.18.0"
   }
 }
