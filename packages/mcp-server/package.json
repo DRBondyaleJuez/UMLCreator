@@ -19,9 +19,17 @@
   "dependencies": {
     "@diagram/cli": "workspace:^",
     "@diagram/core": "workspace:*",
+    "@diagram/embed": "workspace:*",
     "@diagram/layout": "workspace:*",
     "@diagram/render": "workspace:*",
-    "@modelcontextprotocol/sdk": "1.12.0",
-    "zod": "3.24.1"
+    "@modelcontextprotocol/ext-apps": "1.7.5",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "3.25.76"
+  },
+  "scripts": {
+    "app": "tsx scripts/build-app.ts"
+  },
+  "devDependencies": {
+    "esbuild": "0.23.1"
   }
 }

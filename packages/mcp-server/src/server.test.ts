@@ -36,12 +36,15 @@ describe('MCP server', () => {
         'apply_ops',
         'auto_layout',
         'create_diagram',
+        'explain_element',
         'export',
+        'get_diagram_view',
         'get_schema',
         'list_diagrams',
         'list_types',
         'read_diagram',
         'render_png',
+        'show_diagram',
         'validate',
       ].sort(),
     );
@@ -92,7 +95,7 @@ describe('MCP server', () => {
 
     expect((await call('list_diagrams')).json().diagrams).toEqual([path]);
     const resource = await client.readResource({ uri: `diagram://workspace/${path}` });
-    expect(resource.contents[0]!.text).toContain('id: tienda');
+    expect((resource.contents[0] as { text: string }).text).toContain('id: tienda');
   });
 
   it('rejects a bad batch with the reason and the fix, leaving the file as it was', async () => {
@@ -143,7 +146,7 @@ describe('MCP server', () => {
     const example = await client.readResource({
       uri: 'diagram-studio://examples/flowchart-devolucion.diagram.yaml',
     });
-    expect(example.contents[0]!.text).toContain('¿Dentro de 30 días?');
+    expect((example.contents[0] as { text: string }).text).toContain('¿Dentro de 30 días?');
     const prompt = await client.getPrompt({
       name: 'diagram-this-repo',
       arguments: { focus: 'the packages' },

@@ -29,10 +29,11 @@ import { escapeXml, renderDiagram, THEME_NAMES } from '@diagram/render';
 import { McpServer, ResourceTemplate } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
+import { registerDiagramApp } from './app.js';
 import { Workspace } from './workspace.js';
 
 export const SERVER_NAME = 'diagram-studio';
-export const SERVER_VERSION = '0.2.0';
+export const SERVER_VERSION = '0.3.0';
 
 const examplesDir = fileURLToPath(new URL('../../../examples/', import.meta.url));
 
@@ -203,6 +204,9 @@ export function createServer({ root }: { root: string }): McpServer {
   );
 
   // --- Drawing -------------------------------------------------------------------------------
+
+  // show_diagram and the live view it opens in MCP Apps hosts such as Claude Desktop.
+  registerDiagramApp(server, workspace, guarded);
 
   server.tool(
     'render_png',

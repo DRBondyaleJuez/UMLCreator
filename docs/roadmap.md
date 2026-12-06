@@ -657,7 +657,7 @@ Create apps/site: a static site (Vite) that hosts the read-only viewer at /view?
 
 Pick these in any order once v1.0 works.
 
-### [ ] 8.1 MCP App: live diagrams inside Claude
+### [x] 8.1 MCP App: live diagrams inside Claude
 
 **Done when:** in Claude Desktop, `show_diagram` shows a live, pannable diagram in the conversation.
 

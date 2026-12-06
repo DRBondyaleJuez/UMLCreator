@@ -47,6 +47,8 @@ export interface ViewerOptions {
   wheel?: 'always' | 'modifier';
   /** Called whenever the step changes (null: the whole diagram). */
   onStep?: (step: number | null) => void;
+  /** Called with the id of an element or relation the reader clicks (not drags). */
+  onSelect?: (id: string) => void;
 }
 
 export interface ViewerHandle {

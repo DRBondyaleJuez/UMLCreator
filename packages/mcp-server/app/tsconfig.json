@@ -1,0 +1,16 @@
+// Type-checking for the MCP App view, which runs in the host's browser (DOM types). Bundled by
+// scripts/build-app.ts, not by tsc.
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "noEmit": true,
+    "composite": false,
+    "declaration": false,
+    "declarationMap": false,
+    "types": []
+  },
+  "include": ["*.ts"]
+}
