@@ -84,6 +84,11 @@ export interface StudioState {
    * is made for it.
    */
   restoreFile(name: string, text: string): Promise<void>;
+  /**
+   * Starts a new diagram (blank, or copied from a template) as an unsaved file called `name`, or
+   * `name-2…` when that is taken; Save writes it. Without a workspace, a "New project" is made.
+   */
+  createFile(name: string, doc: DiagramDocument): Promise<void>;
   /** The only way to change the diagram. Returns core's result; rejected batches change nothing. */
   apply(ops: Operation[]): ApplyOpsResult | null;
   undo(): void;
@@ -249,6 +254,51 @@ export function createStudioStore({
       scheduleAutosave();
     };
 
+    /** The open workspace, or a new in-memory one (Save downloads) called `name`. */
+    async function ensureWorkspace(name: string): Promise<WorkspaceBackend> {
+      const open = get().backend;
+      if (open) return open;
+      const backend = memoryBackend(name, {}, { canWriteInPlace: false, onWrite: downloadText });
+      await get().openWorkspace(backend);
+      return backend;
+    }
+
+    /** Shows `doc` as a new, unsaved file of the workspace; returns the free name it got. */
+    function addUnsaved(
+      name: string,
+      doc: DiagramDocument,
+      leadingComment: string | undefined,
+      issues: Issue[],
+    ): string {
+      const files = get().files;
+      const base = name.replace(DIAGRAM_SUFFIX, '');
+      let path = name;
+      for (let n = 2; files.includes(path); n++) path = `${base}-${n}.diagram.yaml`;
+      clearTimeout(timer);
+      set({
+        path,
+        files: [...files, path].sort(),
+        doc,
+        leadingComment,
+        // Nothing saved yet: the whole file counts as an unsaved change.
+        savedText: '',
+        dirty: true,
+        saveState: 'unsaved',
+        issues,
+        loadFailure: null,
+        selection: [],
+        step: null,
+        trace: null,
+        presenting: false,
+        undoStack: [],
+        redoStack: [],
+        sourceIssues: null,
+        conflict: null,
+        externalEdits: [],
+      });
+      return path;
+    }
+
     return {
       ...empty,
       autosave: true,
@@ -274,51 +324,27 @@ export function createStudioStore({
           set({ message: `${name} is not a valid diagram: ${first?.message ?? 'unreadable'}` });
           return;
         }
-        let { backend } = get();
-        if (!backend) {
-          backend = memoryBackend(
-            'Restored files',
-            {},
-            {
-              canWriteInPlace: false,
-              onWrite: downloadText,
-            },
-          );
-          await get().openWorkspace(backend);
-        }
-        const files = get().files;
+        const backend = await ensureWorkspace('Restored files');
         // The same file already open in the workspace: just show it.
-        if (files.includes(name) && (await backend.read(name).catch(() => null)) === text) {
+        if (get().files.includes(name) && (await backend.read(name).catch(() => null)) === text) {
           await get().openFile(name);
           set({ message: `${name} is already here, unchanged: opened it.` });
           return;
         }
-        const base = name.replace(DIAGRAM_SUFFIX, '');
-        let path = name;
-        for (let n = 2; files.includes(path); n++) path = `${base}-${n}.diagram.yaml`;
-        clearTimeout(timer);
-        set({
-          path,
-          files: [...files, path].sort(),
-          doc: result.doc,
-          leadingComment: result.leadingComment,
-          // Nothing saved yet: the whole file counts as an unsaved change.
-          savedText: '',
-          dirty: true,
-          saveState: 'unsaved',
-          issues: result.issues,
-          loadFailure: null,
-          selection: [],
-          step: null,
-          trace: null,
-          presenting: false,
-          undoStack: [],
-          redoStack: [],
-          sourceIssues: null,
-          conflict: null,
-          externalEdits: [],
-          message: `Restored ${path}. Save to keep it.`,
-        });
+        const path = addUnsaved(name, result.doc, result.leadingComment, result.issues);
+        set({ message: `Restored ${path}. Save to keep it.` });
+      },
+
+      async createFile(name, doc) {
+        const backend = await ensureWorkspace('New project');
+        const path = addUnsaved(name, doc, undefined, validateDiagram(doc));
+        // A folder or server workspace with autosave on: write the new file straight away.
+        if (get().autosave && backend.canWriteInPlace) {
+          await get().save();
+          if (get().saveState === 'saved') set({ message: `Created ${path}.` });
+          return;
+        }
+        set({ message: `Created ${path}. Save to keep it.` });
       },
 
       async openFile(path) {

@@ -1247,3 +1247,104 @@ button.danger:hover:not(:disabled) {
   top: 16px;
   left: 10px;
 }
+
+/* "New diagram" dialog (components/NewDiagram.tsx). */
+.new-dialog {
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  padding: var(--ds-space-lg);
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-color-background);
+  color: var(--ds-color-text);
+  font-family: var(--ds-font-family);
+}
+
+.new-dialog::backdrop {
+  background: rgb(0 0 0 / 0.35);
+}
+
+.new-dialog form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-md);
+}
+
+.new-dialog h2 {
+  margin: 0;
+  font-size: var(--ds-font-size-md);
+}
+
+.new-dialog .hint {
+  margin: 0;
+  color: var(--ds-color-text-muted);
+  font-size: var(--ds-font-size-sm);
+}
+
+.new-mode {
+  display: flex;
+  gap: var(--ds-space-lg);
+}
+
+.new-mode label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ds-space-xs);
+  white-space: nowrap;
+}
+
+.new-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ds-space-xs);
+}
+
+.new-field input,
+.new-field select {
+  padding: 4px 6px;
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-color-surface);
+}
+
+.new-templates {
+  margin: 0;
+  padding: var(--ds-space-xs);
+  max-height: 260px;
+  overflow: auto;
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-sm);
+}
+
+.new-templates legend {
+  padding: 0 var(--ds-space-xs);
+  font-size: var(--ds-font-size-sm);
+}
+
+.new-templates label {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: var(--ds-space-sm);
+  padding: var(--ds-space-xs) var(--ds-space-sm);
+  border-radius: var(--ds-radius-sm);
+  cursor: pointer;
+}
+
+.new-templates label.chosen {
+  background: var(--ds-color-surface);
+}
+
+.new-templates .hint {
+  grid-column: 2;
+}
+
+.new-error {
+  margin: 0;
+  color: var(--ds-status-danger);
+}
+
+.new-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--ds-space-sm);
+}

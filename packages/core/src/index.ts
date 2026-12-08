@@ -34,6 +34,7 @@ export {
   applyOpsToText,
   checkDiagramType,
   describeDiagram,
+  diagramFromTemplate,
   isDiagramFileName,
   listTypes,
   newDiagram,
@@ -43,6 +44,7 @@ export {
 } from './agent.js';
 export type {
   DiagramSummary,
+  FromTemplateOptions,
   NewDiagramOptions,
   OpsResult,
   ParsedDiagram,
