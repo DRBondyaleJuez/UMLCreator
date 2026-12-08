@@ -169,6 +169,30 @@ export function newDiagram(
   return doc;
 }
 
+export interface FromTemplateOptions {
+  title: string;
+  /** Defaults to the title, slugified. */
+  id?: string;
+}
+
+/**
+ * A copy of `template` to start a new diagram from: same type, elements, relations, steps and
+ * layout, with its own title and id. The template's `$schema` path and description belong to
+ * the template's file, so they are dropped.
+ */
+export function diagramFromTemplate(
+  template: DiagramDocument,
+  options: FromTemplateOptions,
+): DiagramDocument {
+  const title = options.title.trim();
+  if (!title) throw new AgentError('The title is empty.', 'Pass a title, e.g. "Order service".');
+  // A deep copy (a document is plain JSON data): the new diagram must not share objects with
+  // the template.
+  const copy = JSON.parse(JSON.stringify(template)) as DiagramDocument;
+  const { $schema: _schema, description: _description, ...rest } = copy;
+  return { ...rest, id: options.id ?? (slugify(title) || 'diagram'), title } as DiagramDocument;
+}
+
 /** Parses operations given as JSON text: an array, or one operation object. */
 export function parseOpsJson(text: string): unknown[] {
   let value: unknown;

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useStudio } from '../store.js';
+import { NewDiagramButton } from './NewDiagram.js';
 
 /** Shows what to do when nothing is open, and the canvas otherwise. */
 export function CanvasArea({ children }: { children: ReactNode }) {
@@ -13,6 +14,11 @@ export function CanvasArea({ children }: { children: ReactNode }) {
         <p>
           Open a folder with <code>*.diagram.yaml</code> files, open single files, or start from the
           examples.
+        </p>
+        <p>
+          Or start a new project:{' '}
+          <NewDiagramButton className="primary">New diagram…</NewDiagramButton> blank, or copied
+          from one of the examples.
         </p>
       </div>
     );

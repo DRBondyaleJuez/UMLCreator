@@ -176,6 +176,28 @@ describe('dstudio studio --collab', () => {
     expect(readFileSync(file, 'utf8')).toContain('id: dos');
   });
 
+  it('saves a new file sent before its room has any content (a diagram just created)', async () => {
+    const { server, root } = await setup();
+    const path = 'nuevo.diagram.yaml';
+    const empty = await join_(server, path); // the room opens, but there is no file to seed it
+    expect(readFromYDoc(empty.ydoc).doc).toBeNull();
+    const text = writeDiagram({
+      version: 1,
+      id: 'nuevo',
+      type: 'class',
+      title: 'Nuevo – ¿sí?',
+      elements: [],
+      relations: [],
+    } as DiagramDocument);
+    const put = await fetch(`${server.url}/api/file?path=${path}`, {
+      method: 'PUT',
+      body: text,
+      headers: { 'x-collab-save': '1' },
+    });
+    expect(put.status).toBe(204);
+    expect(readFileSync(join(root, path), 'utf8')).toBe(text);
+  });
+
   it('is off by default: no collaboration endpoint and no flag', async () => {
     const { server } = await setup(false);
     const info = await (await fetch(`${server.url}/api/workspace`)).json();

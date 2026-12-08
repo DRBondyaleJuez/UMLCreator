@@ -5,6 +5,7 @@
  * browser asks for permission. Chrome and Edge support it; Firefox and Safari don't, so those
  * browsers get the upload/download fallback.
  */
+import { readDiagram, type DiagramDocument } from '@diagram/core';
 import { DIAGRAM_FILE, downloadText, memoryBackend, type WorkspaceBackend } from './backend.js';
 
 interface DirectoryPickerWindow {
@@ -95,6 +96,14 @@ const exampleFiles = import.meta.glob('../../../../examples/*.diagram.yaml', {
 }) as Record<string, string>;
 
 /** The examples shipped with the studio; edits stay in memory until downloaded. */
+/** The bundled examples, read, to start new diagrams from (see newDiagram.ts). */
+export function exampleTemplates(): { file: string; doc: DiagramDocument }[] {
+  return Object.entries(exampleFiles).flatMap(([path, text]) => {
+    const result = readDiagram(text);
+    return result.ok ? [{ file: path.split('/').pop()!, doc: result.doc }] : [];
+  });
+}
+
 export function openExamples(): WorkspaceBackend {
   const entries = Object.fromEntries(
     Object.entries(exampleFiles).map(([path, text]) => [path.split('/').pop()!, text]),

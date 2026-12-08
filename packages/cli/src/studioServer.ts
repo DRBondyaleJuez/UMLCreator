@@ -180,7 +180,8 @@ export async function startStudioServer(options: StudioServerOptions): Promise<S
           const text = await body(request);
           // A studio in a collaborative room saves the room's content, not its own copy of the
           // text: all copies are the same, and several people saving at once write the file once.
-          if (rooms?.has(room) && request.headers['x-collab-save']) {
+          // A room with no diagram yet (a new file, saved before its studio joined) takes the text.
+          if (rooms?.text(room) != null && request.headers['x-collab-save']) {
             await saveRoom(room, path);
             return send(response, 204, '');
           }

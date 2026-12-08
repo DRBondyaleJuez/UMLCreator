@@ -3,6 +3,7 @@ import { relayoutOps } from '../editing/arrange.js';
 import { CollabStatus } from '../collab/CollabStatus.js';
 import { PanelToggles } from '../layout/PanelControls.js';
 import { ExportMenu } from './ExportMenu.js';
+import { NewDiagramButton } from './NewDiagram.js';
 import { studioStore, useStudio, type SaveState } from '../store.js';
 import {
   canOpenFolder,
@@ -50,6 +51,7 @@ export function Toolbar() {
   return (
     <header className="toolbar">
       <span className="title">Diagram Studio</span>
+      <NewDiagramButton />
       {canOpenFolder() && (
         <button onClick={() => run(async () => openWorkspace(await openFolder()))}>
           Open folder…
